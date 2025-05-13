@@ -1,19 +1,19 @@
-<template>
-  <div>
-    <el-dropdown trigger="click" @command="handleSetSize">
-      <div class="size-icon--style">
-        <svg-icon class-name="size-icon" icon-class="size" />
-      </div>
-      <template #dropdown>
-        <el-dropdown-menu>
-          <el-dropdown-item v-for="item of sizeOptions" :key="item.value" :disabled="size === item.value" :command="item.value">
-            {{ item.label }}
-          </el-dropdown-item>
-        </el-dropdown-menu>
-      </template>
-    </el-dropdown>
-  </div>
-</template>
+<!--<template>-->
+<!--  <div>-->
+<!--    <el-dropdown trigger="click" @command="handleSetSize">-->
+<!--      <div class="size-icon&#45;&#45;style">-->
+<!--        <svg-icon class-name="size-icon" icon-class="size" />-->
+<!--      </div>-->
+<!--      <template #dropdown>-->
+<!--        <el-dropdown-menu>-->
+<!--          <el-dropdown-item v-for="item of sizeOptions" :key="item.value" :disabled="size === item.value" :command="item.value">-->
+<!--            {{ item.label }}-->
+<!--          </el-dropdown-item>-->
+<!--        </el-dropdown-menu>-->
+<!--      </template>-->
+<!--    </el-dropdown>-->
+<!--  </div>-->
+<!--</template>-->
 
 <script setup lang="ts">
 import useAppStore from '@/store/modules/app';
@@ -30,6 +30,10 @@ const sizeOptions = ref([
 const handleSetSize = (size: 'large' | 'default' | 'small') => {
   appStore.setSize(size);
 };
+// 在组件挂载时设置默认值为 'default'
+onMounted(() => {
+  appStore.setSize('default');
+});
 </script>
 
 <style lang="scss" scoped>
