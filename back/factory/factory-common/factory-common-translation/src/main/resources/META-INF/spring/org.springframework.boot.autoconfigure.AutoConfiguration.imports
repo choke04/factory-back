@@ -1,0 +1,6 @@
+com.equipment.common.translation.config.TranslationConfig
+com.equipment.common.translation.core.impl.DeptNameTranslationImpl
+com.equipment.common.translation.core.impl.DictTypeTranslationImpl
+com.equipment.common.translation.core.impl.OssUrlTranslationImpl
+com.equipment.common.translation.core.impl.UserNameTranslationImpl
+com.equipment.common.translation.core.impl.NicknameTranslationImpl

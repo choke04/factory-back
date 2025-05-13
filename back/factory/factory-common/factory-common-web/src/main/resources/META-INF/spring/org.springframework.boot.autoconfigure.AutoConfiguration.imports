@@ -1,0 +1,5 @@
+com.equipment.common.web.config.CaptchaConfig
+com.equipment.common.web.config.FilterConfig
+com.equipment.common.web.config.I18nConfig
+com.equipment.common.web.config.ResourcesConfig
+com.equipment.common.web.config.UndertowConfig

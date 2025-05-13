@@ -1,0 +1,13 @@
+[
+	{
+		"id":"L2D6SJCDEAOGO",
+		"name":"equipment",
+		"type":"mysql",
+		"host":"www.sqyrxxkj.com",
+		"port":"15432",
+		"schema":"equipment",
+		"username":"postgres",
+		"password":"Xzl2511340738",
+		"models":[]
+	}
+]

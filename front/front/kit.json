@@ -1,0 +1,27 @@
+{
+	"name":"我的项目-ruoyi-vue-plus-ui",
+	"space":"RuoYi",
+	"service":{
+		"ruoyi-vue-plus-ui":{
+			"version":"5.3.0",
+			"variables":[
+				{
+					"name":"systemName",
+					"inputType":"input",
+					"value":"生产管理系统"
+				},
+				{
+					"name":"menuTitle",
+					"inputType":"input",
+					"value":"江苏凯骏环保设备有限公司"
+				},
+				{
+					"name":"_plugins",
+					"inputType":"_plugins",
+					"value":[]
+				}
+			]
+		}
+	},
+	"plugins":{}
+}

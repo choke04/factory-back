@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>factory</artifactId>
+        <groupId>com.equipment</groupId>
+        <version>${revision}</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <modules>
+        <module>factory-common-bom</module>
+        <module>factory-common-social</module>
+        <module>factory-common-core</module>
+        <module>factory-common-doc</module>
+        <module>factory-common-excel</module>
+        <module>factory-common-idempotent</module>
+        <module>factory-common-job</module>
+        <module>factory-common-log</module>
+        <module>factory-common-mail</module>
+        <module>factory-common-mybatis</module>
+        <module>factory-common-oss</module>
+        <module>factory-common-ratelimiter</module>
+        <module>factory-common-redis</module>
+        <module>factory-common-satoken</module>
+        <module>factory-common-security</module>
+        <module>factory-common-sms</module>
+        <module>factory-common-web</module>
+        <module>factory-common-translation</module>
+        <module>factory-common-sensitive</module>
+        <module>factory-common-json</module>
+        <module>factory-common-encrypt</module>
+        <module>factory-common-tenant</module>
+        <module>factory-common-websocket</module>
+        <module>factory-common-sse</module>
+    </modules>
+
+    <artifactId>factory-common</artifactId>
+    <packaging>pom</packaging>
+
+    <description>
+        common 通用模块
+    </description>
+
+</project>
