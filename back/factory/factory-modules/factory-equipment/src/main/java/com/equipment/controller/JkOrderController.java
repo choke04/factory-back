@@ -1,0 +1,107 @@
+package com.equipment.controller;
+
+import java.util.List;
+
+import cn.dev33.satoken.annotation.SaIgnore;
+import com.equipment.common.excel.utils.ExcelUtil;
+import com.equipment.common.idempotent.annotation.RepeatSubmit;
+import com.equipment.common.log.annotation.Log;
+import com.equipment.common.log.enums.BusinessType;
+import com.equipment.common.web.core.BaseController;
+import com.equipment.service.IJkOrderService;
+import lombok.RequiredArgsConstructor;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.constraints.*;
+import cn.dev33.satoken.annotation.SaCheckPermission;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.annotation.Validated;
+
+import com.equipment.common.mybatis.core.page.PageQuery;
+import com.equipment.common.core.domain.R;
+import com.equipment.common.core.validate.AddGroup;
+import com.equipment.common.core.validate.EditGroup;
+import com.equipment.domain.vo.JkOrderVo;
+import com.equipment.domain.bo.JkOrderBo;
+import com.equipment.common.mybatis.core.page.TableDataInfo;
+
+/**
+ * 俊凯-订单
+ *
+ * @author xzl
+ * @date 2025-05-14
+ */
+@Validated
+@RequiredArgsConstructor
+@RestController
+@RequestMapping("/system/order")
+public class JkOrderController extends BaseController {
+
+    private final IJkOrderService jkOrderService;
+
+    /**
+     * 查询俊凯-订单列表
+     */
+    @SaCheckPermission("system:order:list")
+    @GetMapping("/list")
+    public TableDataInfo<JkOrderVo> list(JkOrderBo bo, PageQuery pageQuery) {
+        return jkOrderService.queryPageList(bo, pageQuery);
+    }
+
+    /**
+     * 导出俊凯-订单列表
+     */
+    @SaCheckPermission("system:order:export")
+    @Log(title = "俊凯-订单", businessType = BusinessType.EXPORT)
+    @PostMapping("/export")
+    public void export(JkOrderBo bo, HttpServletResponse response) {
+        List<JkOrderVo> list = jkOrderService.queryList(bo);
+        ExcelUtil.exportExcel(list, "俊凯-订单", JkOrderVo.class, response);
+    }
+
+    /**
+     * 获取俊凯-订单详细信息
+     *
+     * @param orderId 主键
+     */
+    @SaCheckPermission("system:order:query")
+    @GetMapping("/{orderId}")
+    public R<JkOrderVo> getInfo(@NotNull(message = "主键不能为空")
+                                     @PathVariable Long orderId) {
+        return R.ok(jkOrderService.queryById(orderId));
+    }
+
+    /**
+     * 新增俊凯-订单
+     */
+    @SaCheckPermission("system:order:add")
+    @Log(title = "俊凯-订单", businessType = BusinessType.INSERT)
+    @RepeatSubmit()
+    @PostMapping()
+    public R<Void> add(@Validated(AddGroup.class) @RequestBody JkOrderBo bo) {
+        return toAjax(jkOrderService.insertByBo(bo));
+    }
+
+    /**
+     * 修改俊凯-订单
+     */
+    @SaCheckPermission("system:order:edit")
+    @Log(title = "俊凯-订单", businessType = BusinessType.UPDATE)
+    @RepeatSubmit()
+    @PutMapping()
+    public R<Void> edit(@Validated(EditGroup.class) @RequestBody JkOrderBo bo) {
+        return toAjax(jkOrderService.updateByBo(bo));
+    }
+
+    /**
+     * 删除俊凯-订单
+     *
+     * @param orderIds 主键串
+     */
+    @SaCheckPermission("system:order:remove")
+    @Log(title = "俊凯-订单", businessType = BusinessType.DELETE)
+    @DeleteMapping("/{orderIds}")
+    public R<Void> remove(@NotEmpty(message = "主键不能为空")
+                          @PathVariable Long[] orderIds) {
+        return toAjax(jkOrderService.deleteWithValidByIds(List.of(orderIds), true));
+    }
+}

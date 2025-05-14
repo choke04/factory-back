@@ -1,0 +1,251 @@
+export interface OrderVO {
+  /**
+   * 订单ID
+   */
+  orderId: string | number;
+
+  /**
+   * 合同编号
+   */
+  contractNumber: string;
+
+  /**
+   * 商品名称
+   */
+  productName: string;
+
+  /**
+   * 数量
+   */
+  quantity: number;
+
+  /**
+   * 经办人
+   */
+  handler: number;
+
+  /**
+   * 备注
+   */
+  remark: string;
+
+  /**
+   * 原材料
+   */
+  rawMaterials: string;
+
+  /**
+   * 交货时间
+   */
+  deliveryTime: string;
+
+  /**
+   * 合同金额
+   */
+  contractAmount: number;
+
+  /**
+   * 附件id
+   */
+  attachment: string;
+
+  /**
+   * 审核人
+   */
+  reviewer: string;
+
+  /**
+   * 审核状态
+   */
+  reviewStatus: string;
+
+  /**
+   * 订单状态
+   */
+  orderStatus: number;
+
+  /**
+   * 订单类型：1自制；2外协
+   */
+  orderType: number;
+
+  /**
+   * 生产类型
+   */
+  productionType: number;
+
+  /**
+   * 生产状态
+   */
+  productionStatus: number;
+
+  /**
+   * 附件_url
+   */
+  attachmentUrl: string;
+
+}
+
+export interface OrderForm extends BaseEntity {
+  /**
+   * 订单ID
+   */
+  orderId?: string | number;
+
+  /**
+   * 合同编号
+   */
+  contractNumber?: string;
+
+  /**
+   * 商品名称
+   */
+  productName?: string;
+
+  /**
+   * 数量
+   */
+  quantity?: number;
+
+  /**
+   * 经办人
+   */
+  handler?: number;
+
+  /**
+   * 备注
+   */
+  remark?: string;
+
+  /**
+   * 原材料
+   */
+  rawMaterials?: string;
+
+  /**
+   * 交货时间
+   */
+  deliveryTime?: string;
+
+  /**
+   * 合同金额
+   */
+  contractAmount?: number;
+
+  /**
+   * 附件id
+   */
+  attachment?: string;
+
+  /**
+   * 审核人
+   */
+  reviewer?: string;
+
+  /**
+   * 审核状态
+   */
+  reviewStatus?: string;
+
+  /**
+   * 订单状态
+   */
+  orderStatus?: number;
+
+  /**
+   * 订单类型：1自制；2外协
+   */
+  orderType?: number;
+
+  /**
+   * 生产类型
+   */
+  productionType?: number;
+
+  /**
+   * 生产状态
+   */
+  productionStatus?: number;
+
+  /**
+   * 附件_url
+   */
+  attachmentUrl?: string;
+
+}
+
+export interface OrderQuery extends PageQuery {
+
+  /**
+   * 合同编号
+   */
+  contractNumber?: string;
+
+  /**
+   * 商品名称
+   */
+  productName?: string;
+
+  /**
+   * 数量
+   */
+  quantity?: number;
+
+  /**
+   * 经办人
+   */
+  handler?: number;
+
+  /**
+   * 原材料
+   */
+  rawMaterials?: string;
+
+  /**
+   * 交货时间
+   */
+  deliveryTime?: string;
+
+  /**
+   * 合同金额
+   */
+  contractAmount?: number;
+
+  /**
+   * 审核人
+   */
+  reviewer?: string;
+
+  /**
+   * 审核状态
+   */
+  reviewStatus?: string;
+
+  /**
+   * 订单状态
+   */
+  orderStatus?: number;
+
+  /**
+   * 订单类型：1自制；2外协
+   */
+  orderType?: number;
+
+  /**
+   * 生产类型
+   */
+  productionType?: number;
+
+  /**
+   * 生产状态
+   */
+  productionStatus?: number;
+
+    /**
+     * 日期范围参数
+     */
+    params?: any;
+}
+
+
+

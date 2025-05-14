@@ -1,0 +1,116 @@
+package com.equipment.domain.bo;
+
+import com.equipment.domain.JkOrder;
+import com.equipment.common.mybatis.core.domain.BaseEntity;
+import com.equipment.common.core.validate.AddGroup;
+import com.equipment.common.core.validate.EditGroup;
+import io.github.linpeilie.annotations.AutoMapper;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
+import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonFormat;
+
+/**
+ * 俊凯-订单业务对象 jk_order
+ *
+ * @author xzl
+ * @date 2025-05-14
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@AutoMapper(target = JkOrder.class, reverseConvertGenerate = false)
+public class JkOrderBo extends BaseEntity {
+
+    /**
+     * 订单ID
+     */
+    @NotNull(message = "订单ID不能为空", groups = { EditGroup.class })
+    private Long orderId;
+
+    /**
+     * 合同编号
+     */
+    @NotBlank(message = "合同编号不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String contractNumber;
+
+    /**
+     * 商品名称
+     */
+    private String productName;
+
+    /**
+     * 数量
+     */
+    @NotNull(message = "数量不能为空", groups = { AddGroup.class, EditGroup.class })
+    private Long quantity;
+
+    /**
+     * 经办人
+     */
+    private Long handler;
+
+    /**
+     * 备注
+     */
+    private String remark;
+
+    /**
+     * 原材料
+     */
+    private String rawMaterials;
+
+    /**
+     * 交货时间
+     */
+    private Date deliveryTime;
+
+    /**
+     * 合同金额
+     */
+    @NotNull(message = "合同金额不能为空", groups = { AddGroup.class, EditGroup.class })
+    private BigDecimal contractAmount;
+
+    /**
+     * 附件id
+     */
+    private String attachment;
+
+    /**
+     * 审核人
+     */
+    private String reviewer;
+
+    /**
+     * 审核状态
+     */
+    private String reviewStatus;
+
+    /**
+     * 订单状态
+     */
+    private Long orderStatus;
+
+    /**
+     * 订单类型：1自制；2外协
+     */
+    private Long orderType;
+
+    /**
+     * 生产类型
+     */
+    private Long productionType;
+
+    /**
+     * 生产状态
+     */
+    private Long productionStatus;
+
+    /**
+     * 附件_url
+     */
+    private String attachmentUrl;
+
+
+}

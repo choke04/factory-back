@@ -15,6 +15,7 @@
         <module>factory-job</module>
         <module>factory-system</module>
         <module>factory-workflow</module>
+        <module>factory-equipment</module>
     </modules>
 
     <artifactId>factory-modules</artifactId>

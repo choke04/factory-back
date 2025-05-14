@@ -1,0 +1,144 @@
+package com.equipment.service.impl;
+
+import com.equipment.common.core.utils.MapstructUtils;
+import com.equipment.common.core.utils.StringUtils;
+import com.equipment.common.mybatis.core.page.TableDataInfo;
+import com.equipment.common.mybatis.core.page.PageQuery;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import com.equipment.domain.bo.JkOrderBo;
+import com.equipment.domain.vo.JkOrderVo;
+import com.equipment.domain.JkOrder;
+import com.equipment.mapper.JkOrderMapper;
+import com.equipment.service.IJkOrderService;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Collection;
+
+/**
+ * 俊凯-订单Service业务层处理
+ *
+ * @author xzl
+ * @date 2025-05-14
+ */
+@RequiredArgsConstructor
+@Service
+public class JkOrderServiceImpl implements IJkOrderService {
+
+    private final JkOrderMapper baseMapper;
+
+    /**
+     * 查询俊凯-订单
+     *
+     * @param orderId 主键
+     * @return 俊凯-订单
+     */
+    @Override
+    public JkOrderVo queryById(Long orderId){
+        return baseMapper.selectVoById(orderId);
+    }
+
+    /**
+     * 分页查询俊凯-订单列表
+     *
+     * @param bo        查询条件
+     * @param pageQuery 分页参数
+     * @return 俊凯-订单分页列表
+     */
+    @Override
+    public TableDataInfo<JkOrderVo> queryPageList(JkOrderBo bo, PageQuery pageQuery) {
+        LambdaQueryWrapper<JkOrder> lqw = buildQueryWrapper(bo);
+        Page<JkOrderVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        return TableDataInfo.build(result);
+    }
+
+    /**
+     * 查询符合条件的俊凯-订单列表
+     *
+     * @param bo 查询条件
+     * @return 俊凯-订单列表
+     */
+    @Override
+    public List<JkOrderVo> queryList(JkOrderBo bo) {
+        LambdaQueryWrapper<JkOrder> lqw = buildQueryWrapper(bo);
+        return baseMapper.selectVoList(lqw);
+    }
+
+    private LambdaQueryWrapper<JkOrder> buildQueryWrapper(JkOrderBo bo) {
+        Map<String, Object> params = bo.getParams();
+        LambdaQueryWrapper<JkOrder> lqw = Wrappers.lambdaQuery();
+        lqw.orderByAsc(JkOrder::getOrderId);
+        lqw.like(StringUtils.isNotBlank(bo.getContractNumber()), JkOrder::getContractNumber, bo.getContractNumber());
+        lqw.like(StringUtils.isNotBlank(bo.getProductName()), JkOrder::getProductName, bo.getProductName());
+        lqw.eq(bo.getQuantity() != null, JkOrder::getQuantity, bo.getQuantity());
+        lqw.eq(bo.getHandler() != null, JkOrder::getHandler, bo.getHandler());
+        lqw.eq(StringUtils.isNotBlank(bo.getRawMaterials()), JkOrder::getRawMaterials, bo.getRawMaterials());
+        lqw.between(params.get("beginDeliveryTime") != null && params.get("endDeliveryTime") != null,
+            JkOrder::getDeliveryTime ,params.get("beginDeliveryTime"), params.get("endDeliveryTime"));
+        lqw.between(params.get("beginContractAmount") != null && params.get("endContractAmount") != null,
+            JkOrder::getContractAmount ,params.get("beginContractAmount"), params.get("endContractAmount"));
+        lqw.eq(StringUtils.isNotBlank(bo.getReviewer()), JkOrder::getReviewer, bo.getReviewer());
+        lqw.eq(StringUtils.isNotBlank(bo.getReviewStatus()), JkOrder::getReviewStatus, bo.getReviewStatus());
+        lqw.eq(bo.getOrderStatus() != null, JkOrder::getOrderStatus, bo.getOrderStatus());
+        lqw.eq(bo.getOrderType() != null, JkOrder::getOrderType, bo.getOrderType());
+        lqw.eq(bo.getProductionType() != null, JkOrder::getProductionType, bo.getProductionType());
+        lqw.eq(bo.getProductionStatus() != null, JkOrder::getProductionStatus, bo.getProductionStatus());
+        return lqw;
+    }
+
+    /**
+     * 新增俊凯-订单
+     *
+     * @param bo 俊凯-订单
+     * @return 是否新增成功
+     */
+    @Override
+    public Boolean insertByBo(JkOrderBo bo) {
+        JkOrder add = MapstructUtils.convert(bo, JkOrder.class);
+        validEntityBeforeSave(add);
+        boolean flag = baseMapper.insert(add) > 0;
+        if (flag) {
+            bo.setOrderId(add.getOrderId());
+        }
+        return flag;
+    }
+
+    /**
+     * 修改俊凯-订单
+     *
+     * @param bo 俊凯-订单
+     * @return 是否修改成功
+     */
+    @Override
+    public Boolean updateByBo(JkOrderBo bo) {
+        JkOrder update = MapstructUtils.convert(bo, JkOrder.class);
+        validEntityBeforeSave(update);
+        return baseMapper.updateById(update) > 0;
+    }
+
+    /**
+     * 保存前的数据校验
+     */
+    private void validEntityBeforeSave(JkOrder entity){
+        //TODO 做一些数据校验,如唯一约束
+    }
+
+    /**
+     * 校验并批量删除俊凯-订单信息
+     *
+     * @param ids     待删除的主键集合
+     * @param isValid 是否进行有效性校验
+     * @return 是否删除成功
+     */
+    @Override
+    public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
+        if(isValid){
+            //TODO 做一些业务上的校验,判断是否需要校验
+        }
+        return baseMapper.deleteByIds(ids) > 0;
+    }
+}

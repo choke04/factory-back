@@ -357,6 +357,12 @@
                 <version>${revision}</version>
             </dependency>
 
+            <dependency>
+                <groupId>com.equipment</groupId>
+                <artifactId>factory-equipment</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
             <!--  工作流模块  -->
             <dependency>
                 <groupId>com.equipment</groupId>

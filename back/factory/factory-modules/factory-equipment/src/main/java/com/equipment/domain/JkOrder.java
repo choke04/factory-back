@@ -1,0 +1,113 @@
+package com.equipment.domain;
+
+import com.equipment.common.mybatis.core.domain.BaseEntity;
+import com.baomidou.mybatisplus.annotation.*;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import java.math.BigDecimal;
+import java.util.Date;
+
+import java.io.Serial;
+
+/**
+ * 俊凯-订单对象 jk_order
+ *
+ * @author xzl
+ * @date 2025-05-14
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@TableName("jk_order")
+public class JkOrder extends BaseEntity {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 订单ID
+     */
+    @TableId(value = "order_id")
+    private Long orderId;
+
+    /**
+     * 合同编号
+     */
+    private String contractNumber;
+
+    /**
+     * 商品名称
+     */
+    private String productName;
+
+    /**
+     * 数量
+     */
+    private Long quantity;
+
+    /**
+     * 经办人
+     */
+    private Long handler;
+
+    /**
+     * 备注
+     */
+    private String remark;
+
+    /**
+     * 原材料
+     */
+    private String rawMaterials;
+
+    /**
+     * 交货时间
+     */
+    private Date deliveryTime;
+
+    /**
+     * 合同金额
+     */
+    private BigDecimal contractAmount;
+
+    /**
+     * 附件id
+     */
+    private String attachment;
+
+    /**
+     * 审核人
+     */
+    private String reviewer;
+
+    /**
+     * 审核状态
+     */
+    private String reviewStatus;
+
+    /**
+     * 订单状态
+     */
+    private Long orderStatus;
+
+    /**
+     * 订单类型：1自制；2外协
+     */
+    private Long orderType;
+
+    /**
+     * 生产类型
+     */
+    private Long productionType;
+
+    /**
+     * 生产状态
+     */
+    private Long productionStatus;
+
+    /**
+     * 附件_url
+     */
+    private String attachmentUrl;
+
+
+}
