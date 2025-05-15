@@ -77,7 +77,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
         lqw.like(StringUtils.isNotBlank(bo.getContractNumber()), JkOrder::getContractNumber, bo.getContractNumber());
         lqw.like(StringUtils.isNotBlank(bo.getProductName()), JkOrder::getProductName, bo.getProductName());
         lqw.eq(bo.getQuantity() != null, JkOrder::getQuantity, bo.getQuantity());
-        lqw.eq(bo.getHandler() != null, JkOrder::getHandler, bo.getHandler());
+        lqw.eq(bo.getHandlerId() != null, JkOrder::getHandlerId, bo.getHandlerId());
         lqw.eq(StringUtils.isNotBlank(bo.getRawMaterials()), JkOrder::getRawMaterials, bo.getRawMaterials());
         lqw.between(params.get("beginDeliveryTime") != null && params.get("endDeliveryTime") != null,
             JkOrder::getDeliveryTime ,params.get("beginDeliveryTime"), params.get("endDeliveryTime"));
