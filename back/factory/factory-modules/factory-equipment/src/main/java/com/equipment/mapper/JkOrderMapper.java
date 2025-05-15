@@ -1,8 +1,13 @@
 package com.equipment.mapper;
 
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Constants;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.equipment.domain.JkOrder;
 import com.equipment.domain.vo.JkOrderVo;
 import com.equipment.common.mybatis.core.mapper.BaseMapperPlus;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 俊凯-订单Mapper接口
@@ -12,4 +17,5 @@ import com.equipment.common.mybatis.core.mapper.BaseMapperPlus;
  */
 public interface JkOrderMapper extends BaseMapperPlus<JkOrder, JkOrderVo> {
 
+    Page<JkOrderVo> selectVoWithProductPage(@Param("page") Page<JkOrder> page, @Param(Constants.WRAPPER) Wrapper<JkOrder> queryWrapper);
 }

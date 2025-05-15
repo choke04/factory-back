@@ -4,4 +4,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.equipment.mapper.JkOrderMapper">
 
+    <select id="selectVoWithProductPage" resultType="com.equipment.domain.vo.JkOrderVo">
+        SELECT *
+        FROM (SELECT jo.*, jp.product_name AS production_type_name
+              FROM jk_order jo
+                       LEFT JOIN jk_product jp ON jp.product_id = jo.production_type) A
+            ${ew.customSqlSegment}
+    </select>
 </mapper>

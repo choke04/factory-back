@@ -54,7 +54,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
     @Override
     public TableDataInfo<JkOrderVo> queryPageList(JkOrderBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<JkOrder> lqw = buildQueryWrapper(bo);
-        Page<JkOrderVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        Page<JkOrderVo> result = baseMapper.selectVoWithProductPage(pageQuery.build(), lqw);
         return TableDataInfo.build(result);
     }
 

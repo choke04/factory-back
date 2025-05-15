@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.equipment.mapper.JkProductSchemeMapper">
+
+    <select id="selectVoWithProductPage" resultType="com.equipment.domain.vo.JkProductSchemeVo">
+        SELECT scheme_id,
+               scheme_name,
+               sort,
+               create_time,
+               product_id,
+               product_name
+        FROM (SELECT jpc.scheme_id,
+                     jpc.scheme_name,
+                     jpc.sort,
+                     jpc.create_time,
+                     jpc.product_id,
+                     jp.product_name
+              FROM jk_product_scheme jpc
+                       LEFT JOIN jk_product jp ON jp.product_id = jpc.product_id) A
+            ${ew.customSqlSegment}
+    </select>
+</mapper>

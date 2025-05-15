@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.equipment.mapper.JkProductMapper">
+
+    <select id="selectVoWithSchemePage" resultType="com.equipment.domain.vo.JkProductVo">
+        SELECT product_id,
+               product_name,
+               create_time,
+               scheme_names
+        FROM (SELECT jp.product_id,
+                     jp.product_name,
+                     jp.create_time,
+                     string_agg(jps.scheme_name, ' -> ') AS scheme_names
+              FROM jk_product jp
+                       LEFT JOIN jk_product_scheme jps ON jp.product_id = jps.product_id
+              GROUP BY jp.product_id) A
+            ${ew.customSqlSegment}
+    </select>
+</mapper>

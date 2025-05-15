@@ -117,8 +117,8 @@ public class JkOrderVo implements Serializable {
     /**
      * 生产类型
      */
-    @ExcelProperty(value = "生产类型", converter = ExcelDictConvert.class)
-    @ExcelDictFormat(dictType = "production_type")
+    @ExcelProperty(value = "生产类型")
+    private String productionTypeName;
     private Long productionType;
 
     /**
