@@ -14,8 +14,8 @@
               <el-input v-model="queryParams.quantity" placeholder="请输入数量" clearable @keyup.enter="handleQuery" />
             </el-form-item> -->
             <el-form-item label="经办人" prop="handlerId">
-              <el-badge :value="userSelectCount" :max="10" class="item" v-model="queryParams.handlerId">
-                <el-button v-model="queryParams.handlerId" type="primary" @click="openUserSelect">选择经办人</el-button>
+              <el-badge :value="userSelectCount1" :max="10" class="item" v-model="queryParams.handlerId">
+                <el-button v-model="queryParams.handlerId" type="primary" @click="openUserSelect1">选择经办人</el-button>
               </el-badge>
             </el-form-item>
             <el-form-item label="原材料" prop="rawMaterials">
@@ -155,8 +155,8 @@
           <el-input v-model="form.quantity" placeholder="请输入数量" />
         </el-form-item>
         <el-form-item label="经办人" prop="handlerId">
-          <el-badge :value="userSelectCount" :max="10" class="item" v-model="form.handlerId">
-            <el-button v-model="form.handlerId" type="primary" @click="openUserSelect">选择经办人</el-button>
+          <el-badge :value="userSelectCount2" :max="10" class="item" v-model="form.handlerId">
+            <el-button v-model="form.handlerId" type="primary" @click="openUserSelect2">选择经办人</el-button>
           </el-badge>
         </el-form-item>
         <el-form-item label="原材料" prop="rawMaterials">
@@ -209,8 +209,10 @@
     </el-dialog>
 
 
-    <!-- 经办人 -->
-      <UserSelect ref="userSelectRef" :multiple="true" :data="selectUserIds" @confirm-call-back="userSelectCallBack"></UserSelect>
+    <!-- 搜索经办人 -->
+      <UserSelect ref="userSelectRef1" :multiple="true" :data="selectUserIds1" @confirm-call-back="userSelectCallBack1"></UserSelect>
+<!-- 增加经办人 -->
+      <UserSelect ref="userSelectRef2" :multiple="true" :data="selectUserIds2" @confirm-call-back="userSelectCallBack2"></UserSelect>
 
   </div>
 </template>
@@ -226,11 +228,15 @@ import { OssForm, OssQuery, OssVO } from '@/api/system/oss/types';
 import UserSelect from '@/components/UserSelect/index.vue';
 import { UserVO } from '@/api/system/user/types';
 
-const userSelectRef = ref<InstanceType<typeof UserSelect>>();
+//经办人窗口
+const userSelectRef1 = ref<InstanceType<typeof UserSelect>>();
+const userSelectRef2 = ref<InstanceType<typeof UserSelect>>();
 //经办人id
-const selectUserIds = ref<Array<number | string>>([]);
+const selectUserIds1 = ref<Array<number | string>>([]);
+const selectUserIds2 = ref<Array<number | string>>([]);
 //经办人选择数量
-const userSelectCount = ref(0);
+const userSelectCount1 = ref(0);
+const userSelectCount2 = ref(0);
 
 
 const router = useRouter();
@@ -383,6 +389,7 @@ const handleQuery = () => {
 const resetQuery = () => {
   dateRangeDeliveryTime.value = ['', ''];
   queryFormRef.value?.resetFields();
+  userSelectCount1.value = 0
   handleQuery();
 }
 
@@ -452,18 +459,28 @@ onMounted(() => {
 
 
 //打开经办人选择
-const openUserSelect = () => {
-  userSelectRef.value.open();
+const openUserSelect1 = () => {
+  userSelectRef1.value.open();
+};
+const openUserSelect2 = () => {
+  userSelectRef2.value.open();
 };
 
 //确认选择申请人
-const userSelectCallBack = (data: UserVO[]) => {
-  userSelectCount.value = 0;
+const userSelectCallBack1 = (data: UserVO[]) => {
+  userSelectCount1.value = 0;
   if (data && data.length > 0) {
-    userSelectCount.value = data.length;
-    selectUserIds.value = data.map((item) => item.userId);
-    // form.value.handlerId = selectUserIds.value;
-    queryParams.value.handlerId = selectUserIds.value;
+    userSelectCount1.value = data.length;
+    selectUserIds1.value = data.map((item) => item.userId);
+    queryParams.value.handlerId = selectUserIds1.value;
+  }
+};
+const userSelectCallBack2 = (data: UserVO[]) => {
+  userSelectCount2.value = 0;
+  if (data && data.length > 0) {
+    userSelectCount2.value = data.length;
+    selectUserIds2.value = data.map((item) => item.userId);
+    form.value.handlerId = selectUserIds2.value;
   }
 };
 
