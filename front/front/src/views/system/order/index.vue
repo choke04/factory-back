@@ -13,8 +13,10 @@
 <!--            <el-form-item label="数量" prop="quantity">
               <el-input v-model="queryParams.quantity" placeholder="请输入数量" clearable @keyup.enter="handleQuery" />
             </el-form-item> -->
-            <el-form-item label="经办人" prop="handler">
-              <el-input v-model="queryParams.handler" placeholder="请输入经办人" clearable @keyup.enter="handleQuery" />
+            <el-form-item label="经办人" prop="handlerId">
+              <el-badge :value="userSelectCount" :max="10" class="item" v-model="queryParams.handlerId">
+                <el-button v-model="queryParams.handlerId" type="primary" @click="openUserSelect">选择经办人</el-button>
+              </el-badge>
             </el-form-item>
             <el-form-item label="原材料" prop="rawMaterials">
               <el-input v-model="queryParams.rawMaterials" placeholder="请输入原材料" clearable @keyup.enter="handleQuery" />
@@ -88,7 +90,7 @@
         <el-table-column label="商品名称" align="center" prop="productName" />
         <el-table-column label="数量" align="center" prop="quantity" />
         <el-table-column label="合同金额" align="center" prop="contractAmount" width="100"/>
-        <el-table-column label="经办人" align="center" prop="handler" />
+        <el-table-column label="经办人" align="center" prop="handlerId" />
         <el-table-column label="交货时间" align="center" prop="deliveryTime" width="100">
           <template #default="scope">
             <span>{{ parseTime(scope.row.deliveryTime, '{y}-{m}-{d}') }}</span>
@@ -151,10 +153,11 @@
         <el-form-item label="数量" prop="quantity">
           <el-input v-model="form.quantity" placeholder="请输入数量" />
         </el-form-item>
-        <el-form-item label="经办人" prop="handler">
-          <el-input v-model="form.handler" placeholder="请输入经办人" />
+        <el-form-item label="经办人" prop="handlerId">
+          <el-badge :value="userSelectCount" :max="10" class="item" v-model="form.handlerId">
+            <el-button v-model="form.handlerId" type="primary" @click="openUserSelect">选择经办人</el-button>
+          </el-badge>
         </el-form-item>
-
         <el-form-item label="原材料" prop="rawMaterials">
           <el-input v-model="form.rawMaterials" placeholder="请输入原材料" />
         </el-form-item>
@@ -224,6 +227,11 @@
         </div>
       </template>
     </el-dialog>
+
+
+    <!-- 经办人 -->
+      <UserSelect ref="userSelectRef" :multiple="true" :data="selectUserIds" @confirm-call-back="userSelectCallBack"></UserSelect>
+
   </div>
 </template>
 
@@ -234,6 +242,17 @@ import { OrderVO, OrderQuery, OrderForm } from '@/api/system/order/types';
 import { listOss, delOss } from '@/api/system/oss';
 import ImagePreview from '@/components/ImagePreview/index.vue';
 import { OssForm, OssQuery, OssVO } from '@/api/system/oss/types';
+
+import UserSelect from '@/components/UserSelect/index.vue';
+import { UserVO } from '@/api/system/user/types';
+
+const userSelectRef = ref<InstanceType<typeof UserSelect>>();
+//经办人id
+const selectUserIds = ref<Array<number | string>>([]);
+//经办人选择数量
+const userSelectCount = ref(0);
+
+
 const router = useRouter();
 const ossList = ref<OssVO[]>([]);
 const showTable = ref(true);
@@ -256,8 +275,8 @@ const multiple = ref(true);
 const total = ref(0);
 const dateRangeDeliveryTime = ref<[DateModelType, DateModelType]>(['', '']);
 
-const queryFormRef = ref<ElFormInstance>();
-const orderFormRef = ref<ElFormInstance>();
+const queryFormRef = ref<OrderQuery>();
+const orderFormRef = ref<OrderForm>();
 
 const dialog = reactive<DialogOption>({
   visible: false,
@@ -274,7 +293,7 @@ const initFormData: OrderForm = {
   contractNumber: undefined,
   productName: undefined,
   quantity: undefined,
-  handler: undefined,
+  handlerId: [],
   remark: undefined,
   rawMaterials: undefined,
   deliveryTime: undefined,
@@ -296,7 +315,7 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
     contractNumber: undefined,
     productName: undefined,
     quantity: undefined,
-    handler: undefined,
+    handlerId: [],
     rawMaterials: undefined,
     contractAmount: undefined,
     reviewer: undefined,
@@ -424,5 +443,23 @@ const handleExport = () => {
 onMounted(() => {
   getList();
 });
+
+
+
+//打开经办人选择
+const openUserSelect = () => {
+  userSelectRef.value.open();
+};
+
+//确认选择申请人
+const userSelectCallBack = (data: UserVO[]) => {
+  userSelectCount.value = 0;
+  if (data && data.length > 0) {
+    userSelectCount.value = data.length;
+    selectUserIds.value = data.map((item) => item.userId);
+    // form.value.handlerId = selectUserIds.value;
+    queryParams.value.handlerId = selectUserIds.value;
+  }
+};
 
 </script>
