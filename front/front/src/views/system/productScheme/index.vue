@@ -1,0 +1,259 @@
+<template>
+  <div class="p-2">
+    <transition :enter-active-class="proxy?.animate.searchAnimate.enter" :leave-active-class="proxy?.animate.searchAnimate.leave">
+      <div v-show="showSearch" class="mb-[10px]">
+        <el-card shadow="hover">
+          <el-form ref="queryFormRef" :model="queryParams" :inline="true">
+            <el-form-item label="流程名称" prop="schemeName">
+              <el-input v-model="queryParams.schemeName" placeholder="请输入流程名称" clearable @keyup.enter="handleQuery" />
+            </el-form-item>
+            <el-form-item label="流程工序" prop="sort">
+              <el-input v-model="queryParams.sort" placeholder="请输入流程工序" clearable @keyup.enter="handleQuery" />
+            </el-form-item>
+            <el-form-item label="流程所属产品" prop="productId">
+              <el-input v-model="queryParams.productId" placeholder="请输入流程所属产品" clearable @keyup.enter="handleQuery" />
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
+              <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+            </el-form-item>
+          </el-form>
+        </el-card>
+      </div>
+    </transition>
+
+    <el-card shadow="never">
+      <template #header>
+        <el-row :gutter="10" class="mb8">
+          <el-col :span="1.5">
+            <el-button type="primary" plain icon="Plus" @click="handleAdd" v-hasPermi="['system:productScheme:add']">新增</el-button>
+          </el-col>
+          <el-col :span="1.5">
+            <el-button type="success" plain icon="Edit" :disabled="single" @click="handleUpdate()" v-hasPermi="['system:productScheme:edit']">修改</el-button>
+          </el-col>
+          <el-col :span="1.5">
+            <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete()" v-hasPermi="['system:productScheme:remove']">删除</el-button>
+          </el-col>
+          <el-col :span="1.5">
+            <el-button type="warning" plain icon="Download" @click="handleExport" v-hasPermi="['system:productScheme:export']">导出</el-button>
+          </el-col>
+          <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
+        </el-row>
+      </template>
+
+      <el-table v-loading="loading" :data="productSchemeList" @selection-change="handleSelectionChange">
+        <el-table-column type="selection" width="55" align="center" />
+        <el-table-column label="序号" width="50" type="index" align="center">
+          <template #default="scope">
+            <span>{{ (queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1 }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="流程id" align="center" prop="schemeId" v-if="false" />
+        <el-table-column label="流程名称" align="center" prop="schemeName" />
+        <el-table-column label="流程工序" align="center" prop="sort" />
+        <el-table-column label="流程所属产品id" align="center" prop="productId" v-if="false" />
+        <el-table-column label="产品名称" align="center" prop="productName"/>
+        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+          <template #default="scope">
+            <el-tooltip content="修改" placement="top">
+              <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['system:productScheme:edit']"></el-button>
+            </el-tooltip>
+            <el-tooltip content="删除" placement="top">
+              <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)" v-hasPermi="['system:productScheme:remove']"></el-button>
+            </el-tooltip>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
+    </el-card>
+    <!-- 添加或修改产品生产流程对话框 -->
+    <el-dialog :title="dialog.title" v-model="dialog.visible" width="500px" append-to-body>
+      <el-form ref="productSchemeFormRef" :model="form" :rules="rules" label-width="80px">
+        <el-form-item label="流程名称" prop="schemeName">
+          <el-input v-model="form.schemeName" placeholder="请输入流程名称" />
+        </el-form-item>
+        <el-form-item label="生产类型" prop="productionId">
+          <el-select v-model="form.productId" placeholder="请选择产品类型">
+            <el-option
+                v-for="dict in productList"
+                :key="dict.productId"
+                :label="dict.productName"
+                :value="dict.productId"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="流程工序" prop="sort">
+          <el-input v-model="form.sort" placeholder="请输入流程工序" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button :loading="buttonLoading" type="primary" @click="submitForm">确 定</el-button>
+          <el-button @click="cancel">取 消</el-button>
+        </div>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup name="ProductScheme" lang="ts">
+import { listProductScheme, getProductScheme, delProductScheme, addProductScheme, updateProductScheme } from '@/api/system/productScheme';
+import { ProductSchemeVO, ProductSchemeQuery, ProductSchemeForm } from '@/api/system/productScheme/types';
+import { ProductVO} from '@/api/system/product/types';
+import { listProduct} from '@/api/system/product';
+
+const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+
+const productSchemeList = ref<ProductSchemeVO[]>([]);
+const productList = ref<ProductVO[]>([]);
+const buttonLoading = ref(false);
+const loading = ref(true);
+const showSearch = ref(true);
+const ids = ref<Array<string | number>>([]);
+const single = ref(true);
+const multiple = ref(true);
+const total = ref(0);
+
+const queryFormRef = ref<ElFormInstance>();
+const productSchemeFormRef = ref<ElFormInstance>();
+
+const dialog = reactive<DialogOption>({
+  visible: false,
+  title: ''
+});
+
+const initFormData: ProductSchemeForm = {
+  schemeName: undefined,
+  sort: undefined,
+  productId: undefined
+}
+const data = reactive<PageData<ProductSchemeForm, ProductSchemeQuery>>({
+  form: {...initFormData},
+  queryParams: {
+    pageNum: 1,
+    pageSize: 10,
+    schemeName: undefined,
+    sort: undefined,
+    productId: undefined,
+    params: {
+    }
+  },
+  rules: {
+    schemeName: [
+      { required: true, message: "流程名称不能为空", trigger: "blur" }
+    ],
+    sort: [
+      { required: true, message: "流程工序不能为空", trigger: "blur" }
+    ],
+    productId: [
+      { required: true, message: "流程所属产品不能为空", trigger: "blur" }
+    ]
+  }
+});
+
+const { queryParams, form, rules } = toRefs(data);
+
+/**
+ * 获取所有产品列表
+ */
+const getProductList = async () => {
+  const res = await listProduct();
+  productList.value = res.rows;
+}
+
+/** 查询产品生产流程列表 */
+const getList = async () => {
+  loading.value = true;
+  const res = await listProductScheme(queryParams.value);
+  productSchemeList.value = res.rows;
+  total.value = res.total;
+  loading.value = false;
+}
+
+/** 取消按钮 */
+const cancel = () => {
+  reset();
+  dialog.visible = false;
+}
+
+/** 表单重置 */
+const reset = () => {
+  form.value = {...initFormData};
+  productSchemeFormRef.value?.resetFields();
+}
+
+/** 搜索按钮操作 */
+const handleQuery = () => {
+  queryParams.value.pageNum = 1;
+  getList();
+}
+
+/** 重置按钮操作 */
+const resetQuery = () => {
+  queryFormRef.value?.resetFields();
+  handleQuery();
+}
+
+/** 多选框选中数据 */
+const handleSelectionChange = (selection: ProductSchemeVO[]) => {
+  ids.value = selection.map(item => item.schemeId);
+  single.value = selection.length != 1;
+  multiple.value = !selection.length;
+}
+
+/** 新增按钮操作 */
+const handleAdd = () => {
+  reset();
+  dialog.visible = true;
+  dialog.title = "添加产品生产流程";
+}
+
+/** 修改按钮操作 */
+const handleUpdate = async (row?: ProductSchemeVO) => {
+  reset();
+  const _schemeId = row?.schemeId || ids.value[0]
+  const res = await getProductScheme(_schemeId);
+  Object.assign(form.value, res.data);
+  dialog.visible = true;
+  dialog.title = "修改产品生产流程";
+}
+
+/** 提交按钮 */
+const submitForm = () => {
+  productSchemeFormRef.value?.validate(async (valid: boolean) => {
+    if (valid) {
+      buttonLoading.value = true;
+      if (form.value.schemeId) {
+        await updateProductScheme(form.value).finally(() =>  buttonLoading.value = false);
+      } else {
+        await addProductScheme(form.value).finally(() =>  buttonLoading.value = false);
+      }
+      proxy?.$modal.msgSuccess("操作成功");
+      dialog.visible = false;
+      await getList();
+    }
+  });
+}
+
+/** 删除按钮操作 */
+const handleDelete = async (row?: ProductSchemeVO) => {
+  const _schemeIds = row?.schemeId || ids.value;
+  await proxy?.$modal.confirm('是否确认删除产品生产流程编号为"' + _schemeIds + '"的数据项？').finally(() => loading.value = false);
+  await delProductScheme(_schemeIds);
+  proxy?.$modal.msgSuccess("删除成功");
+  await getList();
+}
+
+/** 导出按钮操作 */
+const handleExport = () => {
+  proxy?.download('system/productScheme/export', {
+    ...queryParams.value
+  }, `productScheme_${new Date().getTime()}.xlsx`)
+}
+
+onMounted(() => {
+  getList();
+  getProductList();
+});
+</script>

@@ -85,6 +85,11 @@
 
       <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
+        <el-table-column label="序号" width="50" type="index" align="center">
+          <template #default="scope">
+            <span>{{ (queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1 }}</span>
+          </template>
+        </el-table-column>
         <!-- <el-table-column label="订单ID" align="center" prop="orderId" v-if="true" /> -->
         <el-table-column label="合同编号" align="center" prop="contractNumber" />
         <el-table-column label="商品名称" align="center" prop="productName" />
@@ -116,11 +121,7 @@
             <dict-tag :options="order_type" :value="scope.row.orderType"/>
           </template>
         </el-table-column>
-        <el-table-column label="生产类型" align="center" prop="productionType">
-          <template #default="scope">
-            <dict-tag :options="production_type" :value="scope.row.productionType"/>
-          </template>
-        </el-table-column>
+        <el-table-column label="生产类型" align="center" prop="productionTypeName"/>
         <el-table-column label="生产状态" align="center" prop="productionStatus">
           <template #default="scope">
             <dict-tag :options="production_status" :value="scope.row.productionStatus"/>
@@ -175,15 +176,6 @@
         <el-form-item label="附件" prop="attachment">
           <image-upload v-model="form.attachment"/>
         </el-form-item>
-<!--        <el-form-item label="订单状态" prop="orderStatus">
-          <el-radio-group v-model="form.orderStatus">
-            <el-radio
-              v-for="dict in order_status"
-              :key="dict.value"
-              :value="parseInt(dict.value)"
-            >{{dict.label}}</el-radio>
-          </el-radio-group>
-        </el-form-item> -->
         <el-form-item label="订单类型" prop="orderType">
           <el-select v-model="form.orderType" placeholder="请选择订单类型">
             <el-option
@@ -197,28 +189,16 @@
         <el-form-item label="生产类型" prop="productionType">
           <el-select v-model="form.productionType" placeholder="请选择生产类型">
             <el-option
-                v-for="dict in production_type"
-                :key="dict.value"
-                :label="dict.label"
-                :value="parseInt(dict.value)"
+                v-for="dict in productList"
+                :key="dict.productId"
+                :label="dict.productName"
+                :value="dict.productId"
             ></el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" placeholder="请输入备注" />
         </el-form-item>
-<!--        <el-form-item label="生产状态" prop="productionStatus">
-          <el-radio-group v-model="form.productionStatus">
-            <el-radio
-              v-for="dict in production_status"
-              :key="dict.value"
-              :value="parseInt(dict.value)"
-            >{{dict.label}}</el-radio>
-          </el-radio-group>
-        </el-form-item> -->
-<!--        <el-form-item label="附件_url" prop="attachmentUrl">
-          <el-input v-model="form.attachmentUrl" placeholder="请输入附件_url" />
-        </el-form-item> -->
       </el-form>
       <template #footer>
         <div class="dialog-footer">
@@ -238,8 +218,8 @@
 <script setup name="Order" lang="ts">
 import { listOrder, getOrder, delOrder, addOrder, updateOrder } from '@/api/system/order';
 import { OrderVO, OrderQuery, OrderForm } from '@/api/system/order/types';
-
-import { listOss, delOss } from '@/api/system/oss';
+import { listProduct} from '@/api/system/product';
+import { ProductVO} from '@/api/system/product/types';
 import ImagePreview from '@/components/ImagePreview/index.vue';
 import { OssForm, OssQuery, OssVO } from '@/api/system/oss/types';
 
@@ -261,11 +241,17 @@ const previewListResource = ref(true);
 const dateRangeCreateTime = ref<[DateModelType, DateModelType]>(['', '']);
 
 
+const {proxy} = getCurrentInstance() as ComponentInternalInstance;
+const {
+  order_status,
+  production_status,
+  order_type
+} = toRefs<any>(proxy?.useDict('order_status', 'production_status', 'order_type'));
 
-const { proxy } = getCurrentInstance() as ComponentInternalInstance;
-const { order_status, production_status, order_type, production_type } = toRefs<any>(proxy?.useDict('order_status', 'production_status', 'order_type', 'production_type'));
+
 
 const orderList = ref<OrderVO[]>([]);
+const productList = ref<ProductVO[]>([]);
 const buttonLoading = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
@@ -304,6 +290,7 @@ const initFormData: OrderForm = {
   orderStatus: undefined,
   orderType: undefined,
   productionType: undefined,
+  productionTypeName: undefined,
   productionStatus: undefined,
   attachmentUrl: undefined
 }
@@ -345,6 +332,13 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
 });
 
 const { queryParams, form, rules } = toRefs(data);
+/**
+ * 获取所有产品列表
+ */
+const getProductList = async () => {
+  const res = await listProduct();
+  productList.value = res.rows;
+}
 
 /** 查询俊凯-订单列表 */
 const getList = async () => {
@@ -357,6 +351,16 @@ const getList = async () => {
   loading.value = false;
 }
 
+/** 查询俊凯-订单详细 */
+const getOrderInfo = async (row: OrderVO) => {
+  const res = await getOrder(row.orderId);
+  Object.assign(form.value, res.data);
+  form.value.reviewer = form.value.reviewer.split(",");
+  dialog2.visible = true;
+  dialog2.title = "订单详情";
+}
+
+/** 取消按钮 */
 /** 取消按钮 */
 const cancel = () => {
   reset();
@@ -442,6 +446,7 @@ const handleExport = () => {
 }
 onMounted(() => {
   getList();
+  getProductList();
 });
 
 

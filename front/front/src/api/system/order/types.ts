@@ -75,6 +75,11 @@ export interface OrderVO {
   productionType: number;
 
   /**
+   * 生产类型名称
+   */
+  productionTypeName: string;
+
+  /**
    * 生产状态
    */
   productionStatus: number;
