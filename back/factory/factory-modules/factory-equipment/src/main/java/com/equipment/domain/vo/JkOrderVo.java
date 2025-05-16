@@ -56,7 +56,9 @@ public class JkOrderVo implements Serializable {
      * 经办人
      */
     @ExcelProperty(value = "经办人")
-    private String[] handlerId;
+
+    private String handlerName;
+    private String handlerId;
 
     /**
      * 备注

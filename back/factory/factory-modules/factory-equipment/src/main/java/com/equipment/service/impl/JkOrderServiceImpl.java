@@ -1,5 +1,6 @@
 package com.equipment.service.impl;
 
+import cn.hutool.core.util.ArrayUtil;
 import com.equipment.common.core.service.OssService;
 import com.equipment.common.core.utils.MapstructUtils;
 import com.equipment.common.core.utils.StringUtils;
@@ -8,6 +9,8 @@ import com.equipment.common.mybatis.core.page.PageQuery;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.equipment.system.domain.vo.SysUserVo;
+import com.equipment.system.service.ISysUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.equipment.domain.bo.JkOrderBo;
@@ -32,6 +35,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
 
     private final JkOrderMapper baseMapper;
     private final OssService ossService;
+    private final ISysUserService userService;
 
     /**
      * 查询俊凯-订单
@@ -78,13 +82,14 @@ public class JkOrderServiceImpl implements IJkOrderService {
         lqw.like(StringUtils.isNotBlank(bo.getProductName()), JkOrder::getProductName, bo.getProductName());
         lqw.eq(bo.getQuantity() != null, JkOrder::getQuantity, bo.getQuantity());
         if(bo.getHandlerId() != null){
+            String[] handlerIds = bo.getHandlerId().split(",");
             String sql ="";
-            for (int i=0;i<bo.getHandlerId().length;i++){
+            for (int i=0;i<handlerIds.length;i++){
                 if(i==0){
-                    sql="'"+bo.getHandlerId()[i]+"' = ANY(handler_id) ";
+                    sql="handler_id like '%"+handlerIds[i]+"%' ";
                 }
                 if(i>0){
-                    sql=sql+" or '"+bo.getHandlerId()[i]+"' = ANY(handler_id)";
+                    sql=sql+" or handler_id like '%"+handlerIds[i]+"%' ";
                 }
             }
             lqw.apply("("+sql+")");
@@ -140,6 +145,21 @@ public class JkOrderServiceImpl implements IJkOrderService {
         //TODO 做一些数据校验,如唯一约束
         //根据附件ID设置附件地址
         entity.setAttachmentUrl(ossService.selectUrlByIds(entity.getAttachment()));
+        //将handlerId拼接在一起
+        List<SysUserVo> userVoList = userService.selectUserByIds(
+            java.util.Arrays.stream(entity.getHandlerId().split(","))
+                .map(Long::valueOf)
+                .toList(),
+            null
+        );
+        StringBuilder handlerNameBuilder = new StringBuilder();
+        userVoList.parallelStream().forEach(userVo -> {
+            if (handlerNameBuilder.length() > 0) {
+                handlerNameBuilder.append(",");
+            }
+            handlerNameBuilder.append(userVo.getNickName());
+        });
+        entity.setHandlerName(handlerNameBuilder.toString());
 
 
     }

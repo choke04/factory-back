@@ -47,7 +47,8 @@ public class JkOrder extends BaseEntity {
     /**
      * 经办人
      */
-    private String[] handlerId;
+    private String handlerId;
+    private String handlerName;
 
     /**
      * 备注

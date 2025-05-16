@@ -22,7 +22,8 @@ export interface OrderVO {
   /**
    * 经办人
    */
-  handlerId: (string | number )[];
+  handlerId:string;
+  handlerName:string;
 
   /**
    * 备注
@@ -115,7 +116,8 @@ export interface OrderForm extends BaseEntity {
   /**
    * 经办人
    */
-  handlerId?: (string | number )[];
+  handlerId?: string;
+  handlerName?: string;
 
   /**
    * 备注
@@ -199,7 +201,8 @@ export interface OrderQuery extends PageQuery {
   /**
    * 经办人
    */
-  handlerId?: (string | number )[];
+  handlerId?: string;
+  handlerName?: string;
 
   /**
    * 原材料

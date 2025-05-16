@@ -95,7 +95,7 @@
         <el-table-column label="商品名称" align="center" prop="productName" />
         <el-table-column label="数量" align="center" prop="quantity" />
         <el-table-column label="合同金额" align="center" prop="contractAmount" width="100"/>
-        <el-table-column label="经办人" align="center" prop="handlerId" />
+        <el-table-column label="经办人" align="center" prop="handlerName" />
         <el-table-column label="交货时间" align="center" prop="deliveryTime" width="100">
           <template #default="scope">
             <span>{{ parseTime(scope.row.deliveryTime, '{y}-{m}-{d}') }}</span>
@@ -232,8 +232,8 @@ import { UserVO } from '@/api/system/user/types';
 const userSelectRef1 = ref<InstanceType<typeof UserSelect>>();
 const userSelectRef2 = ref<InstanceType<typeof UserSelect>>();
 //经办人id
-const selectUserIds1 = ref<Array<number | string>>([]);
-const selectUserIds2 = ref<Array<number | string>>([]);
+const selectUserIds1 = ref<string>;
+const selectUserIds2 = ref<string>;
 //经办人选择数量
 const userSelectCount1 = ref(0);
 const userSelectCount2 = ref(0);
@@ -471,7 +471,7 @@ const userSelectCallBack1 = (data: UserVO[]) => {
   userSelectCount1.value = 0;
   if (data && data.length > 0) {
     userSelectCount1.value = data.length;
-    selectUserIds1.value = data.map((item) => item.userId);
+    selectUserIds1.value = data.map((item) => item.userId).join(',');
     queryParams.value.handlerId = selectUserIds1.value;
   }
 };
@@ -479,7 +479,7 @@ const userSelectCallBack2 = (data: UserVO[]) => {
   userSelectCount2.value = 0;
   if (data && data.length > 0) {
     userSelectCount2.value = data.length;
-    selectUserIds2.value = data.map((item) => item.userId);
+    selectUserIds2.value = data.map((item) => item.userId).join(',');
     form.value.handlerId = selectUserIds2.value;
   }
 };
