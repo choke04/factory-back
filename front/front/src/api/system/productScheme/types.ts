@@ -19,6 +19,26 @@ export interface ProductSchemeVO {
    */
   productName: string;
 
+  /**
+   * 默认申请人
+   */
+  defaultApplicant: string;
+
+    /**
+   * 默认审核人
+   */
+  defaultAuditor: string;
+
+  /**
+   * 默认申请人名称
+   */
+  defaultApplicantNameList: string;
+
+  /**
+   * 默认审核人名称
+   */
+  defaultAuditorName: string;
+
 }
 
 export interface ProductSchemeForm extends BaseEntity {
@@ -36,6 +56,16 @@ export interface ProductSchemeForm extends BaseEntity {
    * 流程所属产品
    */
   productId?: string | number;
+
+  /**
+   * 默认申请人
+   */
+  defaultApplicant?: any[];
+
+  /**
+   * 默认审核人
+   */
+  defaultAuditor: string;
 
 }
 
@@ -56,9 +86,9 @@ export interface ProductSchemeQuery extends PageQuery {
    */
   productId?: string | number;
 
-    /**
-     * 日期范围参数
-     */
+  /**
+   * 日期范围参数
+   */
     params?: any;
 }
 

@@ -4,14 +4,15 @@
       <div v-show="showSearch" class="mb-[10px]">
         <el-card shadow="hover">
           <el-form ref="queryFormRef" :model="queryParams" :inline="true">
-            <el-form-item label="流程名称" prop="schemeName">
-              <el-input v-model="queryParams.schemeName" placeholder="请输入流程名称" clearable @keyup.enter="handleQuery" />
-            </el-form-item>
-            <el-form-item label="流程工序" prop="sort">
-              <el-input v-model="queryParams.sort" placeholder="请输入流程工序" clearable @keyup.enter="handleQuery" />
-            </el-form-item>
-            <el-form-item label="流程所属产品" prop="productId">
-              <el-input v-model="queryParams.productId" placeholder="请输入流程所属产品" clearable @keyup.enter="handleQuery" />
+            <el-form-item label="产品名称" prop="productionId">
+              <el-select v-model="queryParams.productId" placeholder="请选择产品类型">
+                <el-option
+                  v-for="dict in productList"
+                  :key="dict.productId"
+                  :label="dict.productName"
+                  :value="dict.productId"
+                clearable @keyup.enter="handleQuery"></el-option>
+              </el-select>
             </el-form-item>
             <el-form-item>
               <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
@@ -27,9 +28,6 @@
         <el-row :gutter="10" class="mb8">
           <el-col :span="1.5">
             <el-button type="primary" plain icon="Plus" @click="handleAdd" v-hasPermi="['system:productScheme:add']">新增</el-button>
-          </el-col>
-          <el-col :span="1.5">
-            <el-button type="success" plain icon="Edit" :disabled="single" @click="handleUpdate()" v-hasPermi="['system:productScheme:edit']">修改</el-button>
           </el-col>
           <el-col :span="1.5">
             <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete()" v-hasPermi="['system:productScheme:remove']">删除</el-button>
@@ -53,6 +51,10 @@
         <el-table-column label="流程工序" align="center" prop="sort" />
         <el-table-column label="流程所属产品id" align="center" prop="productId" v-if="false" />
         <el-table-column label="产品名称" align="center" prop="productName"/>
+        <el-table-column label="默认申请人id" align="center" prop="defaultApplicant" v-if="false" />
+        <el-table-column label="默认申请人" align="center" prop="defaultApplicantNameList"/>
+        <el-table-column label="默认审核人id" align="center" prop="productId" v-if="false" />
+        <el-table-column label="默认审核人" align="center" prop="defaultAuditorName"/>
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template #default="scope">
             <el-tooltip content="修改" placement="top">
@@ -69,11 +71,14 @@
     </el-card>
     <!-- 添加或修改产品生产流程对话框 -->
     <el-dialog :title="dialog.title" v-model="dialog.visible" width="500px" append-to-body>
-      <el-form ref="productSchemeFormRef" :model="form" :rules="rules" label-width="80px">
+      <el-form ref="productSchemeFormRef" :model="form" :rules="rules" label-width="100px" label-position="left">
         <el-form-item label="流程名称" prop="schemeName">
           <el-input v-model="form.schemeName" placeholder="请输入流程名称" />
         </el-form-item>
-        <el-form-item label="生产类型" prop="productionId">
+        <el-form-item label="流程工序" prop="sort">
+          <el-input v-model="form.sort" placeholder="请输入流程工序" />
+        </el-form-item>
+        <el-form-item label="产品名称" prop="productId">
           <el-select v-model="form.productId" placeholder="请选择产品类型">
             <el-option
                 v-for="dict in productList"
@@ -83,8 +88,25 @@
             ></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="流程工序" prop="sort">
-          <el-input v-model="form.sort" placeholder="请输入流程工序" />
+        <el-form-item label="默认申请人" prop="defaultApplicant">
+              <el-select v-model="form.defaultApplicant" filterable multiple placeholder="请选择默认申请人">
+                <el-option
+                  v-for="item in userList"
+                  :key="item.userId"
+                  :label="item.nickName"
+                  :value="item.userId"
+                ></el-option>
+              </el-select>
+        </el-form-item>
+        <el-form-item label="默认审核人" prop="defaultAuditor">
+          <el-select v-model="form.defaultAuditor" placeholder="请选择默认审核人">
+            <el-option
+                v-for="dict in userList"
+                :key="dict.userId"
+                :label="dict.nickName"
+                :value="dict.userId"
+            ></el-option>
+          </el-select>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -102,11 +124,14 @@ import { listProductScheme, getProductScheme, delProductScheme, addProductScheme
 import { ProductSchemeVO, ProductSchemeQuery, ProductSchemeForm } from '@/api/system/productScheme/types';
 import { ProductVO} from '@/api/system/product/types';
 import { listProduct} from '@/api/system/product';
+import { UserVO,UserQuery } from '@/api/system/user/types';
+import { allocatedUserList } from '@/api/system/role/index';
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 
 const productSchemeList = ref<ProductSchemeVO[]>([]);
 const productList = ref<ProductVO[]>([]);
+const userList = ref<UserVO[]>([]);
 const buttonLoading = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
@@ -124,17 +149,13 @@ const dialog = reactive<DialogOption>({
 });
 
 const initFormData: ProductSchemeForm = {
-  schemeName: undefined,
-  sort: undefined,
   productId: undefined
 }
 const data = reactive<PageData<ProductSchemeForm, ProductSchemeQuery>>({
   form: {...initFormData},
   queryParams: {
     pageNum: 1,
-    pageSize: 10,
-    schemeName: undefined,
-    sort: undefined,
+    pageSize: 50,
     productId: undefined,
     params: {
     }
@@ -147,7 +168,13 @@ const data = reactive<PageData<ProductSchemeForm, ProductSchemeQuery>>({
       { required: true, message: "流程工序不能为空", trigger: "blur" }
     ],
     productId: [
-      { required: true, message: "流程所属产品不能为空", trigger: "blur" }
+      { required: true, message: "产品名称不能为空", trigger: "blur" }
+    ],
+    defaultApplicant: [
+      { required: true, message: '请选择至少一个默认申请人', trigger: 'change' }
+    ],
+    defaultAuditor: [
+      { required: true, message: "默认审核人不能为空", trigger: "blur" }
     ]
   }
 });
@@ -160,6 +187,18 @@ const { queryParams, form, rules } = toRefs(data);
 const getProductList = async () => {
   const res = await listProduct();
   productList.value = res.rows;
+}
+
+const userQuery: UserQuery = {
+  roleId: "3"
+};
+
+/**
+ * 获取所有用户列表
+ */
+const getUserList = async () => {
+  const res = await allocatedUserList();
+  userList.value = res.rows;
 }
 
 /** 查询产品生产流程列表 */
@@ -192,6 +231,8 @@ const handleQuery = () => {
 /** 重置按钮操作 */
 const resetQuery = () => {
   queryFormRef.value?.resetFields();
+  queryParams.value.pageNum = 1;
+  queryParams.value.productId = undefined;
   handleQuery();
 }
 
@@ -255,5 +296,6 @@ const handleExport = () => {
 onMounted(() => {
   getList();
   getProductList();
+  getUserList();
 });
 </script>
