@@ -2,6 +2,7 @@ package com.equipment.service.impl;
 
 import com.equipment.common.core.utils.MapstructUtils;
 import com.equipment.common.core.utils.StringUtils;
+import com.equipment.common.json.utils.JsonUtils;
 import com.equipment.common.mybatis.core.page.TableDataInfo;
 import com.equipment.common.mybatis.core.page.PageQuery;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -15,9 +16,11 @@ import com.equipment.domain.JkProductScheme;
 import com.equipment.mapper.JkProductSchemeMapper;
 import com.equipment.service.IJkProductSchemeService;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.stream.Collectors;
 
 /**
  * 产品生产流程Service业务层处理
@@ -71,11 +74,10 @@ public class JkProductSchemeServiceImpl implements IJkProductSchemeService {
     private LambdaQueryWrapper<JkProductScheme> buildQueryWrapper(JkProductSchemeBo bo) {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<JkProductScheme> lqw = Wrappers.lambdaQuery();
-        lqw.orderByAsc(JkProductScheme::getSchemeId);
         lqw.like(StringUtils.isNotBlank(bo.getSchemeName()), JkProductScheme::getSchemeName, bo.getSchemeName());
-        lqw.eq(bo.getSort() != null, JkProductScheme::getSort, bo.getSort());
         lqw.eq(bo.getProductId() != null, JkProductScheme::getProductId, bo.getProductId());
         lqw.orderByAsc(JkProductScheme::getProductId);
+        lqw.orderByAsc(JkProductScheme::getSort);
         return lqw;
     }
 
@@ -113,7 +115,7 @@ public class JkProductSchemeServiceImpl implements IJkProductSchemeService {
      * 保存前的数据校验
      */
     private void validEntityBeforeSave(JkProductScheme entity){
-        //TODO 做一些数据校验,如唯一约束
+
     }
 
     /**

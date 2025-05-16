@@ -12,7 +12,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         FROM (SELECT jp.product_id,
                      jp.product_name,
                      jp.create_time,
-                     string_agg(jps.scheme_name, ' -> ') AS scheme_names
+                     string_agg(jps.scheme_name, ' ➡️ ') AS scheme_names
               FROM jk_product jp
                        LEFT JOIN jk_product_scheme jps ON jp.product_id = jps.product_id
               GROUP BY jp.product_id) A

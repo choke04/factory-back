@@ -1,11 +1,17 @@
 package com.equipment.domain;
 
+import com.equipment.common.core.validate.AddGroup;
+import com.equipment.common.core.validate.EditGroup;
 import com.equipment.common.mybatis.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.*;
+import com.equipment.config.ArrayTypeHandler;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import org.apache.ibatis.type.JdbcType;
 
 import java.io.Serial;
+import java.util.List;
 
 /**
  * 产品生产流程对象 jk_product_scheme
@@ -15,7 +21,7 @@ import java.io.Serial;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("jk_product_scheme")
+@TableName(value ="jk_product_scheme",autoResultMap = true)
 public class JkProductScheme extends BaseEntity {
 
     @Serial
@@ -48,5 +54,15 @@ public class JkProductScheme extends BaseEntity {
      */
     private Long productId;
 
+    /**
+     * 默认申请人
+     */
+    @TableField(value = "default_applicant",typeHandler = ArrayTypeHandler.class,jdbcType = JdbcType.ARRAY)
+    private Long[] defaultApplicant;
+
+    /**
+     * 默认审核人
+     */
+    private Long defaultAuditor;
 
 }
