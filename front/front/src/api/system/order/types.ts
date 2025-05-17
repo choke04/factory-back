@@ -53,6 +53,7 @@ export interface OrderVO {
   /**
    * 审核人
    */
+  reviewerId: string;
   reviewer: string;
 
   /**
@@ -147,6 +148,7 @@ export interface OrderForm extends BaseEntity {
   /**
    * 审核人
    */
+  reviewerId?: string;
   reviewer?: string;
 
   /**
@@ -222,6 +224,7 @@ export interface OrderQuery extends PageQuery {
   /**
    * 审核人
    */
+  reviewerId?: string;
   reviewer?: string;
 
   /**

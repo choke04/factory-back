@@ -9,6 +9,7 @@ import com.equipment.common.mybatis.core.page.PageQuery;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.equipment.common.satoken.utils.LoginHelper;
 import com.equipment.system.domain.vo.SysUserVo;
 import com.equipment.system.service.ISysUserService;
 import lombok.RequiredArgsConstructor;
@@ -146,22 +147,28 @@ public class JkOrderServiceImpl implements IJkOrderService {
         //根据附件ID设置附件地址
         entity.setAttachmentUrl(ossService.selectUrlByIds(entity.getAttachment()));
         //将handlerId拼接在一起
-        List<SysUserVo> userVoList = userService.selectUserByIds(
-            java.util.Arrays.stream(entity.getHandlerId().split(","))
-                .map(Long::valueOf)
-                .toList(),
-            null
-        );
-        StringBuilder handlerNameBuilder = new StringBuilder();
-        userVoList.parallelStream().forEach(userVo -> {
-            if (handlerNameBuilder.length() > 0) {
-                handlerNameBuilder.append(",");
+        entity.setHandlerName(userService.appendUserName(entity.getHandlerId()));
+        //将reviewerId拼接
+        entity.setReviewer(userService.appendUserName(entity.getReviewerId()));
+        if(entity.getReviewStatus().equals("待审核")){
+            entity.setReviewStatus("待【"+entity.getReviewer()+"】审核");
+        }
+        if(entity.getReviewStatus().equals("审核通过")){
+            String reviewStatus = baseMapper.selectVoById(entity.getOrderId()).getReviewStatus();
+            String nickname = LoginHelper.getLoginUser().getNickname();
+            reviewStatus = reviewStatus.replace(nickname,"");
+            reviewStatus = reviewStatus.replace(",,",",");
+            reviewStatus = reviewStatus.replace(",】","】");
+            if(reviewStatus.equals("待【】审核")||entity.getReviewStatus().indexOf("审核不通过")>0){
+                entity.setReviewStatus("审核通过");
+            }else {
+                entity.setReviewStatus(reviewStatus);
             }
-            handlerNameBuilder.append(userVo.getNickName());
-        });
-        entity.setHandlerName(handlerNameBuilder.toString());
-
-
+        }
+        if(entity.getReviewStatus().equals("审核不通过")){
+            String nickname = LoginHelper.getLoginUser().getNickname();
+            entity.setReviewStatus("【"+nickname+"】审核不通过");
+        }
     }
 
     /**

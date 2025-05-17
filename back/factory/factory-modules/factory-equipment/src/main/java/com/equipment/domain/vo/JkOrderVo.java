@@ -95,6 +95,7 @@ public class JkOrderVo implements Serializable {
      */
     @ExcelProperty(value = "审核人")
     private String reviewer;
+    private String reviewerId;
 
     /**
      * 审核状态

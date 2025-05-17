@@ -82,6 +82,7 @@ public class JkOrderBo extends BaseEntity {
      * 审核人
      */
     private String reviewer;
+    private String reviewerId;
 
     /**
      * 审核状态

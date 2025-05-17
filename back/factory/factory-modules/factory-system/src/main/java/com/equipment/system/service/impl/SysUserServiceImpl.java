@@ -720,4 +720,24 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
         return selectListByIds(new ArrayList<>(userIds));
     }
 
+    /**
+     * 将用户Id转成用户名拼接
+     * */
+    @Override
+    public String appendUserName(String userIds){
+        List<SysUserVo> userVoList = selectUserByIds(
+            java.util.Arrays.stream(userIds.split(","))
+                .map(Long::valueOf)
+                .toList(),
+            null
+        );
+        StringBuilder userNameBuilder = new StringBuilder();
+        userVoList.parallelStream().forEach(userVo -> {
+            if (userNameBuilder.length() > 0) {
+                userNameBuilder.append(",");
+            }
+            userNameBuilder.append(userVo.getNickName());
+        });
+        return userNameBuilder.toString();
+    }
 }

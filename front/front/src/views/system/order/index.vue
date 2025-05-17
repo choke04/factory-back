@@ -128,10 +128,13 @@
           </template>
         </el-table-column>
         <!-- <el-table-column label="附件_url" align="center" prop="attachmentUrl" /> -->
-        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+        <el-table-column label="操作" align="center"  width="130">
           <template #default="scope">
             <el-tooltip content="修改" placement="top">
               <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['system:order:edit']"></el-button>
+            </el-tooltip>
+            <el-tooltip content="审核" placement="top">
+              <el-button link type="primary" icon="Warning" @click="handleAudit(scope.row)" v-hasPermi="['system:order:edit']"></el-button>
             </el-tooltip>
             <el-tooltip content="删除" placement="top">
               <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)" v-hasPermi="['system:order:remove']"></el-button>
@@ -157,6 +160,12 @@
         <el-form-item label="经办人" prop="handlerId">
           <el-badge :value="userSelectCount2" :max="10" class="item" v-model="form.handlerId">
             <el-button v-model="form.handlerId" type="primary" @click="openUserSelect2">选择经办人</el-button>
+          </el-badge>
+        </el-form-item>
+
+        <el-form-item label="审核人" prop="reviewerId">
+          <el-badge :value="userSelectCount3" :max="10" class="item" v-model="form.reviewerId">
+            <el-button v-model="form.reviewerId" type="primary" @click="openUserSelect3">选择审核人</el-button>
           </el-badge>
         </el-form-item>
         <el-form-item label="原材料" prop="rawMaterials">
@@ -211,8 +220,84 @@
 
     <!-- 搜索经办人 -->
       <UserSelect ref="userSelectRef1" :multiple="true" :data="selectUserIds1" @confirm-call-back="userSelectCallBack1"></UserSelect>
-<!-- 增加经办人 -->
+    <!-- 增加经办人 -->
       <UserSelect ref="userSelectRef2" :multiple="true" :data="selectUserIds2" @confirm-call-back="userSelectCallBack2"></UserSelect>
+      <UserSelect ref="userSelectRef3" :multiple="true" :data="selectUserIds3" @confirm-call-back="userSelectCallBack3"></UserSelect>
+
+
+
+<!--    审核订单-->
+    <el-dialog :title="dialog.title" v-model="dialog.visible2" width="500px" append-to-body>
+      <el-form ref="orderFormRef" :model="form" :rules="rules" label-width="80px">
+        <el-form-item label="合同编号" prop="contractNumber">
+          <el-input v-model="form.contractNumber" placeholder="请输入合同编号" />
+        </el-form-item>
+        <el-form-item label="商品名称" prop="productName">
+          <el-input v-model="form.productName" placeholder="请输入商品名称" />
+        </el-form-item>
+        <el-form-item label="数量" prop="quantity">
+          <el-input v-model="form.quantity" placeholder="请输入数量" />
+        </el-form-item>
+        <el-form-item label="原材料" prop="rawMaterials">
+          <el-input v-model="form.rawMaterials" placeholder="请输入原材料" />
+        </el-form-item>
+        <el-form-item label="交货时间" prop="deliveryTime">
+          <el-date-picker clearable
+                          v-model="form.deliveryTime"
+                          type="datetime"
+                          value-format="YYYY-MM-DD HH:mm:ss"
+                          placeholder="请选择交货时间">
+          </el-date-picker>
+        </el-form-item>
+        <el-form-item label="合同金额" prop="contractAmount">
+          <el-input v-model="form.contractAmount" placeholder="请输入合同金额" />
+        </el-form-item>
+        <el-form-item label="附件" prop="attachment">
+          <image-upload v-model="form.attachment"/>
+        </el-form-item>
+        <el-form-item label="订单类型" prop="orderType">
+          <el-select v-model="form.orderType" placeholder="请选择订单类型">
+            <el-option
+              v-for="dict in order_type"
+              :key="dict.value"
+              :label="dict.label"
+              :value="parseInt(dict.value)"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="生产类型" prop="productionType">
+          <el-select v-model="form.productionType" placeholder="请选择生产类型">
+            <el-option
+              v-for="dict in productList"
+              :key="dict.productId"
+              :label="dict.productName"
+              :value="dict.productId"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="审核状态" prop="reviewStatus">
+          <el-select v-model="form.reviewStatus" placeholder="请选择">
+          <el-option
+            v-for="item in options"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+          </el-select>
+
+        </el-form-item>
+        <el-form-item label="备注" prop="remark">
+          <el-input v-model="form.remark" placeholder="请输入备注" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button :loading="buttonLoading" type="primary" @click="submitForm">确 定</el-button>
+          <el-button @click="cancel">取 消</el-button>
+        </div>
+      </template>
+    </el-dialog>
+
 
   </div>
 </template>
@@ -223,7 +308,6 @@ import { OrderVO, OrderQuery, OrderForm } from '@/api/system/order/types';
 import { listProduct} from '@/api/system/product';
 import { ProductVO} from '@/api/system/product/types';
 import ImagePreview from '@/components/ImagePreview/index.vue';
-import { OssForm, OssQuery, OssVO } from '@/api/system/oss/types';
 
 import UserSelect from '@/components/UserSelect/index.vue';
 import { UserVO } from '@/api/system/user/types';
@@ -231,20 +315,19 @@ import { UserVO } from '@/api/system/user/types';
 //经办人窗口
 const userSelectRef1 = ref<InstanceType<typeof UserSelect>>();
 const userSelectRef2 = ref<InstanceType<typeof UserSelect>>();
+const userSelectRef3 = ref<InstanceType<typeof UserSelect>>();
 //经办人id
-const selectUserIds1 = ref<string>;
-const selectUserIds2 = ref<string>;
+const selectUserIds1 = ref<Array<number | string>>([]);
+const selectUserIds2 = ref<Array<number | string>>([]);
+const selectUserIds3 = ref<Array<number | string>>([]);
 //经办人选择数量
 const userSelectCount1 = ref(0);
 const userSelectCount2 = ref(0);
+const userSelectCount3 = ref(0);
 
 
 const router = useRouter();
-const ossList = ref<OssVO[]>([]);
-const showTable = ref(true);
 const type = ref(0);
-const previewListResource = ref(true);
-const dateRangeCreateTime = ref<[DateModelType, DateModelType]>(['', '']);
 
 
 const {proxy} = getCurrentInstance() as ComponentInternalInstance;
@@ -285,13 +368,13 @@ const initFormData: OrderForm = {
   contractNumber: undefined,
   productName: undefined,
   quantity: undefined,
-  handlerId: [],
+  handlerId: undefined,
   remark: undefined,
   rawMaterials: undefined,
   deliveryTime: undefined,
   contractAmount: undefined,
   attachment: undefined,
-  reviewer: [],
+  reviewerId: undefined,
   reviewStatus: undefined,
   orderStatus: undefined,
   orderType: undefined,
@@ -308,10 +391,10 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
     contractNumber: undefined,
     productName: undefined,
     quantity: undefined,
-    handlerId: [],
+    handlerId: undefined,
     rawMaterials: undefined,
     contractAmount: undefined,
-    reviewer: undefined,
+    reviewerId: undefined,
     reviewStatus: undefined,
     orderStatus: undefined,
     orderType: undefined,
@@ -361,16 +444,15 @@ const getList = async () => {
 const getOrderInfo = async (row: OrderVO) => {
   const res = await getOrder(row.orderId);
   Object.assign(form.value, res.data);
-  form.value.reviewer = form.value.reviewer.split(",");
   dialog2.visible = true;
   dialog2.title = "订单详情";
 }
 
 /** 取消按钮 */
-/** 取消按钮 */
 const cancel = () => {
   reset();
   dialog.visible = false;
+  dialog.visible2 = false;
 }
 
 /** 表单重置 */
@@ -404,7 +486,7 @@ const handleSelectionChange = (selection: OrderVO[]) => {
 const handleAdd = () => {
   reset();
   dialog.visible = true;
-  dialog.title = "添加俊凯-订单";
+  dialog.title = "添加订单";
 }
 
 /** 修改按钮操作 */
@@ -412,10 +494,23 @@ const handleUpdate = async (row?: OrderVO) => {
   reset();
   const _orderId = row?.orderId || ids.value[0]
   const res = await getOrder(_orderId);
+  userSelectCount2.value = res.data.handlerId.split(',').length;
+  userSelectCount3.value = res.data.reviewerId.split(',').length;
+  selectUserIds2.value = res.data.handlerId.split(',');
+  selectUserIds3.value = res.data.reviewerId.split(',');
   Object.assign(form.value, res.data);
-  form.value.reviewer = form.value.reviewer.split(",");
   dialog.visible = true;
-  dialog.title = "修改俊凯-订单";
+  dialog.title = "修改订单";
+}
+
+/** 审核按钮操作 */
+const handleAudit = async (row?: OrderVO) => {
+  reset();
+  const _orderId = row?.orderId || ids.value[0]
+  const res = await getOrder(_orderId);
+  Object.assign(form.value, res.data);
+  dialog.visible2 = true;
+  dialog.title = "审核订单";
 }
 
 /** 提交按钮 */
@@ -423,7 +518,9 @@ const submitForm = () => {
   orderFormRef.value?.validate(async (valid: boolean) => {
     if (valid) {
       buttonLoading.value = true;
-        form.value.reviewer = form.value.reviewer.join(",");
+      if(!form.value.reviewStatus){
+        form.value.reviewStatus = "待审核";
+      }
       if (form.value.orderId) {
         await updateOrder(form.value).finally(() =>  buttonLoading.value = false);
       } else {
@@ -431,6 +528,9 @@ const submitForm = () => {
       }
       proxy?.$modal.msgSuccess("操作成功");
       dialog.visible = false;
+      dialog.visible2 = false;
+      userSelectCount2.value = 0;
+      userSelectCount3.value = 0;
       await getList();
     }
   });
@@ -465,6 +565,9 @@ const openUserSelect1 = () => {
 const openUserSelect2 = () => {
   userSelectRef2.value.open();
 };
+const openUserSelect3 = () => {
+  userSelectRef3.value.open();
+};
 
 //确认选择申请人
 const userSelectCallBack1 = (data: UserVO[]) => {
@@ -472,16 +575,31 @@ const userSelectCallBack1 = (data: UserVO[]) => {
   if (data && data.length > 0) {
     userSelectCount1.value = data.length;
     selectUserIds1.value = data.map((item) => item.userId).join(',');
-    queryParams.value.handlerId = selectUserIds1.value;
+    queryParams.value.handlerId = data.map((item) => item.userId);
   }
 };
 const userSelectCallBack2 = (data: UserVO[]) => {
   userSelectCount2.value = 0;
   if (data && data.length > 0) {
     userSelectCount2.value = data.length;
-    selectUserIds2.value = data.map((item) => item.userId).join(',');
-    form.value.handlerId = selectUserIds2.value;
+    selectUserIds2.value = data.map((item) => item.userId);
+    form.value.handlerId = data.map((item) => item.userId).join(',');
   }
 };
+const userSelectCallBack3 = (data: UserVO[]) => {
+  userSelectCount3.value = 0;
+  if (data && data.length > 0) {
+    userSelectCount3.value = data.length;
+    selectUserIds3.value = data.map((item) => item.userId);
+    form.value.reviewerId = data.map((item) => item.userId).join(',');
+  }
+};
+
+
+// 定义审核选项列表
+const options = [
+  { value: '审核通过', label: '审核通过' },
+  { value: '审核不通过', label: '审核不通过' },
+];
 
 </script>

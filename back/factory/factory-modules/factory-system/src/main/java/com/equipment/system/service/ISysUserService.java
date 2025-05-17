@@ -228,4 +228,12 @@ public interface ISysUserService {
      * @return 结果
      */
     List<SysUserVo> selectUserListByDept(Long deptId);
+
+
+    /**
+     * 将用户Id转成用户名拼接
+     * @param userIds 用户id , 拼接
+     * @return 结果 username , 拼接
+     * */
+    String appendUserName(String userIds);
 }
