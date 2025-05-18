@@ -159,7 +159,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
             reviewStatus = reviewStatus.replace(nickname,"");
             reviewStatus = reviewStatus.replace(",,",",");
             reviewStatus = reviewStatus.replace(",】","】");
-            if(reviewStatus.equals("待【】审核")||entity.getReviewStatus().indexOf("审核不通过")>0){
+            if(reviewStatus.equals("待【】审核")||reviewStatus.indexOf("审核不通过")>0){
                 entity.setReviewStatus("审核通过");
             }else {
                 entity.setReviewStatus(reviewStatus);
