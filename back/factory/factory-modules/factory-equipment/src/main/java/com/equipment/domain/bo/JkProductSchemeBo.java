@@ -38,7 +38,7 @@ public class JkProductSchemeBo extends BaseEntity {
      * 流程工序
      */
     @NotNull(message = "流程工序不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long sort;
+    private Integer sort;
 
     /**
      * 流程所属产品

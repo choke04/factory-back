@@ -47,7 +47,7 @@ public class JkProductScheme extends BaseEntity {
     /**
      * 流程工序
      */
-    private Long sort;
+    private Integer sort;
 
     /**
      * 流程所属产品
