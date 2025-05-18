@@ -1,16 +1,22 @@
 package com.equipment.service.impl;
 
-import cn.hutool.core.util.ArrayUtil;
 import com.equipment.common.core.service.OssService;
 import com.equipment.common.core.utils.MapstructUtils;
 import com.equipment.common.core.utils.StringUtils;
+import com.equipment.common.json.utils.JsonUtils;
 import com.equipment.common.mybatis.core.page.TableDataInfo;
 import com.equipment.common.mybatis.core.page.PageQuery;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.equipment.common.satoken.utils.LoginHelper;
-import com.equipment.system.domain.vo.SysUserVo;
+import com.equipment.domain.JkHistoryOrderInfo;
+import com.equipment.domain.bo.JkHistoryOrderInfoBo;
+import com.equipment.domain.bo.JkProductSchemeBo;
+import com.equipment.domain.vo.JkHistoryOrderInfoVo;
+import com.equipment.domain.vo.JkProductSchemeVo;
+import com.equipment.service.IJkHistoryOrderInfoService;
+import com.equipment.service.IJkProductSchemeService;
 import com.equipment.system.service.ISysUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,6 +26,7 @@ import com.equipment.domain.JkOrder;
 import com.equipment.mapper.JkOrderMapper;
 import com.equipment.service.IJkOrderService;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
@@ -35,8 +42,10 @@ import java.util.Collection;
 public class JkOrderServiceImpl implements IJkOrderService {
 
     private final JkOrderMapper baseMapper;
+    private final IJkProductSchemeService jkProductSchemeService;
     private final OssService ossService;
     private final ISysUserService userService;
+    private final IJkHistoryOrderInfoService jkHistoryOrderInfoService;
 
     /**
      * 查询俊凯-订单
@@ -122,6 +131,8 @@ public class JkOrderServiceImpl implements IJkOrderService {
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             bo.setOrderId(add.getOrderId());
+            //新增成功自动注入当前订单所属产品的所有流程数据，存为订单历史
+            insertHistoryOrder(bo);
         }
         return flag;
     }
@@ -136,7 +147,25 @@ public class JkOrderServiceImpl implements IJkOrderService {
     public Boolean updateByBo(JkOrderBo bo) {
         JkOrder update = MapstructUtils.convert(bo, JkOrder.class);
         validEntityBeforeSave(update);
-        return baseMapper.updateById(update) > 0;
+        boolean flag = baseMapper.updateById(update) > 0;
+        if (flag) {
+            //更新成功则判断是否已经存在该订单的历史流程信息
+            JkHistoryOrderInfoBo jkHistoryOrderInfoBo = new JkHistoryOrderInfoBo();
+            jkHistoryOrderInfoBo.setOrderId(update.getOrderId());
+            List<JkHistoryOrderInfoVo> jkHistoryOrderInfoVos = jkHistoryOrderInfoService.queryList(jkHistoryOrderInfoBo);
+            if (jkHistoryOrderInfoVos != null && jkHistoryOrderInfoVos.size() > 0) {
+                //如果已存在该订单的历史流程信息则删除
+                boolean b = jkHistoryOrderInfoService.deleteByOrderId(update.getOrderId());
+                if (b) {
+                    //删除成功后重新注入当前订单所属产品的所有流程数据，存为订单历史
+                    insertHistoryOrder(bo);
+                }
+            } else {
+                //如果不存在该订单的历史流程信息则直接注入当前订单所属产品的所有流程数据，存为订单历史
+                insertHistoryOrder(bo);
+            }
+        }
+        return flag;
     }
 
     /**
@@ -161,6 +190,8 @@ public class JkOrderServiceImpl implements IJkOrderService {
             reviewStatus = reviewStatus.replace(",】","】");
             if(reviewStatus.equals("待【】审核")||reviewStatus.indexOf("审核不通过")>0){
                 entity.setReviewStatus("审核通过");
+                //审核通过则启用历史订单表中的流程
+                jkHistoryOrderInfoService.enableByOrderId(entity.getOrderId());
             }else {
                 entity.setReviewStatus(reviewStatus);
             }
@@ -168,6 +199,33 @@ public class JkOrderServiceImpl implements IJkOrderService {
         if(entity.getReviewStatus().equals("审核不通过")){
             String nickname = LoginHelper.getLoginUser().getNickname();
             entity.setReviewStatus("【"+nickname+"】审核不通过");
+        }
+    }
+
+    /**
+     * 关联插入当前订单的历史订单
+     */
+    private void insertHistoryOrder(JkOrderBo bo) {
+        if (bo.getProductionType() != null) {
+            JkProductSchemeBo jkProductSchemeBo = new JkProductSchemeBo();
+            jkProductSchemeBo.setProductId(bo.getProductionType());
+            List<JkProductSchemeVo> schemeVos = jkProductSchemeService.queryList(jkProductSchemeBo);
+            if (schemeVos != null && schemeVos.size() > 0) {
+                List<JkHistoryOrderInfo> jkHistoryOrderInfoList = new ArrayList<>();
+                for (JkProductSchemeVo schemeVo : schemeVos) {
+                    JkHistoryOrderInfo jkHistoryOrderInfo = new JkHistoryOrderInfo();
+                    jkHistoryOrderInfo.setOrderId(bo.getOrderId());
+                    jkHistoryOrderInfo.setSchemeId(schemeVo.getSchemeId());
+                    jkHistoryOrderInfo.setSchemeName(schemeVo.getSchemeName());
+                    jkHistoryOrderInfo.setSchemeAuditor(schemeVo.getDefaultAuditor());
+                    if (schemeVo.getDefaultApplicant() != null && schemeVo.getDefaultApplicant().length > 0) {
+                        jkHistoryOrderInfo.setSchemeApplicant(schemeVo.getDefaultApplicant());
+                    }
+                    jkHistoryOrderInfo.setSort(schemeVo.getSort());
+                    jkHistoryOrderInfoList.add(jkHistoryOrderInfo);
+                }
+                jkHistoryOrderInfoService.insertBatch(jkHistoryOrderInfoList);
+            }
         }
     }
 
