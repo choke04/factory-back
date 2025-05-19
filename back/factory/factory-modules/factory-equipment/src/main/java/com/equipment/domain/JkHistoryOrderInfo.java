@@ -17,7 +17,7 @@ import java.io.Serial;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("jk_history_order_info")
+@TableName(value ="jk_history_order_info",autoResultMap = true)
 public class JkHistoryOrderInfo extends BaseEntity {
 
     @Serial

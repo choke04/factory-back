@@ -1,11 +1,10 @@
 package com.equipment.domain.bo;
 
-import com.alibaba.excel.annotation.ExcelProperty;
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.equipment.config.ArrayTypeHandler;
 import com.equipment.domain.JkHistoryOrderInfo;
 import com.equipment.common.mybatis.core.domain.BaseEntity;
-import com.equipment.common.core.validate.AddGroup;
 import com.equipment.common.core.validate.EditGroup;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
@@ -22,6 +21,7 @@ import org.apache.ibatis.type.JdbcType;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @AutoMapper(target = JkHistoryOrderInfo.class, reverseConvertGenerate = false)
+@TableName(autoResultMap = true)
 public class JkHistoryOrderInfoBo extends BaseEntity {
 
     /**

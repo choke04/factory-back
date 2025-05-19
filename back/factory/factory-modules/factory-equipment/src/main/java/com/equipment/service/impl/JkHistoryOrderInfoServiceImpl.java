@@ -53,7 +53,7 @@ public class JkHistoryOrderInfoServiceImpl implements IJkHistoryOrderInfoService
     @Override
     public TableDataInfo<JkHistoryOrderInfoVo> queryPageList(JkHistoryOrderInfoBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<JkHistoryOrderInfo> lqw = buildQueryWrapper(bo);
-        Page<JkHistoryOrderInfoVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        Page<JkHistoryOrderInfoVo> result = baseMapper.selectVoWithAllPage(pageQuery.build(), lqw);
         return TableDataInfo.build(result);
     }
 
