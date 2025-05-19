@@ -38,13 +38,11 @@
 </template>
 
 <script setup name="Index" lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref } from 'vue';
 import * as echarts from 'echarts';
-import { listOrder } from '@/api/system/order';
-import ImagePreview from '@/components/ImagePreview/index.vue';
-import UserSelect from '@/components/UserSelect/index.vue';
+import { listOrder2 } from '@/api/system/order';
+import { OrderVO} from '@/api/system/order/types';
 
-const buttonLoading = ref(false);
 const loading = ref(true);
 
 // 定义时间范围和图表引用
@@ -55,11 +53,32 @@ const showSearch = ref(true);
 
 // 初始化图表配置
 const CHART_OPTION = {
-  title: { text: '订单状态统计' },
+  title: { text: '' },
   tooltip: {},
-  xAxis: { type: 'category', data: [] },
-  yAxis: { type: 'value' },
-  series: [{ data: [], type: 'bar' }]
+  xAxis: { type: 'category', data: [] ,axisLabel: {
+      interval: 0, // 强制显示所有标签
+      rotate: 15 // 可选：旋转标签以避免重叠
+    }},
+  yAxis: { type: 'value'
+},
+  series: [
+    {
+      data: [],
+      type: 'bar',
+      // 设置柱状图宽度
+      barWidth: '40px', // 固定宽度，例如 50px 或者使用百分比宽度，例如 '60%'
+
+      // 设置柱状图不同颜色
+      itemStyle: {
+        color: (params: any) => {
+          // 定义一组颜色
+          const colors = ['#91cc75','#5470c6',  '#fac858', '#ee6666', '#73c0de', '#3ba272', '#fc8452'];
+          return colors[params.dataIndex % colors.length];
+        }
+      }
+    }
+  ]
+
 };
 
 // 获取订单数据并刷新图表
@@ -70,10 +89,8 @@ const fetchData = async () => {
     proxy?.addDateRange(queryParams.value, dateRangeDeliveryTime.value, 'DeliveryTime');
 
     // 调用接口获取订单数据并更新图表
-    const response = await listOrder(queryParams.value);
-
-    const orderStatusCounts = calculateOrderStatusCounts(response.data);
-    updateChart(orderStatusCounts);
+    const response = await listOrder2(queryParams.value);
+    updateChart(response.data);
   } catch (error) {
     console.error('获取订单数据失败:', error);
   } finally {
@@ -86,27 +103,20 @@ const initChart = () => {
   if (!chart.value) return;
   const myChart = echarts.init(chart.value);
   myChart.setOption(CHART_OPTION);
+
 };
 
 // 更新图表数据
-const updateChart = (orderStatusCounts: { status: string; count: number }[]) => {
+const updateChart = (orderStatusCounts: { key: string; value: number }[]) => {
   if (!chart.value) return;
   const myChart = echarts.getInstanceByDom(chart.value);
   if (!myChart) return;
-
+  console.log(orderStatusCounts);
   myChart.setOption({
-    xAxis: { data: orderStatusCounts.map((item) => item.status) },
-    series: [{ data: orderStatusCounts.map((item) => item.count) }]
+    xAxis: { data: orderStatusCounts.map((item) => item.key) },
+    series: [{ data: orderStatusCounts.map((item) => item.value) }]
   });
-};
-
-// 统计不同状态的订单数量
-const calculateOrderStatusCounts = (orders: { status: string }[]) => {
-  const statusMap: Record<string, number> = {};
-  orders.forEach((order) => {
-    statusMap[order.status] = (statusMap[order.status] || 0) + 1;
-  });
-  return Object.entries(statusMap).map(([status, count]) => ({ status, count }));
+  console.log(myChart.series);
 };
 
 /** 搜索按钮操作 */
@@ -117,7 +127,6 @@ const handleQuery = () => {
 /** 重置按钮操作 */
 const resetQuery = () => {
   dateRangeDeliveryTime.value = ['', ''];
-  queryFormRef.value?.resetFields();
   handleQuery();
 }
 
@@ -138,4 +147,10 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
 });
 
 const { queryParams, form } = toRefs(data);
+
+//初始化接口
+onMounted(() => {
+  initChart();
+  fetchData();
+});
 </script>

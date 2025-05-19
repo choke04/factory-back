@@ -7,6 +7,7 @@ import com.equipment.domain.bo.JkOrderBo;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 俊凯-订单Service接口
@@ -32,6 +33,7 @@ public interface IJkOrderService {
      * @return 俊凯-订单分页列表
      */
     TableDataInfo<JkOrderVo> queryPageList(JkOrderBo bo, PageQuery pageQuery);
+    List<Map> queryPageList2(JkOrderBo bo );
 
     /**
      * 查询符合条件的俊凯-订单列表

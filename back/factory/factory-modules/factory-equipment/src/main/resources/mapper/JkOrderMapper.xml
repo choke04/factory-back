@@ -4,11 +4,31 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.equipment.mapper.JkOrderMapper">
 
+    <resultMap id="chartResultMap" type="java.util.Map">
+        <result property="key" column="key" />
+        <result property="value" column="value" />
+    </resultMap>
+
+
     <select id="selectVoWithProductPage" resultType="com.equipment.domain.vo.JkOrderVo">
         SELECT *
         FROM (SELECT jo.*, jp.product_name AS production_type_name
               FROM jk_order jo
                        LEFT JOIN jk_product jp ON jp.product_id = jo.production_type) A
             ${ew.customSqlSegment}
+    </select>
+
+    <select id="selectChartList" resultMap="chartResultMap">
+    SELECT
+        dict_label as key,
+        COUNT(0) as value
+    FROM
+        jk_order
+    LEFT JOIN sys_dict_data ON order_status :: VARCHAR = dict_value :: VARCHAR AND dict_type = 'order_status'
+        ${ew.customSqlSegment}
+    GROUP BY
+        dict_label
+
+
     </select>
 </mapper>

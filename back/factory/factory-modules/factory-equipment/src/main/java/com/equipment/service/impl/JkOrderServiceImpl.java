@@ -26,10 +26,7 @@ import com.equipment.domain.JkOrder;
 import com.equipment.mapper.JkOrderMapper;
 import com.equipment.service.IJkOrderService;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Collection;
+import java.util.*;
 
 /**
  * 俊凯-订单Service业务层处理
@@ -46,6 +43,9 @@ public class JkOrderServiceImpl implements IJkOrderService {
     private final OssService ossService;
     private final ISysUserService userService;
     private final IJkHistoryOrderInfoService jkHistoryOrderInfoService;
+
+    // 声明并初始化字段
+    private List<String> status = new ArrayList<>(List.of("订单总量","待审核", "审核通过","审核不通过","采购中","生产中","已入库","已发货","已开票"));
 
     /**
      * 查询俊凯-订单
@@ -67,9 +67,32 @@ public class JkOrderServiceImpl implements IJkOrderService {
      */
     @Override
     public TableDataInfo<JkOrderVo> queryPageList(JkOrderBo bo, PageQuery pageQuery) {
-        LambdaQueryWrapper<JkOrder> lqw = buildQueryWrapper(bo);
+        LambdaQueryWrapper<JkOrder> lqw = buildQueryWrapper(bo,true);
         Page<JkOrderVo> result = baseMapper.selectVoWithProductPage(pageQuery.build(), lqw);
         return TableDataInfo.build(result);
+    }
+
+    @Override
+    public List<Map> queryPageList2(JkOrderBo bo) {
+        long[] all = {0};
+        LambdaQueryWrapper<JkOrder> lqw = buildQueryWrapper(bo,false);
+        List<Map> result = baseMapper.selectChartList(lqw);
+        List<Map> res = new ArrayList<>();
+        status.forEach(s -> {
+            Map map = new HashMap();
+            map.put("key",s);
+            result.parallelStream().forEach(r->{
+                if(s.equals(r.get("key"))){
+                    map.put("value",r.get("value"));
+                    all[0] += (Long)r.get("value");
+                }
+            });
+            res.add(map);
+        });
+        Map all2 = res.get(0);
+        all2.put("value",all[0]);
+        res.set(0, all2);
+        return res;
     }
 
     /**
@@ -80,14 +103,17 @@ public class JkOrderServiceImpl implements IJkOrderService {
      */
     @Override
     public List<JkOrderVo> queryList(JkOrderBo bo) {
-        LambdaQueryWrapper<JkOrder> lqw = buildQueryWrapper(bo);
+        LambdaQueryWrapper<JkOrder> lqw = buildQueryWrapper(bo,true);
         return baseMapper.selectVoList(lqw);
     }
 
-    private LambdaQueryWrapper<JkOrder> buildQueryWrapper(JkOrderBo bo) {
+    private LambdaQueryWrapper<JkOrder> buildQueryWrapper(JkOrderBo bo,boolean orderAsc) {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<JkOrder> lqw = Wrappers.lambdaQuery();
-        lqw.orderByAsc(JkOrder::getOrderId);
+        //是否排序
+        if(orderAsc){
+            lqw.orderByAsc(JkOrder::getOrderId);
+        }
         lqw.like(StringUtils.isNotBlank(bo.getContractNumber()), JkOrder::getContractNumber, bo.getContractNumber());
         lqw.like(StringUtils.isNotBlank(bo.getProductName()), JkOrder::getProductName, bo.getProductName());
         lqw.eq(bo.getQuantity() != null, JkOrder::getQuantity, bo.getQuantity());
@@ -181,6 +207,8 @@ public class JkOrderServiceImpl implements IJkOrderService {
         entity.setReviewer(userService.appendUserName(entity.getReviewerId()));
         if(entity.getReviewStatus().equals("待审核")){
             entity.setReviewStatus("待【"+entity.getReviewer()+"】审核");
+            //订单默认未审核
+            entity.setOrderStatus(1L);
         }
         if(entity.getReviewStatus().equals("审核通过")){
             String reviewStatus = baseMapper.selectVoById(entity.getOrderId()).getReviewStatus();
@@ -192,6 +220,8 @@ public class JkOrderServiceImpl implements IJkOrderService {
                 entity.setReviewStatus("审核通过");
                 //审核通过则启用历史订单表中的流程
                 jkHistoryOrderInfoService.enableByOrderId(entity.getOrderId());
+                //修改订单状态
+                entity.setOrderStatus(2L);
             }else {
                 entity.setReviewStatus(reviewStatus);
             }
@@ -199,6 +229,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
         if(entity.getReviewStatus().equals("审核不通过")){
             String nickname = LoginHelper.getLoginUser().getNickname();
             entity.setReviewStatus("【"+nickname+"】审核不通过");
+            entity.setOrderStatus(9L);
         }
     }
 

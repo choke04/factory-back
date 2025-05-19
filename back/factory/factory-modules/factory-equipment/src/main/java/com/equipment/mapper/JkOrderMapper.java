@@ -9,6 +9,9 @@ import com.equipment.domain.vo.JkOrderVo;
 import com.equipment.common.mybatis.core.mapper.BaseMapperPlus;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * 俊凯-订单Mapper接口
  *
@@ -18,4 +21,6 @@ import org.apache.ibatis.annotations.Param;
 public interface JkOrderMapper extends BaseMapperPlus<JkOrder, JkOrderVo> {
 
     Page<JkOrderVo> selectVoWithProductPage(@Param("page") Page<JkOrder> page, @Param(Constants.WRAPPER) Wrapper<JkOrder> queryWrapper);
+    List<Map>  selectChartList(@Param(Constants.WRAPPER) Wrapper<JkOrder> queryWrapper);
+
 }
