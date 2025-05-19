@@ -1,25 +1,30 @@
 <template>
   <div class="p-2">
-    <transition :enter-active-class="proxy?.animate.searchAnimate.enter" :leave-active-class="proxy?.animate.searchAnimate.leave">
+    <transition :enter-active-class="proxy?.animate.searchAnimate.enter"
+                :leave-active-class="proxy?.animate.searchAnimate.leave">
       <div v-show="showSearch" class="mb-[10px]">
         <el-card shadow="hover">
           <el-form ref="queryFormRef" :model="queryParams" :inline="true">
             <el-form-item label="合同编号" prop="contractNumber">
-              <el-input v-model="queryParams.contractNumber" placeholder="请输入合同编号" clearable @keyup.enter="handleQuery" />
+              <el-input v-model="queryParams.contractNumber" placeholder="请输入合同编号" clearable
+                        @keyup.enter="handleQuery"/>
             </el-form-item>
             <el-form-item label="商品名称" prop="productName">
-              <el-input v-model="queryParams.productName" placeholder="请输入商品名称" clearable @keyup.enter="handleQuery" />
+              <el-input v-model="queryParams.productName" placeholder="请输入商品名称" clearable
+                        @keyup.enter="handleQuery"/>
             </el-form-item>
-<!--            <el-form-item label="数量" prop="quantity">
-              <el-input v-model="queryParams.quantity" placeholder="请输入数量" clearable @keyup.enter="handleQuery" />
-            </el-form-item> -->
+            <!--            <el-form-item label="数量" prop="quantity">
+                          <el-input v-model="queryParams.quantity" placeholder="请输入数量" clearable @keyup.enter="handleQuery" />
+                        </el-form-item> -->
             <el-form-item label="经办人" prop="handlerId">
               <el-badge :value="userSelectCount1" :max="10" class="item" v-model="queryParams.handlerId">
-                <el-button v-model="queryParams.handlerId" type="primary" @click="openUserSelect1">选择经办人</el-button>
+                <el-button v-model="queryParams.handlerId" type="primary" @click="openUserSelect1">选择经办人
+                </el-button>
               </el-badge>
             </el-form-item>
             <el-form-item label="原材料" prop="rawMaterials">
-              <el-input v-model="queryParams.rawMaterials" placeholder="请输入原材料" clearable @keyup.enter="handleQuery" />
+              <el-input v-model="queryParams.rawMaterials" placeholder="请输入原材料" clearable
+                        @keyup.enter="handleQuery"/>
             </el-form-item>
             <el-form-item label="交货时间" style="width: 308px">
               <el-date-picker
@@ -33,25 +38,26 @@
               />
             </el-form-item>
             <el-form-item label="合同金额" prop="contractAmount">
-              <el-input v-model="queryParams.contractAmount" placeholder="请输入合同金额" clearable @keyup.enter="handleQuery" />
+              <el-input v-model="queryParams.contractAmount" placeholder="请输入合同金额" clearable
+                        @keyup.enter="handleQuery"/>
             </el-form-item>
             <el-form-item label="订单状态" prop="orderStatus">
-              <el-select v-model="queryParams.orderStatus" placeholder="请选择订单状态" clearable >
+              <el-select v-model="queryParams.orderStatus" placeholder="请选择订单状态" clearable>
                 <el-option v-for="dict in order_status" :key="dict.value" :label="dict.label" :value="dict.value"/>
               </el-select>
             </el-form-item>
             <el-form-item label="订单类型" prop="orderType">
-              <el-select v-model="queryParams.orderType" placeholder="请选择订单类型" clearable >
+              <el-select v-model="queryParams.orderType" placeholder="请选择订单类型" clearable>
                 <el-option v-for="dict in order_type" :key="dict.value" :label="dict.label" :value="dict.value"/>
               </el-select>
             </el-form-item>
             <el-form-item label="生产类型" prop="productionType">
-              <el-select v-model="queryParams.productionType" placeholder="请选择生产类型" clearable >
+              <el-select v-model="queryParams.productionType" placeholder="请选择生产类型" clearable>
                 <el-option v-for="dict in production_type" :key="dict.value" :label="dict.label" :value="dict.value"/>
               </el-select>
             </el-form-item>
             <el-form-item label="生产状态" prop="productionStatus">
-              <el-select v-model="queryParams.productionStatus" placeholder="请选择生产状态" clearable >
+              <el-select v-model="queryParams.productionStatus" placeholder="请选择生产状态" clearable>
                 <el-option v-for="dict in production_status" :key="dict.value" :label="dict.label" :value="dict.value"/>
               </el-select>
             </el-form-item>
@@ -68,49 +74,56 @@
       <template #header>
         <el-row :gutter="10" class="mb8">
           <el-col :span="1.5">
-            <el-button type="primary" plain icon="Plus" @click="handleAdd" v-hasPermi="['system:order:add']">新增</el-button>
+            <el-button type="primary" plain icon="Plus" @click="handleAdd" v-hasPermi="['system:order:add']">新增
+            </el-button>
           </el-col>
           <el-col :span="1.5">
-            <el-button type="success" plain icon="Edit" :disabled="single" @click="handleUpdate()" v-hasPermi="['system:order:edit']">修改</el-button>
+            <el-button type="success" plain icon="Edit" :disabled="single" @click="handleUpdate()"
+                       v-hasPermi="['system:order:edit']">修改
+            </el-button>
           </el-col>
           <el-col :span="1.5">
-            <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete()" v-hasPermi="['system:order:remove']">删除</el-button>
+            <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete()"
+                       v-hasPermi="['system:order:remove']">删除
+            </el-button>
           </el-col>
           <el-col :span="1.5">
-            <el-button type="warning" plain icon="Download" @click="handleExport" v-hasPermi="['system:order:export']">导出</el-button>
+            <el-button type="warning" plain icon="Download" @click="handleExport" v-hasPermi="['system:order:export']">
+              导出
+            </el-button>
           </el-col>
           <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
         </el-row>
       </template>
 
       <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange">
-        <el-table-column type="selection" width="55" align="center" />
+        <el-table-column type="selection" width="55" align="center"/>
         <el-table-column label="序号" width="50" type="index" align="center">
           <template #default="scope">
             <span>{{ (queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1 }}</span>
           </template>
         </el-table-column>
         <!-- <el-table-column label="订单ID" align="center" prop="orderId" v-if="true" /> -->
-        <el-table-column label="合同编号" align="center" prop="contractNumber" />
-        <el-table-column label="商品名称" align="center" prop="productName" />
-        <el-table-column label="数量" align="center" prop="quantity" />
+        <el-table-column label="合同编号" align="center" prop="contractNumber"/>
+        <el-table-column label="商品名称" align="center" prop="productName"/>
+        <el-table-column label="数量" align="center" prop="quantity"/>
         <el-table-column label="合同金额" align="center" prop="contractAmount" width="100"/>
-        <el-table-column label="经办人" align="center" prop="handlerName" />
+        <el-table-column label="经办人" align="center" prop="handlerName"/>
         <el-table-column label="交货时间" align="center" prop="deliveryTime" width="100">
           <template #default="scope">
             <span>{{ parseTime(scope.row.deliveryTime, '{y}-{m}-{d}') }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="备注" align="center" prop="remark" />
-        <el-table-column label="原材料" align="center" prop="rawMaterials" />
+        <el-table-column label="备注" align="center" prop="remark"/>
+        <el-table-column label="原材料" align="center" prop="rawMaterials"/>
         <el-table-column label="附件" align="center" prop="attachmentUrl" width="100">
           <template #default="scope">
             <image-preview :src="scope.row.attachmentUrl" :width="50" :height="50"/>
           </template>
         </el-table-column>
         <!-- <el-table-column label="附件id" align="center" prop="attachment" /> -->
-        <el-table-column label="审核人" align="center" prop="reviewer" />
-        <el-table-column label="审核状态" align="center" prop="reviewStatus" />
+        <el-table-column label="审核人" align="center" prop="reviewer"/>
+        <el-table-column label="审核状态" align="center" prop="reviewStatus"/>
         <el-table-column label="订单状态" align="center" prop="orderStatus">
           <template #default="scope">
             <dict-tag :options="order_status" :value="scope.row.orderStatus"/>
@@ -128,34 +141,42 @@
           </template>
         </el-table-column>
         <!-- <el-table-column label="附件_url" align="center" prop="attachmentUrl" /> -->
-        <el-table-column label="操作" align="center"  width="130">
+        <el-table-column label="操作" align="center" width="130">
           <template #default="scope">
+            <el-tooltip content="查看" placement="top">
+              <el-button link type="primary" icon="View" @click="handleView(scope.row)"
+                         v-hasPermi="['system:historyOrderInfo:list']"></el-button>
+            </el-tooltip>
             <el-tooltip content="修改" placement="top">
-              <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['system:order:edit']"></el-button>
+              <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
+                         v-hasPermi="['system:order:edit']"></el-button>
             </el-tooltip>
             <el-tooltip content="审核" placement="top">
-              <el-button link type="primary" icon="Warning" @click="handleAudit(scope.row)" v-hasPermi="['system:order:edit']"></el-button>
+              <el-button link type="primary" icon="Warning" @click="handleAudit(scope.row)"
+                         v-hasPermi="['system:order:edit']"></el-button>
             </el-tooltip>
             <el-tooltip content="删除" placement="top">
-              <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)" v-hasPermi="['system:order:remove']"></el-button>
+              <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
+                         v-hasPermi="['system:order:remove']"></el-button>
             </el-tooltip>
           </template>
         </el-table-column>
       </el-table>
 
-      <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
+      <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+                  v-model:limit="queryParams.pageSize" @pagination="getList"/>
     </el-card>
     <!-- 添加或修改俊凯-订单对话框 -->
     <el-dialog :title="dialog.title" v-model="dialog.visible" width="500px" append-to-body>
       <el-form ref="orderFormRef" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="合同编号" prop="contractNumber">
-          <el-input v-model="form.contractNumber" placeholder="请输入合同编号" />
+          <el-input v-model="form.contractNumber" placeholder="请输入合同编号"/>
         </el-form-item>
         <el-form-item label="商品名称" prop="productName">
-          <el-input v-model="form.productName" placeholder="请输入商品名称" />
+          <el-input v-model="form.productName" placeholder="请输入商品名称"/>
         </el-form-item>
         <el-form-item label="数量" prop="quantity">
-          <el-input v-model="form.quantity" placeholder="请输入数量" />
+          <el-input v-model="form.quantity" placeholder="请输入数量"/>
         </el-form-item>
         <el-form-item label="经办人" prop="handlerId">
           <el-badge :value="userSelectCount2" :max="10" class="item" v-model="form.handlerId">
@@ -169,18 +190,18 @@
           </el-badge>
         </el-form-item>
         <el-form-item label="原材料" prop="rawMaterials">
-          <el-input v-model="form.rawMaterials" placeholder="请输入原材料" />
+          <el-input v-model="form.rawMaterials" placeholder="请输入原材料"/>
         </el-form-item>
         <el-form-item label="交货时间" prop="deliveryTime">
           <el-date-picker clearable
-            v-model="form.deliveryTime"
-            type="datetime"
-            value-format="YYYY-MM-DD HH:mm:ss"
-            placeholder="请选择交货时间">
+                          v-model="form.deliveryTime"
+                          type="datetime"
+                          value-format="YYYY-MM-DD HH:mm:ss"
+                          placeholder="请选择交货时间">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="合同金额" prop="contractAmount">
-          <el-input v-model="form.contractAmount" placeholder="请输入合同金额" />
+          <el-input v-model="form.contractAmount" placeholder="请输入合同金额"/>
         </el-form-item>
         <el-form-item label="附件" prop="attachment">
           <image-upload v-model="form.attachment"/>
@@ -188,25 +209,25 @@
         <el-form-item label="订单类型" prop="orderType">
           <el-select v-model="form.orderType" placeholder="请选择订单类型">
             <el-option
-                v-for="dict in order_type"
-                :key="dict.value"
-                :label="dict.label"
-                :value="parseInt(dict.value)"
+              v-for="dict in order_type"
+              :key="dict.value"
+              :label="dict.label"
+              :value="parseInt(dict.value)"
             ></el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="生产类型" prop="productionType">
           <el-select v-model="form.productionType" placeholder="请选择生产类型">
             <el-option
-                v-for="dict in productList"
-                :key="dict.productId"
-                :label="dict.productName"
-                :value="dict.productId"
+              v-for="dict in productList"
+              :key="dict.productId"
+              :label="dict.productName"
+              :value="dict.productId"
             ></el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" placeholder="请输入备注" />
+          <el-input v-model="form.remark" placeholder="请输入备注"/>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -219,27 +240,29 @@
 
 
     <!-- 搜索经办人 -->
-      <UserSelect ref="userSelectRef1" :multiple="true" :data="selectUserIds1" @confirm-call-back="userSelectCallBack1"></UserSelect>
+    <UserSelect ref="userSelectRef1" :multiple="true" :data="selectUserIds1"
+                @confirm-call-back="userSelectCallBack1"></UserSelect>
     <!-- 增加经办人 -->
-      <UserSelect ref="userSelectRef2" :multiple="true" :data="selectUserIds2" @confirm-call-back="userSelectCallBack2"></UserSelect>
-      <UserSelect ref="userSelectRef3" :multiple="true" :data="selectUserIds3" @confirm-call-back="userSelectCallBack3"></UserSelect>
+    <UserSelect ref="userSelectRef2" :multiple="true" :data="selectUserIds2"
+                @confirm-call-back="userSelectCallBack2"></UserSelect>
+    <UserSelect ref="userSelectRef3" :multiple="true" :data="selectUserIds3"
+                @confirm-call-back="userSelectCallBack3"></UserSelect>
 
 
-
-<!--    审核订单-->
+    <!--    审核订单-->
     <el-dialog :title="dialog.title" v-model="dialog.visible2" width="500px" append-to-body>
       <el-form ref="orderFormRef" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="合同编号" prop="contractNumber">
-          <el-input v-model="form.contractNumber" placeholder="请输入合同编号" />
+          <el-input v-model="form.contractNumber" placeholder="请输入合同编号"/>
         </el-form-item>
         <el-form-item label="商品名称" prop="productName">
-          <el-input v-model="form.productName" placeholder="请输入商品名称" />
+          <el-input v-model="form.productName" placeholder="请输入商品名称"/>
         </el-form-item>
         <el-form-item label="数量" prop="quantity">
-          <el-input v-model="form.quantity" placeholder="请输入数量" />
+          <el-input v-model="form.quantity" placeholder="请输入数量"/>
         </el-form-item>
         <el-form-item label="原材料" prop="rawMaterials">
-          <el-input v-model="form.rawMaterials" placeholder="请输入原材料" />
+          <el-input v-model="form.rawMaterials" placeholder="请输入原材料"/>
         </el-form-item>
         <el-form-item label="交货时间" prop="deliveryTime">
           <el-date-picker clearable
@@ -250,7 +273,7 @@
           </el-date-picker>
         </el-form-item>
         <el-form-item label="合同金额" prop="contractAmount">
-          <el-input v-model="form.contractAmount" placeholder="请输入合同金额" />
+          <el-input v-model="form.contractAmount" placeholder="请输入合同金额"/>
         </el-form-item>
         <el-form-item label="附件" prop="attachment">
           <image-upload v-model="form.attachment"/>
@@ -277,17 +300,17 @@
         </el-form-item>
         <el-form-item label="审核状态" prop="reviewStatus">
           <el-select v-model="form.reviewStatus" placeholder="请选择">
-          <el-option
-            v-for="item in options"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
+            <el-option
+              v-for="item in options"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
           </el-select>
 
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" placeholder="请输入备注" />
+          <el-input v-model="form.remark" placeholder="请输入备注"/>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -303,14 +326,16 @@
 </template>
 
 <script setup name="Order" lang="ts">
-import { listOrder, getOrder, delOrder, addOrder, updateOrder } from '@/api/system/order';
-import { OrderVO, OrderQuery, OrderForm } from '@/api/system/order/types';
-import { listProduct} from '@/api/system/product';
-import { ProductVO} from '@/api/system/product/types';
+import {listOrder, getOrder, delOrder, addOrder, updateOrder} from '@/api/system/order';
+import {OrderVO, OrderQuery, OrderForm} from '@/api/system/order/types';
+import {listProduct} from '@/api/system/product';
+import {ProductVO} from '@/api/system/product/types';
 import ImagePreview from '@/components/ImagePreview/index.vue';
-
+import {listHistoryOrderInfo} from '@/api/system/historyOrderInfo';
+import {HistoryOrderInfoVO} from '@/api/system/historyOrderInfo/types';
+import {useRouter} from 'vue-router';
 import UserSelect from '@/components/UserSelect/index.vue';
-import { UserVO } from '@/api/system/user/types';
+import {UserVO} from '@/api/system/user/types';
 
 //经办人窗口
 const userSelectRef1 = ref<InstanceType<typeof UserSelect>>();
@@ -336,8 +361,6 @@ const {
   production_status,
   order_type
 } = toRefs<any>(proxy?.useDict('order_status', 'production_status', 'order_type'));
-
-
 
 const orderList = ref<OrderVO[]>([]);
 const productList = ref<ProductVO[]>([]);
@@ -379,7 +402,6 @@ const initFormData: OrderForm = {
   orderStatus: undefined,
   orderType: undefined,
   productionType: undefined,
-  productionTypeName: undefined,
   productionStatus: undefined,
   attachmentUrl: undefined
 }
@@ -406,21 +428,27 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
   },
   rules: {
     orderId: [
-      { required: true, message: "订单ID不能为空", trigger: "blur" }
+      {required: true, message: "订单ID不能为空", trigger: "blur"}
     ],
     contractNumber: [
-      { required: true, message: "合同编号不能为空", trigger: "blur" }
+      {required: true, message: "合同编号不能为空", trigger: "blur"}
     ],
     quantity: [
-      { required: true, message: "数量不能为空", trigger: "blur" }
+      {required: true, message: "数量不能为空", trigger: "blur"}
     ],
     contractAmount: [
-      { required: true, message: "合同金额不能为空", trigger: "blur" }
+      {required: true, message: "合同金额不能为空", trigger: "blur"}
+    ],
+    orderType: [
+      {required: true, message: "订单类型不能为空", trigger: "blur"}
+    ],
+    productionType: [
+      {required: true, message: "产品类型不能为空", trigger: "blur"}
     ],
   }
 });
 
-const { queryParams, form, rules } = toRefs(data);
+const {queryParams, form, rules} = toRefs(data);
 /**
  * 获取所有产品列表
  */
@@ -513,18 +541,30 @@ const handleAudit = async (row?: OrderVO) => {
   dialog.title = "审核订单";
 }
 
+/**
+ * 查看详情按钮操作
+ */
+const handleView = async (row?: HistoryOrderInfoVO) => {
+  reset();
+  const _orderId = row?.orderId || ids.value[0]
+  await router.push({
+    path: '/order/historyOrderInfo',
+    query: {orderId: _orderId}
+  });
+}
+
 /** 提交按钮 */
 const submitForm = () => {
   orderFormRef.value?.validate(async (valid: boolean) => {
     if (valid) {
       buttonLoading.value = true;
-      if(!form.value.reviewStatus){
+      if (!form.value.reviewStatus) {
         form.value.reviewStatus = "待审核";
       }
       if (form.value.orderId) {
-        await updateOrder(form.value).finally(() =>  buttonLoading.value = false);
+        await updateOrder(form.value).finally(() => buttonLoading.value = false);
       } else {
-        await addOrder(form.value).finally(() =>  buttonLoading.value = false);
+        await addOrder(form.value).finally(() => buttonLoading.value = false);
       }
       proxy?.$modal.msgSuccess("操作成功");
       dialog.visible = false;
@@ -555,7 +595,6 @@ onMounted(() => {
   getList();
   getProductList();
 });
-
 
 
 //打开经办人选择
@@ -598,8 +637,8 @@ const userSelectCallBack3 = (data: UserVO[]) => {
 
 // 定义审核选项列表
 const options = [
-  { value: '审核通过', label: '审核通过' },
-  { value: '审核不通过', label: '审核不通过' },
+  {value: '审核通过', label: '审核通过'},
+  {value: '审核不通过', label: '审核不通过'},
 ];
 
 </script>
