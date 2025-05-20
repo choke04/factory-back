@@ -17,7 +17,7 @@ import java.io.Serial;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("jk_history_order_info")
+@TableName(value ="jk_history_order_info",autoResultMap = true)
 public class JkHistoryOrderInfo extends BaseEntity {
 
     @Serial
@@ -44,11 +44,6 @@ public class JkHistoryOrderInfo extends BaseEntity {
      */
     private Long schemeAuditor;
 
-    /**
-     * 删除标记（0-未删除，1-已删除）
-     */
-    @TableLogic
-    private String delFlag;
 
     /**
      * 默认申请人

@@ -53,7 +53,7 @@ public class JkHistoryOrderInfoServiceImpl implements IJkHistoryOrderInfoService
     @Override
     public TableDataInfo<JkHistoryOrderInfoVo> queryPageList(JkHistoryOrderInfoBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<JkHistoryOrderInfo> lqw = buildQueryWrapper(bo);
-        Page<JkHistoryOrderInfoVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        Page<JkHistoryOrderInfoVo> result = baseMapper.selectVoWithAllPage(pageQuery.build(), lqw);
         return TableDataInfo.build(result);
     }
 
@@ -74,6 +74,7 @@ public class JkHistoryOrderInfoServiceImpl implements IJkHistoryOrderInfoService
         LambdaQueryWrapper<JkHistoryOrderInfo> lqw = Wrappers.lambdaQuery();
         lqw.orderByAsc(JkHistoryOrderInfo::getHistoryId);
         lqw.eq(bo.getOrderId() != null, JkHistoryOrderInfo::getOrderId, bo.getOrderId());
+        lqw.eq(bo.getIsEnable() != null, JkHistoryOrderInfo::getIsEnable, bo.getIsEnable());
         lqw.eq(bo.getSchemeId() != null, JkHistoryOrderInfo::getSchemeId, bo.getSchemeId());
         lqw.eq(bo.getSchemeAuditor() != null, JkHistoryOrderInfo::getSchemeAuditor, bo.getSchemeAuditor());
         return lqw;
@@ -136,9 +137,8 @@ public class JkHistoryOrderInfoServiceImpl implements IJkHistoryOrderInfoService
      */
     @Override
     public Boolean deleteByOrderId(Long orderId) {
-        return baseMapper.update(new LambdaUpdateWrapper<JkHistoryOrderInfo>()
-            .eq(JkHistoryOrderInfo::getOrderId, orderId)
-            .set(JkHistoryOrderInfo::getDelFlag,Params.DEL.getKey())) > 0;
+        return baseMapper.delete(new LambdaUpdateWrapper<JkHistoryOrderInfo>()
+            .eq(JkHistoryOrderInfo::getOrderId, orderId)) > 0;
     }
 
     /**

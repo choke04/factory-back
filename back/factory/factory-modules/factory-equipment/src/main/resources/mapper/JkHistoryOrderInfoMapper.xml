@@ -4,4 +4,34 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.equipment.mapper.JkHistoryOrderInfoMapper">
 
+    <select id="selectVoWithAllPage" resultType="com.equipment.domain.vo.JkHistoryOrderInfoVo">
+        SELECT history_id,
+               sort,
+               scheme_name,
+               scheme_applicant,
+               scheme_auditor,
+               is_enable,
+               auditor_name,
+               scheme_applicant_list,
+               applicant_name_list
+        FROM (SELECT jh.history_id,
+                     jh.order_id,
+                     jh.sort,
+                     jh.scheme_name,
+                     jh.scheme_applicant,
+                     jh.scheme_applicant AS scheme_applicant_list,
+                     jh.is_enable,
+                     jh.scheme_auditor,
+                     su.nick_name                   AS auditor_name,
+                     string_agg(su0.nick_name, '，') AS applicant_name_list
+              FROM jk_history_order_info jh
+                       LEFT JOIN jk_order jo ON jh.order_id = jo.order_id
+                       LEFT JOIN sys_user su ON jh.scheme_auditor = su.user_id
+                       LEFT JOIN sys_user su0 ON su0.user_id = ANY (jh.scheme_applicant :: BIGINT [])
+              WHERE jh.del_flag = '0'
+              GROUP BY jh.history_id,
+                       su.nick_name
+              ORDER BY sort) A
+            ${ew.customSqlSegment}
+    </select>
 </mapper>

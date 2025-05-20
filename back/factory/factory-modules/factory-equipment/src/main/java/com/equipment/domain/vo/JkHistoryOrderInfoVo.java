@@ -1,6 +1,7 @@
 package com.equipment.domain.vo;
 
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.equipment.config.ArrayTypeHandler;
 import com.equipment.domain.JkHistoryOrderInfo;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
@@ -26,6 +27,7 @@ import java.util.Date;
 @Data
 @ExcelIgnoreUnannotated
 @AutoMapper(target = JkHistoryOrderInfo.class)
+@TableName(autoResultMap = true)
 public class JkHistoryOrderInfoVo implements Serializable {
 
     @Serial
@@ -53,14 +55,17 @@ public class JkHistoryOrderInfoVo implements Serializable {
      * 流程审核人
      */
     @ExcelProperty(value = "流程审核人")
+    private String auditorName;
     private Long schemeAuditor;
 
     /**
      * 默认申请人
      */
     @ExcelProperty(value = "默认申请人")
+    private String applicantNameList;
     @TableField(value = "scheme_applicant",typeHandler = ArrayTypeHandler.class,jdbcType = JdbcType.ARRAY)
     private Long[] schemeApplicant;
+    private String schemeApplicantList;
     /**
      * 流程顺序
      */
