@@ -46,7 +46,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
     private final IJkHistoryOrderInfoService jkHistoryOrderInfoService;
 
     // 声明并初始化字段
-    private List<String> status = new ArrayList<>(List.of("订单总量","待审核", "审核通过","审核不通过","采购中","生产中","已入库","已发货","已开票"));
+    private List<String> status = new ArrayList<>(List.of("订单总量","待审核", "审核通过","审核不通过","采购中","来料检验中","生产中","已入库","已发货","已开票"));
 
     /**
      * 查询俊凯-订单
@@ -196,48 +196,9 @@ public class JkOrderServiceImpl implements IJkOrderService {
         entity.setHandlerName(userService.appendUserName(entity.getHandlerId()));
         //将reviewerId拼接
         entity.setReviewer(userService.appendUserName(entity.getReviewerId()));
-        if(entity.getReviewStatus().equals("审核通过")){
-            String reviewStatus = baseMapper.selectVoById(entity.getOrderId()).getReviewStatus();
-            String nickname = LoginHelper.getLoginUser().getNickname();
-            String userId = LoginHelper.getLoginUser().getUserId().toString();
-            //如果是系统管理员直接审核通过
-            if(LoginHelper.isSuperAdmin()){
-                if(!entity.getReviewerId().equals(userId)){
-                    entity.setReviewerId(userId);
-                }
-                entity.setReviewStatus("审核通过");
-                //审核通过则启用历史订单表中的流程
-                jkHistoryOrderInfoService.enableByOrderId(entity.getOrderId());
-                //修改订单状态
-                entity.setOrderStatus(2L);
-                return;
-            }
-            reviewStatus = reviewStatus.replace(nickname,"");
-            reviewStatus = reviewStatus.replace(",,",",");
-            reviewStatus = reviewStatus.replace(",】","】");
-            if(reviewStatus.matches("待【.*?】审核")||reviewStatus.indexOf("审核不通过")>0){
-                entity.setReviewStatus("审核通过");
-                //编辑历史
-                Boolean b = editHistory(entity);
-                if(b){
-                    //启用历史订单表中的流程
-                    jkHistoryOrderInfoService.enableByOrderId(entity.getOrderId());
-                }
-                //修改订单状态
-                entity.setOrderStatus(2L);
-            }else {
-                entity.setReviewStatus(reviewStatus);
-            }
-        }
-        if(entity.getReviewStatus().equals("审核不通过")){
-            String nickname = LoginHelper.getLoginUser().getNickname();
-            entity.setReviewStatus("【"+nickname+"】审核不通过");
-            entity.setOrderStatus(9L);
-        }
-        if(entity.getReviewStatus().indexOf("待")>-1||entity.getReviewStatus().indexOf("审核")>-1){
-            entity.setReviewStatus("待【"+entity.getReviewer()+"】审核");
-            //订单默认未审核
-            entity.setOrderStatus(1L);
+        //如果审核状态不为空
+        if(entity.getReviewStatus()!=null||entity.getReviewStatus()!=""){
+            editReviewStatus(entity);
         }
     }
 
@@ -291,6 +252,72 @@ public class JkOrderServiceImpl implements IJkOrderService {
             }
         }
         return b;
+    }
+
+    /**
+     * 根据传过来的ReviewStatus判断该走什么流程
+     * */
+    private void editReviewStatus(JkOrder entity){
+        String nickname = LoginHelper.getLoginUser().getNickname();
+        switch (entity.getReviewStatus()){
+            case "待审核":
+                entity.setReviewStatus("待【"+entity.getReviewer()+"】审核");
+                //订单默认未审核
+                entity.setOrderStatus(1L);
+                break;
+            case "审核不通过":
+                entity.setReviewStatus("【"+nickname+"】审核不通过");
+                entity.setOrderStatus(9L);
+                break;
+            case "审核通过":
+                String reviewStatus = baseMapper.selectVoById(entity.getOrderId()).getReviewStatus();
+                String userId = LoginHelper.getLoginUser().getUserId().toString();
+                //如果是系统管理员直接审核通过
+                if(LoginHelper.isSuperAdmin()){
+                    if(!entity.getReviewerId().equals(userId)){
+                        entity.setReviewerId(userId);
+                    }
+                    entity.setReviewStatus("审核通过");
+                    //审核通过则启用历史订单表中的流程
+                    jkHistoryOrderInfoService.enableByOrderId(entity.getOrderId());
+                    //修改订单状态
+                    entity.setOrderStatus(2L);
+                    return;
+                }
+                reviewStatus = reviewStatus.replace(nickname,"");
+                reviewStatus = reviewStatus.replace(",,",",");
+                reviewStatus = reviewStatus.replace(",】","】");
+                reviewStatus = reviewStatus.replace("【,","【");
+                if(reviewStatus.matches("待【】审核")||reviewStatus.indexOf("不通过")>0){
+                    entity.setReviewStatus("审核通过");
+                    //编辑历史
+                    Boolean b = editHistory(entity);
+                    if(b){
+                        //启用历史订单表中的流程
+                        jkHistoryOrderInfoService.enableByOrderId(entity.getOrderId());
+                    }
+                    //修改订单状态
+                    entity.setOrderStatus(2L);
+                }else {
+                    entity.setReviewStatus(reviewStatus);
+                }
+                break;
+            case "采购材料":
+                entity.setReviewStatus("审核通过");
+                entity.setOrderStatus(3L);
+                break;
+            case "来料检验":
+                entity.setReviewStatus("审核通过");
+                entity.setOrderStatus(10L);
+                break;
+            case "生产":
+                entity.setReviewStatus("审核通过");
+                entity.setOrderStatus(4L);
+                break;
+            case "采购成品":
+                entity.setReviewStatus("审核通过");
+                break;
+        }
     }
 
     /**

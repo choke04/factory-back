@@ -141,7 +141,7 @@
           </template>
         </el-table-column>
         <!-- <el-table-column label="附件_url" align="center" prop="attachmentUrl" /> -->
-        <el-table-column label="操作" align="center" width="130">
+        <el-table-column label="操作" align="center" width="150">
           <template #default="scope">
             <el-tooltip content="查看" placement="top">
               <el-button link type="primary" icon="View" @click="handleView(scope.row)"
@@ -298,7 +298,7 @@
             ></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="审核状态" prop="reviewStatus">
+        <el-form-item label="审核意见" prop="reviewStatus">
           <el-select v-model="form.reviewStatus" placeholder="请选择">
             <el-option
               v-for="item in options"
@@ -432,6 +432,9 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
     ],
     contractNumber: [
       {required: true, message: "合同编号不能为空", trigger: "blur"}
+    ],
+    productName: [
+      {required: true, message: "商品名称不能为空", trigger: "blur"}
     ],
     quantity: [
       {required: true, message: "数量不能为空", trigger: "blur"}
@@ -637,8 +640,8 @@ const userSelectCallBack3 = (data: UserVO[]) => {
 
 // 定义审核选项列表
 const options = [
-  {value: '审核通过', label: '审核通过'},
-  {value: '审核不通过', label: '审核不通过'},
+  {value: '审核通过', label: '通过'},
+  {value: '审核不通过', label: '不通过'},
 ];
 
 </script>
