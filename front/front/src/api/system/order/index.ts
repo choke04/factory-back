@@ -17,6 +17,20 @@ export const listOrder = (query?: OrderQuery): AxiosPromise<OrderVO[]> => {
 };
 
 /**
+ * 查询俊凯-订单报表
+ * @param query
+ * @returns {*}
+ */
+
+export const listOrder2 = (query?: OrderQuery): AxiosPromise<OrderVO[]> => {
+  return request({
+    url: '/system/order/list2',
+    method: 'get',
+    params: query
+  });
+};
+
+/**
  * 查询俊凯-订单详细
  * @param orderId
  */

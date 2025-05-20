@@ -141,6 +141,11 @@ public class JkOrderServiceImpl implements IJkOrderService {
         lqw.eq(bo.getOrderType() != null, JkOrder::getOrderType, bo.getOrderType());
         lqw.eq(bo.getProductionType() != null, JkOrder::getProductionType, bo.getProductionType());
         lqw.eq(bo.getProductionStatus() != null, JkOrder::getProductionStatus, bo.getProductionStatus());
+        //不是系统管理员只能查看自己有关订单
+        if(!LoginHelper.isSuperAdmin()){
+            lqw.like(StringUtils.isNotBlank(bo.getHandlerId()), JkOrder::getHandlerId, bo.getHandlerId());
+            lqw.like(StringUtils.isNotBlank(bo.getReviewerId()), JkOrder::getReviewerId, bo.getReviewerId());
+        }
         return lqw;
     }
 
@@ -205,14 +210,22 @@ public class JkOrderServiceImpl implements IJkOrderService {
         entity.setHandlerName(userService.appendUserName(entity.getHandlerId()));
         //将reviewerId拼接
         entity.setReviewer(userService.appendUserName(entity.getReviewerId()));
-        if(entity.getReviewStatus().equals("待审核")){
-            entity.setReviewStatus("待【"+entity.getReviewer()+"】审核");
-            //订单默认未审核
-            entity.setOrderStatus(1L);
-        }
         if(entity.getReviewStatus().equals("审核通过")){
             String reviewStatus = baseMapper.selectVoById(entity.getOrderId()).getReviewStatus();
             String nickname = LoginHelper.getLoginUser().getNickname();
+            String userId = LoginHelper.getLoginUser().getUserId().toString();
+            //如果是系统管理员直接审核通过
+            if(LoginHelper.isSuperAdmin()){
+                if(!entity.getReviewerId().equals(userId)){
+                    entity.setReviewerId(userId);
+                }
+                entity.setReviewStatus("审核通过");
+                //审核通过则启用历史订单表中的流程
+                jkHistoryOrderInfoService.enableByOrderId(entity.getOrderId());
+                //修改订单状态
+                entity.setOrderStatus(2L);
+                return;
+            }
             reviewStatus = reviewStatus.replace(nickname,"");
             reviewStatus = reviewStatus.replace(",,",",");
             reviewStatus = reviewStatus.replace(",】","】");
@@ -230,6 +243,11 @@ public class JkOrderServiceImpl implements IJkOrderService {
             String nickname = LoginHelper.getLoginUser().getNickname();
             entity.setReviewStatus("【"+nickname+"】审核不通过");
             entity.setOrderStatus(9L);
+        }
+        if(entity.getReviewStatus().indexOf("待")>-1||entity.getReviewStatus().indexOf("审核")>-1){
+            entity.setReviewStatus("待【"+entity.getReviewer()+"】审核");
+            //订单默认未审核
+            entity.setOrderStatus(1L);
         }
     }
 
