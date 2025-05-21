@@ -107,7 +107,7 @@ public class JkOrderController extends BaseController {
     @SaCheckPermission("system:order:edit")
     @Log(title = "订单发货", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
-    @PutMapping()
+    @PutMapping("/updateByShipments")
     public R updateByShipments(@Validated(EditGroup.class) @RequestBody JkOrderBo bo) {
         return jkOrderService.updateByShipments(bo);
     }

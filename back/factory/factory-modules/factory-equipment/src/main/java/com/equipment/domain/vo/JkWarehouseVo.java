@@ -52,7 +52,7 @@ public class JkWarehouseVo implements Serializable {
      * 库存数量
      */
     @ExcelProperty(value = "库存数量")
-    private String inventoryQuantity;
+    private Long inventoryQuantity;
 
     /**
      * 备注

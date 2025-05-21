@@ -15,8 +15,10 @@ import com.equipment.config.Params;
 import com.equipment.domain.JkHistoryOrderInfo;
 import com.equipment.domain.bo.JkHistoryOrderInfoBo;
 import com.equipment.domain.bo.JkProductSchemeBo;
+import com.equipment.domain.bo.JkProductWarehouseBo;
 import com.equipment.domain.vo.JkHistoryOrderInfoVo;
 import com.equipment.domain.vo.JkProductSchemeVo;
+import com.equipment.domain.vo.JkProductWarehouseVo;
 import com.equipment.service.IJkHistoryOrderInfoService;
 import com.equipment.service.IJkProductSchemeService;
 import com.equipment.system.service.ISysUserService;
@@ -45,6 +47,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
     private final OssService ossService;
     private final ISysUserService userService;
     private final IJkHistoryOrderInfoService jkHistoryOrderInfoService;
+    private final JkProductWarehouseServiceImpl jkProductWarehouseService;
 
     // 声明并初始化字段
     private List<String> status = new ArrayList<>(List.of("订单总量","待审核", "审核通过","审核不通过","采购中","来料检验中","生产中","已入库","已发货","已开票"));
@@ -193,16 +196,42 @@ public class JkOrderServiceImpl implements IJkOrderService {
     @Override
     public R updateByShipments(JkOrderBo bo) {
         JkOrder update = MapstructUtils.convert(bo, JkOrder.class);
+        Long quantity = update.getQuantity();
         //查询已经发货的数量
         JkOrderVo vo= baseMapper.selectVoById(update.getOrderId());
         if(vo.getQuantity().compareTo(vo.getShipmentsNumber()+update.getShipmentsNumber())<0){
-            return R.fail("发货数量超过订单数量，请核实！");
+            return R.fail("发货失败~！发货数量超过订单数量，请核实！");
         }
         //核实仓库中是否存在相应数量的货
-
+        JkProductWarehouseBo jkProductWarehouseBo =new JkProductWarehouseBo();
+        jkProductWarehouseBo.setOrderId(bo.getOrderId());
+        List<JkProductWarehouseVo> jkProductWarehouseVoList = jkProductWarehouseService.queryList(jkProductWarehouseBo);
+        if(jkProductWarehouseVoList.size()==0||jkProductWarehouseVoList == null){
+            return R.fail("发货失败~！仓库无该产品，请核实！");
+        }
+        Long inventoryQuantity = 0L;
+        for (JkProductWarehouseVo jkProductWarehouseVo:jkProductWarehouseVoList){
+            inventoryQuantity = inventoryQuantity +jkProductWarehouseVo.getInventoryQuantity();
+        }
+        if(inventoryQuantity<update.getQuantity()){
+            return R.fail("发货失败~！发货数量超过库存数量，请核实！");
+        }
         update.setShipmentsNumber(vo.getShipmentsNumber()+update.getShipmentsNumber());
         if(baseMapper.updateById(update) > 0){
             //扣除仓库的库存
+            for (JkProductWarehouseVo jkProductWarehouseVo:jkProductWarehouseVoList){
+                if(jkProductWarehouseVo.getInventoryQuantity().compareTo(quantity)<0){
+                    quantity = quantity - jkProductWarehouseVo.getInventoryQuantity();
+                    jkProductWarehouseVo.setInventoryQuantity(0L);
+                }else {
+                    jkProductWarehouseVo.setInventoryQuantity(jkProductWarehouseVo.getInventoryQuantity()-quantity);
+                    quantity = 0L;
+                }
+                jkProductWarehouseService.updateByBo(MapstructUtils.convert(jkProductWarehouseVo, JkProductWarehouseBo.class));
+                if(quantity == 0L){
+                    break;
+                }
+            }
             return R.ok();
         }else {
             return R.fail();
