@@ -18,6 +18,10 @@ export interface OrderVO {
    * 数量
    */
   quantity: number;
+  /**
+   * 发货数量
+   */
+  shipmentsNumber: number;
 
   /**
    * 经办人
@@ -113,6 +117,10 @@ export interface OrderForm extends BaseEntity {
    * 数量
    */
   quantity?: number;
+  /**
+   * 发货数量
+   */
+  shipmentsNumber?: number;
 
   /**
    * 经办人
@@ -199,6 +207,10 @@ export interface OrderQuery extends PageQuery {
    * 数量
    */
   quantity?: number;
+  /**
+   * 发货数量
+   */
+  shipmentsNumber?: number;
 
   /**
    * 经办人

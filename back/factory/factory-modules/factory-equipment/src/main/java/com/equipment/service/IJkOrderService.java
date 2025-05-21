@@ -1,5 +1,6 @@
 package com.equipment.service;
 
+import com.equipment.common.core.domain.R;
 import com.equipment.common.mybatis.core.page.PageQuery;
 import com.equipment.common.mybatis.core.page.TableDataInfo;
 import com.equipment.domain.vo.JkOrderVo;
@@ -58,6 +59,10 @@ public interface IJkOrderService {
      * @return 是否修改成功
      */
     Boolean updateByBo(JkOrderBo bo);
+    /**
+     * 订单发货
+     */
+    R updateByShipments(JkOrderBo bo);
 
     /**
      * 校验并批量删除俊凯-订单信息

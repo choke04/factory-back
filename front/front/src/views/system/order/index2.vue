@@ -40,8 +40,13 @@
               </el-select>
             </el-form-item>
             <el-form-item label="生产类型" prop="productionType">
-              <el-select v-model="queryParams.productionType" placeholder="请选择生产类型" clearable>
-                <el-option v-for="dict in production_type" :key="dict.value" :label="dict.label" :value="dict.value"/>
+              <el-select v-model="queryParams.productionType" placeholder="请选择生产类型">
+                <el-option
+                  v-for="dict in productList"
+                  :key="dict.productId"
+                  :label="dict.productName"
+                  :value="dict.productId"
+                ></el-option>
               </el-select>
             </el-form-item>
             <el-form-item>
@@ -92,7 +97,7 @@
         </el-table-column>
         <el-table-column label="操作" align="center" width="50">
           <template #default="scope">
-            <el-tooltip content="审核" placement="top">
+            <el-tooltip content="修改订单状态" placement="top">
               <el-button link
                          type="primary"
                          icon="Edit"

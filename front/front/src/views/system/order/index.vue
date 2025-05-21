@@ -52,8 +52,13 @@
               </el-select>
             </el-form-item>
             <el-form-item label="生产类型" prop="productionType">
-              <el-select v-model="queryParams.productionType" placeholder="请选择生产类型" clearable>
-                <el-option v-for="dict in production_type" :key="dict.value" :label="dict.label" :value="dict.value"/>
+              <el-select v-model="queryParams.productionType" placeholder="请选择生产类型">
+                <el-option
+                  v-for="dict in productList"
+                  :key="dict.productId"
+                  :label="dict.productName"
+                  :value="dict.productId"
+                ></el-option>
               </el-select>
             </el-form-item>
             <el-form-item label="生产状态" prop="productionStatus">
@@ -176,7 +181,7 @@
           <el-input v-model="form.productName" placeholder="请输入商品名称"/>
         </el-form-item>
         <el-form-item label="数量" prop="quantity">
-          <el-input v-model="form.quantity" placeholder="请输入数量"/>
+          <el-input v-model="form.quantity" placeholder="请输入数量" type="number" />
         </el-form-item>
         <el-form-item label="经办人" prop="handlerId">
           <el-badge :value="userSelectCount2" :max="10" class="item" v-model="form.handlerId">
@@ -201,7 +206,7 @@
           </el-date-picker>
         </el-form-item>
         <el-form-item label="合同金额" prop="contractAmount">
-          <el-input v-model="form.contractAmount" placeholder="请输入合同金额"/>
+          <el-input v-model="form.contractAmount" placeholder="请输入合同金额" type="number" />
         </el-form-item>
         <el-form-item label="附件" prop="attachment">
           <image-upload v-model="form.attachment"/>

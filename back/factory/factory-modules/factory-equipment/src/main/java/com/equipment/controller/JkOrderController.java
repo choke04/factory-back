@@ -102,6 +102,17 @@ public class JkOrderController extends BaseController {
     }
 
     /**
+     * 订单发货
+     */
+    @SaCheckPermission("system:order:edit")
+    @Log(title = "订单发货", businessType = BusinessType.UPDATE)
+    @RepeatSubmit()
+    @PutMapping()
+    public R updateByShipments(@Validated(EditGroup.class) @RequestBody JkOrderBo bo) {
+        return jkOrderService.updateByShipments(bo);
+    }
+
+    /**
      * 删除俊凯-订单
      *
      * @param orderIds 主键串

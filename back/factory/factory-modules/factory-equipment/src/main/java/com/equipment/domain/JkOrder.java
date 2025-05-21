@@ -45,6 +45,11 @@ public class JkOrder extends BaseEntity {
     private Long quantity;
 
     /**
+     * 数量
+     */
+    private Long shipmentsNumber;
+
+    /**
      * 经办人
      */
     private String handlerId;

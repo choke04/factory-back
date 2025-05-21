@@ -1,5 +1,6 @@
 package com.equipment.service.impl;
 
+import com.equipment.common.core.domain.R;
 import com.equipment.common.core.service.OssService;
 import com.equipment.common.core.utils.MapstructUtils;
 import com.equipment.common.core.utils.StringUtils;
@@ -183,6 +184,29 @@ public class JkOrderServiceImpl implements IJkOrderService {
         JkOrder update = MapstructUtils.convert(bo, JkOrder.class);
         validEntityBeforeSave(update);
         return baseMapper.updateById(update) > 0;
+    }
+    /**
+     *订单发货
+     * @param bo
+     * @return 是否修改成功
+     */
+    @Override
+    public R updateByShipments(JkOrderBo bo) {
+        JkOrder update = MapstructUtils.convert(bo, JkOrder.class);
+        //查询已经发货的数量
+        JkOrderVo vo= baseMapper.selectVoById(update.getOrderId());
+        if(vo.getQuantity().compareTo(vo.getShipmentsNumber()+update.getShipmentsNumber())<0){
+            return R.fail("发货数量超过订单数量，请核实！");
+        }
+        //核实仓库中是否存在相应数量的货
+
+        update.setShipmentsNumber(vo.getShipmentsNumber()+update.getShipmentsNumber());
+        if(baseMapper.updateById(update) > 0){
+            //扣除仓库的库存
+            return R.ok();
+        }else {
+            return R.fail();
+        }
     }
 
     /**
