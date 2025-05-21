@@ -22,7 +22,7 @@ export interface WarehouseVO {
   /**
    * 库存数量
    */
-  inventoryQuantity: string;
+  inventoryQuantity: number;
 
   /**
    * 备注
@@ -55,7 +55,7 @@ export interface WarehouseForm extends BaseEntity {
   /**
    * 库存数量
    */
-  inventoryQuantity?: string;
+  inventoryQuantity?: number;
 
   /**
    * 备注
