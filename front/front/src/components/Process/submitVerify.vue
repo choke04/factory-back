@@ -1,7 +1,7 @@
 <template>
   <el-dialog v-model="dialog.visible" :title="dialog.title" width="50%" draggable :before-close="cancel" center :close-on-click-modal="false">
     <el-form v-loading="loading" :model="form" label-width="120px">
-      <el-form-item label="消息提醒">
+      <el-form-item label="消息提醒" v-show="false">
         <el-checkbox-group v-model="form.messageType">
           <el-checkbox value="1" name="type" disabled>站内信</el-checkbox>
           <el-checkbox value="2" name="type">邮件</el-checkbox>
@@ -11,7 +11,7 @@
       <el-form-item v-if="task.flowStatus === 'waiting'" label="附件">
         <fileUpload v-model="form.fileId" :file-type="['png', 'jpg', 'jpeg', 'doc', 'docx', 'xlsx', 'xls', 'ppt', 'txt', 'pdf']" :file-size="20" />
       </el-form-item>
-      <el-form-item label="抄送">
+      <el-form-item label="抄送" v-show="false">
         <el-button type="primary" icon="Plus" circle @click="openUserSelectCopy" />
         <el-tag v-for="user in selectCopyUserList" :key="user.userId" closable style="margin: 2px" @close="handleCopyCloseTag(user)">
           {{ user.nickName }}
@@ -24,13 +24,14 @@
     <template #footer>
       <span class="dialog-footer">
         <el-button :disabled="buttonDisabled" type="primary" @click="handleCompleteTask"> 提交 </el-button>
-        <el-button v-if="task.flowStatus === 'waiting'" :disabled="buttonDisabled" type="primary" @click="openDelegateTask"> 委托 </el-button>
-        <el-button v-if="task.flowStatus === 'waiting'" :disabled="buttonDisabled" type="primary" @click="openTransferTask"> 转办 </el-button>
+        <el-button v-if="task.flowStatus === 'waiting'" :disabled="buttonDisabled" type="primary" @click="openDelegateTask" v-show="false"> 委托 </el-button>
+        <el-button v-if="task.flowStatus === 'waiting'" :disabled="buttonDisabled" type="primary" @click="openTransferTask" v-show="false"> 转办 </el-button>
         <el-button
           v-if="task.flowStatus === 'waiting' && Number(task.nodeRatio) > 0"
           :disabled="buttonDisabled"
           type="primary"
           @click="openMultiInstanceUser"
+          v-show="false"
         >
           加签
         </el-button>
@@ -39,6 +40,7 @@
           :disabled="buttonDisabled"
           type="primary"
           @click="handleTaskUser"
+          v-show="false"
         >
           减签
         </el-button>
@@ -64,7 +66,7 @@
             <el-option v-for="item in taskNodeList" :key="item.nodeCode" :label="item.nodeName" :value="item.nodeCode" />
           </el-select>
         </el-form-item>
-        <el-form-item label="消息提醒">
+        <el-form-item label="消息提醒" v-show="false">
           <el-checkbox-group v-model="backForm.messageType">
             <el-checkbox label="1" name="type" disabled>站内信</el-checkbox>
             <el-checkbox label="2" name="type">邮件</el-checkbox>
@@ -86,7 +88,7 @@
       </template>
     </el-dialog>
     <!-- 驳回结束 -->
-    <el-dialog v-model="deleteSignatureVisible" draggable title="减签人员" width="700px" height="400px" append-to-body :close-on-click-modal="false">
+    <el-dialog v-show="false" v-model="deleteSignatureVisible" draggable title="减签人员" width="700px" height="400px" append-to-body :close-on-click-modal="false">
       <div>
         <el-table :data="deleteUserList" border>
           <el-table-column prop="nodeName" label="任务名称" />

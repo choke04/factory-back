@@ -17,6 +17,20 @@ export const listHistoryOrderInfo = (query?: HistoryOrderInfoQuery): AxiosPromis
 };
 
 /**
+ * 查询我的生产流程历史记录列表
+ * @param query
+ * @returns {*}
+ */
+
+export const listHistoryMyOrderInfo = (query?: HistoryOrderInfoQuery): AxiosPromise<HistoryOrderInfoVO[]> => {
+  return request({
+    url: '/system/historyOrderInfo/myScheme',
+    method: 'get',
+    params: query
+  });
+};
+
+/**
  * 查询订单历史记录详细
  * @param historyId
  */

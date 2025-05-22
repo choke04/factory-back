@@ -1,36 +1,14 @@
 <template>
   <div class="p-2">
-<!--    <transition :enter-active-class="proxy?.animate.searchAnimate.enter" :leave-active-class="proxy?.animate.searchAnimate.leave">-->
-<!--      <div v-show="showSearch" class="mb-[10px]">-->
-<!--        <el-card shadow="hover">-->
-<!--          <el-form ref="queryFormRef" :model="queryParams" :inline="true">-->
-<!--            <el-form-item label="流程审核人" prop="schemeAuditor">-->
-<!--              <el-input v-model="queryParams.schemeAuditor" placeholder="请输入流程审核人" clearable @keyup.enter="handleQuery" />-->
-<!--            </el-form-item>-->
-<!--            <el-form-item>-->
-<!--              <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>-->
-<!--              <el-button icon="Refresh" @click="resetQuery">重置</el-button>-->
-<!--            </el-form-item>-->
-<!--          </el-form>-->
-<!--        </el-card>-->
-<!--      </div>-->
-<!--    </transition>-->
-
     <el-card shadow="never">
       <template #header>
         <el-row :gutter="10" class="mb8">
-<!--          <el-col :span="1.5">-->
-<!--            <el-button type="primary" plain icon="Plus" @click="handleAdd" v-hasPermi="['system:historyOrderInfo:add']">新增</el-button>-->
-<!--          </el-col>-->
           <el-col :span="1.5">
             <el-button type="success" plain icon="Edit" :disabled="single" @click="handleUpdate()" v-hasPermi="['system:historyOrderInfo:edit']">修改</el-button>
           </el-col>
           <el-col :span="1.5">
             <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete()" v-hasPermi="['system:historyOrderInfo:remove']">删除</el-button>
           </el-col>
-<!--          <el-col :span="1.5">-->
-<!--            <el-button type="warning" plain icon="Download" @click="handleExport" v-hasPermi="['system:historyOrderInfo:export']">导出</el-button>-->
-<!--          </el-col>-->
           <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
         </el-row>
       </template>
@@ -273,7 +251,6 @@ const getUserList = async () => {
 }
 
 onMounted(() => {
-  console.log(route.query.orderId); // 打印传递的订单 ID
   // 如果需要，可以直接将查询参数赋值给 queryParams
   if (route.query.orderId) {
     queryParams.value.orderId = route.query.orderId;

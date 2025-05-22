@@ -3,10 +3,17 @@
     <el-card shadow="never">
       <div style="display: flex; justify-content: space-between">
         <div>
-          <el-button v-if="submitButtonShow" :loading="buttonLoading" type="info" @click="submitForm('draft')">暂存</el-button>
-          <el-button v-if="submitButtonShow" :loading="buttonLoading" type="primary" @click="submitForm('submit')">提 交</el-button>
-          <el-button v-if="approvalButtonShow" :loading="buttonLoading" type="primary" @click="approvalVerifyOpen">审批</el-button>
-          <el-button v-if="form && form.id && form.status !== 'draft'" type="primary" @click="handleApprovalRecord">流程进度</el-button>
+          <el-button v-if="submitButtonShow" :loading="buttonLoading" type="info" @click="submitForm('draft')">暂存
+          </el-button>
+          <el-button v-if="submitButtonShow" :loading="buttonLoading" type="primary" @click="submitForm('submit')">提
+            交
+          </el-button>
+          <el-button v-if="approvalButtonShow" :loading="buttonLoading" type="primary" @click="approvalVerifyOpen">
+            审批
+          </el-button>
+          <el-button v-if="form && form.id && form.status !== 'draft'" type="primary" @click="handleApprovalRecord">
+            流程进度
+          </el-button>
         </div>
         <div>
           <el-button style="float: right" @click="goBack()">返回</el-button>
@@ -14,10 +21,11 @@
       </div>
     </el-card>
     <el-card shadow="never" style="height: 78vh; overflow-y: auto">
-      <el-form ref="leaveFormRef" v-loading="loading" :disabled="routeParams.type === 'view'" :model="form" :rules="rules" label-width="80px">
+      <el-form ref="leaveFormRef" v-loading="loading" :disabled="routeParams.type === 'view'" :model="form"
+               :rules="rules" label-width="80px">
         <el-form-item label="请假类型" prop="leaveType">
           <el-select v-model="form.leaveType" placeholder="请选择请假类型" style="width: 100%">
-            <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value" />
+            <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value"/>
           </el-select>
         </el-form-item>
         <el-form-item label="请假时间">
@@ -33,25 +41,25 @@
           />
         </el-form-item>
         <el-form-item label="请假天数" prop="leaveDays">
-          <el-input v-model="form.leaveDays" disabled type="number" placeholder="请输入请假天数" />
+          <el-input v-model="form.leaveDays" disabled type="number" placeholder="请输入请假天数"/>
         </el-form-item>
         <el-form-item label="请假原因" prop="remark">
-          <el-input v-model="form.remark" type="textarea" :rows="3" placeholder="请输入请假原因" />
+          <el-input v-model="form.remark" type="textarea" :rows="3" placeholder="请输入请假原因"/>
         </el-form-item>
       </el-form>
     </el-card>
     <!-- 提交组件 -->
-    <submitVerify ref="submitVerifyRef" :task-variables="taskVariables" @submit-callback="submitCallback" />
+    <submitVerify ref="submitVerifyRef" :task-variables="taskVariables" @submit-callback="submitCallback"/>
     <!-- 审批记录 -->
-    <approvalRecord ref="approvalRecordRef" />
+    <approvalRecord ref="approvalRecordRef"/>
     <el-dialog v-model="dialogVisible.visible" :title="dialogVisible.title" :before-close="handleClose" width="500">
       <el-select v-model="flowCode" placeholder="Select" style="width: 240px">
-        <el-option v-for="item in flowCodeOptions" :key="item.value" :label="item.label" :value="item.value" />
+        <el-option v-for="item in flowCodeOptions" :key="item.value" :label="item.label" :value="item.value"/>
       </el-select>
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="handleClose">取消</el-button>
-          <el-button type="primary" @click="submitFlow()"> 确认 </el-button>
+          <el-button type="primary" @click="submitFlow()"> 确认</el-button>
         </div>
       </template>
     </el-dialog>
@@ -59,14 +67,15 @@
 </template>
 
 <script setup name="Leave" lang="ts">
-import { addLeave, getLeave, updateLeave } from '@/api/workflow/leave';
-import { LeaveForm, LeaveQuery, LeaveVO } from '@/api/workflow/leave/types';
-import { startWorkFlow } from '@/api/workflow/task';
+import {addLeave, getLeave, updateLeave} from '@/api/workflow/leave';
+import {LeaveForm, LeaveQuery, LeaveVO} from '@/api/workflow/leave/types';
+import {startWorkFlow} from '@/api/workflow/task';
 import SubmitVerify from '@/components/Process/submitVerify.vue';
 import ApprovalRecord from '@/components/Process/approvalRecord.vue';
-import { AxiosResponse } from 'axios';
-import { StartProcessBo } from '@/api/workflow/workflowCommon/types';
-const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+import {AxiosResponse} from 'axios';
+import {StartProcessBo} from '@/api/workflow/workflowCommon/types';
+
+const {proxy} = getCurrentInstance() as ComponentInternalInstance;
 
 const buttonLoading = ref(false);
 const loading = ref(true);
@@ -144,7 +153,7 @@ const initFormData: LeaveForm = {
   status: undefined
 };
 const data = reactive<PageData<LeaveForm, LeaveQuery>>({
-  form: { ...initFormData },
+  form: {...initFormData},
   queryParams: {
     pageNum: 1,
     pageSize: 10,
@@ -152,10 +161,10 @@ const data = reactive<PageData<LeaveForm, LeaveQuery>>({
     endLeaveDays: undefined
   },
   rules: {
-    id: [{ required: true, message: '主键不能为空', trigger: 'blur' }],
-    leaveType: [{ required: true, message: '请假类型不能为空', trigger: 'blur' }],
-    leaveTime: [{ required: true, message: '请假时间不能为空', trigger: 'blur' }],
-    leaveDays: [{ required: true, message: '请假天数不能为空', trigger: 'blur' }]
+    id: [{required: true, message: '主键不能为空', trigger: 'blur'}],
+    leaveType: [{required: true, message: '请假类型不能为空', trigger: 'blur'}],
+    leaveTime: [{required: true, message: '请假时间不能为空', trigger: 'blur'}],
+    leaveDays: [{required: true, message: '请假天数不能为空', trigger: 'blur'}]
   }
 });
 
@@ -164,11 +173,11 @@ const handleClose = () => {
   flowCode.value = '';
   buttonLoading.value = false;
 };
-const { form, rules } = toRefs(data);
+const {form, rules} = toRefs(data);
 
 /** 表单重置 */
 const reset = () => {
-  form.value = { ...initFormData };
+  form.value = {...initFormData};
   leaveTime.value = [];
   leaveFormRef.value?.resetFields();
 };

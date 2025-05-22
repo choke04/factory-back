@@ -178,6 +178,20 @@ export const dynamicRoutes: RouteRecordRaw[] = [
     ]
   },
   {
+    path: '/system/agentEdit',
+    component: Layout,
+    hidden: true,
+    permissions: ['system:agentInfo:edit'],
+    children: [
+      {
+        path: 'index',
+        component: () => import('@/views/system/agentInfo/agentEdit.vue'),
+        name: 'agentEdit',
+        meta: { title: '生产申请', activeMenu: '/system/agentInfo', noCache: true }
+      }
+    ]
+  },
+  {
     path: '/workflow/design',
     component: Layout,
     hidden: true,

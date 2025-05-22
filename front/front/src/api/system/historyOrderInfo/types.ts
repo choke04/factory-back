@@ -43,6 +43,14 @@ export interface HistoryOrderInfoVO {
    */
   sort: number;
   /**
+   * 已申请数量
+   */
+  applicantAllNum: number;
+  /**
+   * 订单数量
+   */
+  quantity: number;
+  /**
    * 流程状态
    */
   isEnable: string;
