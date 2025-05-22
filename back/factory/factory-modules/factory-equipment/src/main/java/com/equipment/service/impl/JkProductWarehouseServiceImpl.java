@@ -74,7 +74,7 @@ public class JkProductWarehouseServiceImpl implements IJkProductWarehouseService
         lqw.like(StringUtils.isNotBlank(bo.getProductCode()), JkProductWarehouse::getProductCode, bo.getProductCode());
         lqw.like(StringUtils.isNotBlank(bo.getProductName()), JkProductWarehouse::getProductName, bo.getProductName());
         lqw.eq(StringUtils.isNotBlank(bo.getProductType()), JkProductWarehouse::getProductType, bo.getProductType());
-        lqw.eq(StringUtils.isNotBlank(bo.getOrderId().toString()), JkProductWarehouse::getOrderId, bo.getOrderId());
+        lqw.eq(bo.getOrderId()!=null, JkProductWarehouse::getOrderId, bo.getOrderId());
         lqw.like(StringUtils.isNotBlank(bo.getContractNumber()), JkProductWarehouse::getContractNumber, bo.getContractNumber());
         lqw.orderByAsc(JkProductWarehouse::getContractNumber);
         lqw.orderByAsc(JkProductWarehouse::getOrderId);

@@ -1,0 +1,132 @@
+package com.equipment.service.impl;
+
+import com.equipment.common.core.utils.MapstructUtils;
+import com.equipment.common.core.utils.StringUtils;
+import com.equipment.common.mybatis.core.page.TableDataInfo;
+import com.equipment.common.mybatis.core.page.PageQuery;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import com.equipment.domain.bo.JkPurchaseRecordsBo;
+import com.equipment.domain.vo.JkPurchaseRecordsVo;
+import com.equipment.domain.JkPurchaseRecords;
+import com.equipment.mapper.JkPurchaseRecordsMapper;
+import com.equipment.service.IJkPurchaseRecordsService;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Collection;
+
+/**
+ * 采购记录Service业务层处理
+ *
+ * @author xzl
+ * @date 2025-05-22
+ */
+@RequiredArgsConstructor
+@Service
+public class JkPurchaseRecordsServiceImpl implements IJkPurchaseRecordsService {
+
+    private final JkPurchaseRecordsMapper baseMapper;
+
+    /**
+     * 查询采购记录
+     *
+     * @param purchaseRecordsId 主键
+     * @return 采购记录
+     */
+    @Override
+    public JkPurchaseRecordsVo queryById(Long purchaseRecordsId){
+        return baseMapper.selectVoById(purchaseRecordsId);
+    }
+
+    /**
+     * 分页查询采购记录列表
+     *
+     * @param bo        查询条件
+     * @param pageQuery 分页参数
+     * @return 采购记录分页列表
+     */
+    @Override
+    public TableDataInfo<JkPurchaseRecordsVo> queryPageList(JkPurchaseRecordsBo bo, PageQuery pageQuery) {
+        LambdaQueryWrapper<JkPurchaseRecords> lqw = buildQueryWrapper(bo);
+        Page<JkPurchaseRecordsVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        return TableDataInfo.build(result);
+    }
+
+    /**
+     * 查询符合条件的采购记录列表
+     *
+     * @param bo 查询条件
+     * @return 采购记录列表
+     */
+    @Override
+    public List<JkPurchaseRecordsVo> queryList(JkPurchaseRecordsBo bo) {
+        LambdaQueryWrapper<JkPurchaseRecords> lqw = buildQueryWrapper(bo);
+        return baseMapper.selectVoList(lqw);
+    }
+
+    private LambdaQueryWrapper<JkPurchaseRecords> buildQueryWrapper(JkPurchaseRecordsBo bo) {
+        Map<String, Object> params = bo.getParams();
+        LambdaQueryWrapper<JkPurchaseRecords> lqw = Wrappers.lambdaQuery();
+        lqw.orderByAsc(JkPurchaseRecords::getPurchaseRecordsId);
+        lqw.eq(StringUtils.isNotBlank(bo.getContractNumber()), JkPurchaseRecords::getContractNumber, bo.getContractNumber());
+        lqw.like(StringUtils.isNotBlank(bo.getProductName()), JkPurchaseRecords::getProductName, bo.getProductName());
+        lqw.like(StringUtils.isNotBlank(bo.getCompanyName()), JkPurchaseRecords::getCompanyName, bo.getCompanyName());
+        return lqw;
+    }
+
+    /**
+     * 新增采购记录
+     *
+     * @param bo 采购记录
+     * @return 是否新增成功
+     */
+    @Override
+    public Boolean insertByBo(JkPurchaseRecordsBo bo) {
+        JkPurchaseRecords add = MapstructUtils.convert(bo, JkPurchaseRecords.class);
+        validEntityBeforeSave(add);
+        boolean flag = baseMapper.insert(add) > 0;
+        if (flag) {
+            bo.setPurchaseRecordsId(add.getPurchaseRecordsId());
+        }
+        return flag;
+    }
+
+    /**
+     * 修改采购记录
+     *
+     * @param bo 采购记录
+     * @return 是否修改成功
+     */
+    @Override
+    public Boolean updateByBo(JkPurchaseRecordsBo bo) {
+        JkPurchaseRecords update = MapstructUtils.convert(bo, JkPurchaseRecords.class);
+        validEntityBeforeSave(update);
+        return baseMapper.updateById(update) > 0;
+    }
+
+    /**
+     * 保存前的数据校验
+     */
+    private void validEntityBeforeSave(JkPurchaseRecords entity){
+        //TODO 做一些数据校验,如唯一约束
+    }
+
+    /**
+     * 校验并批量删除采购记录信息
+     *
+     * @param ids     待删除的主键集合
+     * @param isValid 是否进行有效性校验
+     * @return 是否删除成功
+     */
+    @Override
+    public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
+        if(isValid){
+            //TODO 做一些业务上的校验,判断是否需要校验
+        }
+        return baseMapper.deleteByIds(ids) > 0;
+    }
+}

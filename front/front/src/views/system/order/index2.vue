@@ -95,7 +95,7 @@
             <dict-tag :options="production_status" :value="scope.row.productionStatus"/>
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center" width="50">
+        <el-table-column label="操作" align="center" width="80">
           <template #default="scope">
             <el-tooltip content="修改订单状态" placement="top">
               <el-button link
@@ -103,6 +103,15 @@
                          icon="Edit"
                          @click="handleAudit(scope.row)"
                          :disabled="isButtonDisabled"
+                         v-hasPermi="['system:order:edit']"></el-button>
+            </el-tooltip>
+
+            <el-tooltip content="发起采购" placement="top">
+              <el-button link
+                         v-if="shouldShowButton(scope.row)"
+                         type="primary"
+                         icon="Plus"
+                         @click="handleAdd(scope.row)"
                          v-hasPermi="['system:order:edit']"></el-button>
             </el-tooltip>
           </template>
@@ -165,7 +174,7 @@
         <el-form-item label="订单状态" prop="reviewStatus">
           <el-select v-model="form.reviewStatus" placeholder="请选择订单状态">
             <el-option
-              v-for="item in options"
+              v-for="item in filteredReviewStatusOptions"
               :key="item.value"
               :label="item.label"
               :value="item.value"
@@ -188,18 +197,52 @@
     <UserSelect ref="userSelectRef1" :multiple="true" :data="selectUserIds1"
                 @confirm-call-back="userSelectCallBack1"></UserSelect>
 
+
+    <!-- 添加或修改采购记录对话框 -->
+    <el-dialog :title="dialog2.title" v-model="dialog2.visible" width="500px" append-to-body>
+      <el-form ref="purchaseRecordsFormRef" :model="purchaseRecords" :rules="rules2" label-width="80px">
+        <el-form-item label="合同编号" prop="contractNumber">
+          <el-input v-model="purchaseRecords.contractNumber" placeholder="请输入合同编号" readonly/>
+        </el-form-item>
+        <el-form-item label="商品名称" prop="productName">
+          <el-input v-model="purchaseRecords.productName" placeholder="请输入商品名称" readonly/>
+        </el-form-item>
+        <el-form-item label="公司名称" prop="companyName">
+          <el-input v-model="purchaseRecords.companyName" placeholder="请输入公司名称" />
+        </el-form-item>
+        <el-form-item label="数量" prop="quantity">
+          <el-input v-model="purchaseRecords.quantity" placeholder="请输入数量" />
+        </el-form-item>
+        <el-form-item label="单价" prop="unitPrice">
+          <el-input v-model="purchaseRecords.unitPrice" placeholder="请输入单价" />
+        </el-form-item>
+        <el-form-item label="总价" prop="price">
+          <el-input v-model="purchaseRecords.price" placeholder="请输入总价" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button :loading="buttonLoading" type="primary" @click="submitForm2">确 定</el-button>
+          <el-button @click="cancel">取 消</el-button>
+        </div>
+      </template>
+    </el-dialog>
+
+
   </div>
 </template>
 
 <script setup name="Order" lang="ts">
-import {listOrder, getOrder, delOrder, addOrder, updateOrder} from '@/api/system/order';
+import {listOrder, getOrder, addOrder, updateOrder} from '@/api/system/order';
 import {OrderVO, OrderQuery, OrderForm} from '@/api/system/order/types';
 import {listProduct} from '@/api/system/product';
 import {ProductVO} from '@/api/system/product/types';
 import ImagePreview from '@/components/ImagePreview/index.vue';
-import {useRouter} from 'vue-router';
 import UserSelect from '@/components/UserSelect/index.vue';
 import {UserVO} from '@/api/system/user/types';
+import { listPurchaseRecords, getPurchaseRecords, delPurchaseRecords, addPurchaseRecords, updatePurchaseRecords } from '@/api/system/purchaseRecords';
+import { PurchaseRecordsVO, PurchaseRecordsQuery, PurchaseRecordsForm } from '@/api/system/purchaseRecords/types';
+
 
 //经办人窗口
 const userSelectRef1 = ref<InstanceType<typeof UserSelect>>();
@@ -231,6 +274,12 @@ const dialog = reactive<DialogOption>({
   visible: false,
   title: ''
 });
+
+const dialog2 = reactive<DialogOption>({
+  visible: false,
+  title: ''
+});
+const purchaseRecordsFormRef = ref<ElFormInstance>();
 
 const initFormData: OrderForm = {
   orderId: undefined,
@@ -272,9 +321,42 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
       deliveryTime: undefined,
     }
   },
+  rules: {
+
+  }
 });
 
+const initFormData2: PurchaseRecordsForm = {
+  purchaseRecordsId: undefined,
+  orderId: undefined,
+  contractNumber: undefined,
+  productName: undefined,
+  quantity: undefined,
+  companyName: undefined,
+  unitPrice: undefined,
+  price: undefined,
+}
+const data2 = reactive<PageData<PurchaseRecordsForm, PurchaseRecordsQuery>>({
+  purchaseRecords: {...initFormData2},
+  rules2: {
+    companyName: [
+      { required: true, message: "公司名称不能为空", trigger: "blur" }
+    ],
+    quantity: [
+      { required: true, message: "数量不能为空", trigger: "blur" }
+    ],
+    unitPrice: [
+      { required: true, message: "单价不能为空", trigger: "blur" }
+    ],
+    price: [
+      { required: true, message: "总价不能为空", trigger: "blur" }
+    ],
+  }
+});
+
+
 const {queryParams, form, rules} = toRefs(data);
+const { purchaseRecords, rules2} = toRefs(data2);
 /**
  * 获取所有产品列表
  */
@@ -304,6 +386,7 @@ const cancel = () => {
 const reset = () => {
   form.value = {...initFormData};
   orderFormRef.value?.resetFields();
+  purchaseRecordsFormRef.value?.resetFields();
 }
 
 /** 搜索按钮操作 */
@@ -381,11 +464,70 @@ const options = [
   {value: '采购成品', label: '采购成品'},
 ];
 
+// 定义不同生产类型的订单状态选项
+const reviewStatusOptions = {
+  typeA: [
+    {value: '采购材料', label: '采购材料'},
+    {value: '来料检验', label: '来料检验'},
+    {value: '生产', label: '生产'}
+  ],
+  typeB: [
+    {value: '采购成品', label: '采购成品'}
+  ]
+};
+// 动态过滤订单状态选项
+const filteredReviewStatusOptions = computed(() => {
+  if (form.value.orderType === 1) {
+    return reviewStatusOptions.typeA;
+  } else if (form.value.orderType === 2) {
+    return reviewStatusOptions.typeB;
+  }
+  // 默认返回全部
+  return options;
+});
+
+// 判断是否显示按钮的逻辑
+const shouldShowButton = (row?: OrderVO) => {
+  // 示例：仅当订单状态为 "采购中"且是“外协订单” 时显示按钮
+  return row.orderStatus === 3&&row.orderType===2;
+};
+
+
+
+
 // 计算属性：判断按钮是否禁用
 const isButtonDisabled = computed(() => {
   return form.value.reviewStatus.includes('待');// 只有当 reviewStatus 为 'approved' 时按钮才可点击
 });
 
+
+/** 新增按钮操作 */
+const handleAdd = (row?: OrderVO) => {
+  reset();
+  dialog2.visible = true;
+  dialog2.title = "添加采购记录";
+  purchaseRecords.value.orderId = row?.orderId;
+  purchaseRecords.value.contractNumber = row?.contractNumber;
+  purchaseRecords.value.productName = row?.productName;
+
+  console.log(purchaseRecords.value);
+  console.log(row);
+
+
+}
+
+/** 提交按钮 */
+const submitForm2 = () => {
+  purchaseRecordsFormRef.value?.validate(async (valid: boolean) => {
+    if (valid) {
+      buttonLoading.value = true;
+      await addPurchaseRecords(purchaseRecords.value).finally(() =>  buttonLoading.value = false);
+      proxy?.$modal.msgSuccess("操作成功");
+      dialog2.visible = false;
+      await getList();
+    }
+  });
+}
 
 
 </script>

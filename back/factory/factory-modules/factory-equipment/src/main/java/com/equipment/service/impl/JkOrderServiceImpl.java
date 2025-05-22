@@ -369,6 +369,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
                 break;
             case "采购成品":
                 entity.setReviewStatus("审核通过");
+                entity.setOrderStatus(3L);
                 break;
         }
     }
