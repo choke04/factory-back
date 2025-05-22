@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.equipment.domain.JkHistoryOrderInfo;
 import com.equipment.domain.vo.JkHistoryOrderInfoVo;
 import com.equipment.common.mybatis.core.mapper.BaseMapperPlus;
+import com.equipment.domain.vo.JkMyHistorySchemeInfoVo;
 import org.apache.ibatis.annotations.Param;
 
 /**
@@ -17,4 +18,6 @@ import org.apache.ibatis.annotations.Param;
 public interface JkHistoryOrderInfoMapper extends BaseMapperPlus<JkHistoryOrderInfo, JkHistoryOrderInfoVo> {
 
     Page<JkHistoryOrderInfoVo> selectVoWithAllPage(@Param("page") Page<JkHistoryOrderInfo> page, @Param(Constants.WRAPPER) Wrapper<JkHistoryOrderInfo> queryWrapper);
+
+    Page<JkMyHistorySchemeInfoVo> selectMyScheme(@Param("page") Page<JkHistoryOrderInfo> page, @Param("userId")Long userId, @Param("orderId")Long orderId);
 }

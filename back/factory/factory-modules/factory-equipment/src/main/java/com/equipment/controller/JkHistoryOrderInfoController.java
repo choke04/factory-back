@@ -2,6 +2,8 @@ package com.equipment.controller;
 
 import java.util.List;
 
+import com.equipment.common.satoken.utils.LoginHelper;
+import com.equipment.domain.vo.JkMyHistorySchemeInfoVo;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -43,6 +45,22 @@ public class JkHistoryOrderInfoController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo<JkHistoryOrderInfoVo> list(JkHistoryOrderInfoBo bo, PageQuery pageQuery) {
         return jkHistoryOrderInfoService.queryPageList(bo, pageQuery);
+    }
+
+    /**
+     * 查询当前登录用户的生产流程
+     */
+    @SaCheckPermission("system:historyOrderInfo:myScheme")
+    @GetMapping("/myScheme")
+    public TableDataInfo<JkMyHistorySchemeInfoVo> queryMyScheme(JkHistoryOrderInfoBo bo, PageQuery pageQuery) {
+        Long userId = LoginHelper.getUserId();
+        if (userId == null) {
+            throw new RuntimeException("用户未登录");
+        }
+        if(bo.getOrderId() == null){
+            throw new RuntimeException("订单id不能为空");
+        }
+        return jkHistoryOrderInfoService.queryMyScheme(userId,bo.getOrderId(), pageQuery);
     }
 
     /**

@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.equipment.config.Params;
+import com.equipment.domain.vo.JkMyHistorySchemeInfoVo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.equipment.domain.bo.JkHistoryOrderInfoBo;
@@ -161,5 +162,11 @@ public class JkHistoryOrderInfoServiceImpl implements IJkHistoryOrderInfoService
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteByIds(ids) > 0;
+    }
+
+    @Override
+    public TableDataInfo<JkMyHistorySchemeInfoVo> queryMyScheme(Long userId,Long orderId , PageQuery pageQuery) {
+        Page<JkMyHistorySchemeInfoVo> result = baseMapper.selectMyScheme(pageQuery.build(),userId,orderId);
+        return TableDataInfo.build(result);
     }
 }

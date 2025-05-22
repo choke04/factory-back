@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.equipment.workflow.mapper.JkAgentInfoMapper">
+
+    <select id="selectVoWithSchemeById" resultType="com.equipment.workflow.domain.vo.JkAgentInfoVo">
+        SELECT jai.applicant_id,
+               jai.history_scheme_id,
+               jai.applicant_num,
+               jai.applicant_oss_id,
+               jai.applicant_oss_url,
+               jai.applicant_time,
+               jai.audit_status,
+               jhoi.scheme_name AS history_scheme_name
+        FROM jk_agent_info jai
+                 LEFT JOIN jk_history_order_info jhoi ON jhoi.history_id = jai.history_scheme_id
+        WHERE applicant_id = #{ applicantId}
+    </select>
+</mapper>

@@ -7,6 +7,7 @@ import com.equipment.common.excel.utils.ExcelUtil;
 import com.equipment.common.idempotent.annotation.RepeatSubmit;
 import com.equipment.common.log.annotation.Log;
 import com.equipment.common.log.enums.BusinessType;
+import com.equipment.common.satoken.utils.LoginHelper;
 import com.equipment.common.web.core.BaseController;
 import com.equipment.service.IJkOrderService;
 import lombok.RequiredArgsConstructor;
@@ -77,6 +78,19 @@ public class JkOrderController extends BaseController {
     public R<JkOrderVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long orderId) {
         return R.ok(jkOrderService.queryById(orderId));
+    }
+
+    /**
+     * 查询当前用户所参与的订单信息
+     */
+    @SaCheckPermission("system:order:myOrder")
+    @GetMapping("/myOrder")
+    public TableDataInfo<JkOrderVo> myOrder(PageQuery pageQuery) {
+        Long userId = LoginHelper.getUserId();
+        if (userId == null) {
+            throw new RuntimeException("用户未登录");
+        }
+        return jkOrderService.queryMyOrder(userId,pageQuery);
     }
 
     /**

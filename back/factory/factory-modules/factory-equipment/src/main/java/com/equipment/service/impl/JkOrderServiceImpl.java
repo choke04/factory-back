@@ -388,4 +388,10 @@ public class JkOrderServiceImpl implements IJkOrderService {
         }
         return baseMapper.deleteByIds(ids) > 0;
     }
+
+    @Override
+    public TableDataInfo<JkOrderVo> queryMyOrder(Long userId, PageQuery pageQuery) {
+        Page<JkOrderVo> jkOrderVoPage = baseMapper.selectMyOrder(userId, pageQuery.build());
+        return TableDataInfo.build(jkOrderVoPage);
+    }
 }

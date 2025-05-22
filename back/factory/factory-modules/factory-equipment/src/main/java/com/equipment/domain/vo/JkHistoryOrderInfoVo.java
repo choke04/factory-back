@@ -6,8 +6,6 @@ import com.equipment.config.ArrayTypeHandler;
 import com.equipment.domain.JkHistoryOrderInfo;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.equipment.common.excel.annotation.ExcelDictFormat;
-import com.equipment.common.excel.convert.ExcelDictConvert;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 import org.apache.ibatis.type.JdbcType;

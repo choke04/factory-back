@@ -5,17 +5,23 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 <mapper namespace="com.equipment.mapper.JkProductMapper">
 
     <select id="selectVoWithSchemePage" resultType="com.equipment.domain.vo.JkProductVo">
-        SELECT product_id,
-               product_name,
-               create_time,
-               scheme_names
-        FROM (SELECT jp.product_id,
-                     jp.product_name,
-                     jp.create_time,
-                     string_agg(jps.scheme_name, ' ➡️ ') AS scheme_names
-              FROM jk_product jp
-                       LEFT JOIN jk_product_scheme jps ON jp.product_id = jps.product_id
-              GROUP BY jp.product_id) A
+        SELECT *
+        FROM (SELECT product_id,
+                     product_name,
+                     MAX(create_time)                AS create_time,
+                     string_agg(scheme_name, ' ➡️ ') AS scheme_names
+              FROM (SELECT jp.product_id,
+                           jp.product_name,
+                           jp.create_time,
+                           jps.scheme_name,
+                           jps.sort
+                    FROM jk_product jp
+                             LEFT JOIN jk_product_scheme jps ON jp.product_id = jps.product_id
+                    ORDER BY product_id,
+                             sort) A
+              GROUP BY A.product_id,
+                       A.product_name,
+                       A.product_name) B
             ${ew.customSqlSegment}
     </select>
 </mapper>

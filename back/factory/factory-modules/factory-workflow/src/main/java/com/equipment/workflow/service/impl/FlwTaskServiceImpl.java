@@ -9,6 +9,9 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.incrementer.IdentifierGenerator;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.equipment.domain.vo.JkHistoryOrderInfoVo;
+import com.equipment.service.IJkHistoryOrderInfoService;
+import com.equipment.workflow.common.enums.HandlerEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import com.equipment.common.core.domain.dto.StartProcessReturnDTO;
@@ -86,6 +89,7 @@ public class FlwTaskServiceImpl implements IFlwTaskService {
     private final FlowNodeMapper flowNodeMapper;
     private final IFlwTaskAssigneeService flwTaskAssigneeService;
     private final IFlwCommonService flwCommonService;
+    private final IJkHistoryOrderInfoService jkHistoryOrderInfoService;
 
     /**
      * 启动任务
@@ -101,6 +105,15 @@ public class FlwTaskServiceImpl implements IFlwTaskService {
         }
         // 启动流程实例（提交申请）
         Map<String, Object> variables = startProcessBo.getVariables();
+        String  historySchemeId= variables.get(HandlerEnum.HISTORY_SCHEME_ID.getCode()).toString();
+        Long aLong = Convert.toLong(historySchemeId);
+        Long userId = LoginHelper.getUserId();
+        JkHistoryOrderInfoVo jkHistoryOrderInfoVo = jkHistoryOrderInfoService.queryById(aLong);
+        if (jkHistoryOrderInfoVo.getSchemeAuditor() == null){
+            throw new ServiceException("未配置审核人员，请联系管理员配置审核员");
+        }
+        variables.put(HandlerEnum.APPLICATION.getCode(), userId);
+        variables.put(HandlerEnum.AUDITOR.getCode(), jkHistoryOrderInfoVo.getSchemeAuditor());
         // 流程发起人
         variables.put(INITIATOR, LoginHelper.getUserIdStr());
         // 业务id

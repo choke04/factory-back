@@ -1,0 +1,83 @@
+package com.equipment.workflow.domain.vo;
+
+import com.equipment.common.translation.constant.TransConstant;
+import java.util.Date;
+import com.equipment.common.translation.annotation.Translation;
+import com.equipment.workflow.domain.JkAgentInfo;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
+import com.alibaba.excel.annotation.ExcelProperty;
+import io.github.linpeilie.annotations.AutoMapper;
+import lombok.Data;
+
+import java.io.Serial;
+import java.io.Serializable;
+
+
+/**
+ * 生产审核数据视图对象 jk_agent_info
+ *
+ * @author xzl
+ * @date 2025-05-20
+ */
+@Data
+@ExcelIgnoreUnannotated
+@AutoMapper(target = JkAgentInfo.class)
+public class JkAgentInfoVo implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 申请id
+     */
+    @ExcelProperty(value = "申请id")
+    private Long applicantId;
+
+    /**
+     * 流程id
+     */
+    @ExcelProperty(value = "流程id")
+    private Long historySchemeId;
+
+    /**
+     * 申请数量
+     */
+    @ExcelProperty(value = "申请数量")
+    private Integer applicantNum;
+
+    /**
+     * 申请凭证
+     */
+    @ExcelProperty(value = "申请凭证")
+    private Long applicantOssId;
+
+    /**
+     * 申请凭证Url
+     */
+    @Translation(type = TransConstant.OSS_ID_TO_URL, mapper = "applicantOssId")
+    private String applicantOssUrl;
+
+    /**
+     * 申请人id
+     */
+    @ExcelProperty(value = "申请人id")
+    private Long applicantUserId;
+
+    /**
+     * 申请时间
+     */
+    @ExcelProperty(value = "申请时间")
+    private Date applicantTime;
+
+    /**
+     * 计划名称
+     */
+    @ExcelProperty(value = "计划名称")
+    private String historySchemeName;
+
+    /**
+     * 审核状态
+     */
+    @ExcelProperty(value = "审核状态")
+    private String auditStatus;
+}

@@ -1,0 +1,61 @@
+package com.equipment.workflow.domain.bo;
+
+import com.equipment.common.core.validate.EditGroup;
+import com.equipment.common.mybatis.core.domain.BaseEntity;
+import com.equipment.workflow.domain.JkAgentInfo;
+import io.github.linpeilie.annotations.AutoMapper;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import java.util.Date;
+
+/**
+ * 生产审核数据业务对象 jk_agent_info
+ *
+ * @author xzl
+ * @date 2025-05-20
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@AutoMapper(target = JkAgentInfo.class, reverseConvertGenerate = false)
+public class JkAgentInfoBo extends BaseEntity {
+
+    /**
+     * 申请id
+     */
+    @NotNull(message = "申请id不能为空", groups = { EditGroup.class })
+    private Long applicantId;
+
+    /**
+     * 流程id
+     */
+    private Long historySchemeId;
+
+    /**
+     * 申请数量
+     */
+    private Integer applicantNum;
+
+    /**
+     * 申请凭证
+     */
+    private Long applicantOssId;
+
+    /**
+     * 申请凭证url
+     */
+    private String applicantOssUrl;
+
+    /**
+     * 申请人id
+     */
+    private Long applicantUserId;
+
+    /**
+     * 申请时间
+     */
+    private Date applicantTime;
+
+
+}

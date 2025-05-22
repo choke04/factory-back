@@ -5,6 +5,7 @@ import com.equipment.domain.vo.JkHistoryOrderInfoVo;
 import com.equipment.domain.bo.JkHistoryOrderInfoBo;
 import com.equipment.common.mybatis.core.page.TableDataInfo;
 import com.equipment.common.mybatis.core.page.PageQuery;
+import com.equipment.domain.vo.JkMyHistorySchemeInfoVo;
 
 import java.util.Collection;
 import java.util.List;
@@ -82,4 +83,6 @@ public interface IJkHistoryOrderInfoService {
      * @return 是否删除成功
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    TableDataInfo<JkMyHistorySchemeInfoVo> queryMyScheme(Long userId , Long orderId, PageQuery pageQuery);
 }

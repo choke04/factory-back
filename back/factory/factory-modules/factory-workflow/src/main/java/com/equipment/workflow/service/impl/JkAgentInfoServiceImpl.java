@@ -1,0 +1,236 @@
+package com.equipment.workflow.service.impl;
+
+import cn.hutool.core.convert.Convert;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.ObjectUtil;
+import com.equipment.common.core.domain.event.ProcessCreateTaskEvent;
+import com.equipment.common.core.domain.event.ProcessDeleteEvent;
+import com.equipment.common.core.domain.event.ProcessEvent;
+import com.equipment.common.core.enums.BusinessStatusEnum;
+import com.equipment.common.core.service.WorkflowService;
+import com.equipment.common.core.utils.DateUtils;
+import com.equipment.common.core.utils.MapstructUtils;
+import com.equipment.common.core.utils.StringUtils;
+import com.equipment.common.mybatis.core.page.TableDataInfo;
+import com.equipment.common.mybatis.core.page.PageQuery;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.equipment.workflow.common.ConditionalOnEnable;
+import com.equipment.workflow.common.enums.TaskStatusEnum;
+import com.equipment.workflow.domain.bo.JkAgentBo;
+import com.equipment.workflow.domain.bo.JkAgentInfoBo;
+import com.equipment.workflow.domain.vo.TestLeaveVo;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Service;
+import com.equipment.workflow.domain.vo.JkAgentInfoVo;
+import com.equipment.workflow.domain.JkAgentInfo;
+import com.equipment.workflow.mapper.JkAgentInfoMapper;
+import com.equipment.workflow.service.IJkAgentInfoService;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Collection;
+
+/**
+ * 生产审核数据Service业务层处理
+ *
+ * @author xzl
+ * @date 2025-05-20
+ */
+@ConditionalOnEnable
+@RequiredArgsConstructor
+@Service
+@Slf4j
+public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
+
+    private final JkAgentInfoMapper baseMapper;
+    private final WorkflowService workflowService;
+    /**
+     * 查询生产审核数据
+     *
+     * @param applicantId 主键
+     * @return 生产审核数据
+     */
+    @Override
+    public JkAgentInfoVo queryById(Long applicantId){
+        return baseMapper.selectVoWithSchemeById(applicantId);
+    }
+
+    /**
+     * 分页查询生产审核数据列表
+     *
+     * @param bo        查询条件
+     * @param pageQuery 分页参数
+     * @return 生产审核数据分页列表
+     */
+    @Override
+    public TableDataInfo<JkAgentInfoVo> queryPageList(JkAgentInfoBo bo, PageQuery pageQuery) {
+        LambdaQueryWrapper<JkAgentInfo> lqw = buildQueryWrapper(bo);
+        Page<JkAgentInfoVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        return TableDataInfo.build(result);
+    }
+
+    /**
+     * 查询符合条件的生产审核数据列表
+     *
+     * @param bo 查询条件
+     * @return 生产审核数据列表
+     */
+    @Override
+    public List<JkAgentInfoVo> queryList(JkAgentInfoBo bo) {
+        LambdaQueryWrapper<JkAgentInfo> lqw = buildQueryWrapper(bo);
+        return baseMapper.selectVoList(lqw);
+    }
+
+    private LambdaQueryWrapper<JkAgentInfo> buildQueryWrapper(JkAgentInfoBo bo) {
+        Map<String, Object> params = bo.getParams();
+        LambdaQueryWrapper<JkAgentInfo> lqw = Wrappers.lambdaQuery();
+        lqw.orderByAsc(JkAgentInfo::getApplicantId);
+        lqw.eq(bo.getHistorySchemeId() != null, JkAgentInfo::getHistorySchemeId, bo.getHistorySchemeId());
+        lqw.eq(bo.getApplicantNum() != null, JkAgentInfo::getApplicantNum, bo.getApplicantNum());
+        lqw.eq(bo.getApplicantOssId() != null, JkAgentInfo::getApplicantOssId, bo.getApplicantOssId());
+        lqw.eq(StringUtils.isNotBlank(bo.getApplicantOssUrl()), JkAgentInfo::getApplicantOssUrl, bo.getApplicantOssUrl());
+        lqw.eq(bo.getApplicantUserId() != null, JkAgentInfo::getApplicantUserId, bo.getApplicantUserId());
+        lqw.eq(bo.getApplicantTime() != null, JkAgentInfo::getApplicantTime, bo.getApplicantTime());
+        return lqw;
+    }
+
+    /**
+     * 新增生产审核数据
+     *
+     * @param bo 生产审核数据
+     * @return 是否新增成功
+     */
+    @Override
+    public JkAgentInfoVo insertByBo(JkAgentInfoBo bo) {
+        bo.setApplicantTime(DateUtils.getNowDate());
+        JkAgentInfo add = MapstructUtils.convert(bo, JkAgentInfo.class);
+        validEntityBeforeSave(add);
+        boolean flag = baseMapper.insert(add) > 0;
+        if (flag) {
+            bo.setApplicantId(add.getApplicantId());
+        }
+        return MapstructUtils.convert(add, JkAgentInfoVo.class);
+    }
+
+    /**
+     * 修改生产审核数据
+     *
+     * @param bo 生产审核数据
+     * @return 是否修改成功
+     */
+    @Override
+    public JkAgentInfoVo updateByBo(JkAgentInfoBo bo) {
+        JkAgentInfo update = MapstructUtils.convert(bo, JkAgentInfo.class);
+        validEntityBeforeSave(update);
+        baseMapper.updateById(update);
+        return MapstructUtils.convert(update, JkAgentInfoVo.class);
+    }
+
+    /**
+     * 保存前的数据校验
+     */
+    private void validEntityBeforeSave(JkAgentInfo entity){
+        //TODO 做一些数据校验,如唯一约束
+    }
+
+    /**
+     * 校验并批量删除生产审核数据信息
+     *
+     * @param ids     待删除的主键集合
+     * @param isValid 是否进行有效性校验
+     * @return 是否删除成功
+     */
+    @Override
+    public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
+        if(isValid){
+            //TODO 做一些业务上的校验,判断是否需要校验
+        }
+        workflowService.deleteInstance((List<Long>) ids);
+        return baseMapper.deleteByIds(ids) > 0;
+    }
+
+    @Override
+    public Boolean audit(JkAgentBo bo) {
+        if (bo.getAuditStatus() == null) {
+            throw new RuntimeException("审核状态不能为空");
+        }else if (bo.getAuditStatus() == TaskStatusEnum.PASS.getStatus()) {
+            //审核通过写数据
+            System.out.println("审核通过写数据");
+        }else if (bo.getAuditStatus() == TaskStatusEnum.BACK.getStatus()) {
+            //审核退回咋办
+            System.out.println("审核退回咋办");
+        }
+        return null;
+    }
+
+    /**
+     * 总体流程监听(例如: 草稿，撤销，退回，作废，终止，已完成，单任务完成等)
+     * 正常使用只需#processEvent.flowCode=='leave1'
+     * 示例为了方便则使用startsWith匹配了全部示例key
+     *
+     * @param processEvent 参数
+     */
+    @EventListener(condition = "#processEvent.flowCode.startsWith('product')")
+    public void processHandler(ProcessEvent processEvent) {
+        log.info("当前任务执行了{}", processEvent.toString());
+        JkAgentInfo jkAgentInfo = baseMapper.selectById(Long.valueOf(processEvent.getBusinessId()));
+        jkAgentInfo.setAuditStatus(processEvent.getStatus());
+        // 用于例如审批附件 审批意见等 存储到业务表内 自行根据业务实现存储流程
+        Map<String, Object> params = processEvent.getParams();
+        if (MapUtil.isNotEmpty(params)) {
+            // 历史任务扩展(通常为附件)
+            String hisTaskExt = Convert.toStr(params.get("hisTaskExt"));
+            jkAgentInfo.setAuditOssId(Convert.toLong(hisTaskExt));
+            // 办理人
+            String handler = Convert.toStr(params.get("handler"));
+            jkAgentInfo.setAuditUserId(Convert.toLong(handler));
+            // 办理意见
+            String message = Convert.toStr(params.get("message"));
+            jkAgentInfo.setAuditReason(message);
+        }
+        if (processEvent.isSubmit()) {
+            jkAgentInfo.setAuditStatus(BusinessStatusEnum.WAITING.getStatus());
+        }
+        baseMapper.updateById(jkAgentInfo);
+    }
+
+    /**
+     * 执行任务创建监听
+     * 示例：也可通过  @EventListener(condition = "#processCreateTaskEvent.flowCode=='leave1'")进行判断
+     * 在方法中判断流程节点key
+     * if ("xxx".equals(processCreateTaskEvent.getNodeCode())) {
+     * //执行业务逻辑
+     * }
+     *
+     * @param processCreateTaskEvent 参数
+     */
+    @EventListener(condition = "#processCreateTaskEvent.flowCode.startsWith('product')")
+    public void processCreateTaskHandler(ProcessCreateTaskEvent processCreateTaskEvent) {
+        log.info("当前任务创建了{}", processCreateTaskEvent.toString());
+        JkAgentInfo jkAgentInfo = baseMapper.selectById(Long.valueOf(processCreateTaskEvent.getBusinessId()));
+        jkAgentInfo.setAuditStatus(BusinessStatusEnum.WAITING.getStatus());
+        baseMapper.updateById(jkAgentInfo);
+    }
+
+    /**
+     * 监听删除流程事件
+     * 正常使用只需#processDeleteEvent.flowCode=='leave1'
+     * 示例为了方便则使用startsWith匹配了全部示例key
+     *
+     * @param processDeleteEvent 参数
+     */
+    @EventListener(condition = "#processDeleteEvent.flowCode.startsWith('product')")
+    public void processDeleteHandler(ProcessDeleteEvent processDeleteEvent) {
+        log.info("监听删除流程事件，当前任务执行了{}", processDeleteEvent.toString());
+        JkAgentInfo jkAgentInfo = baseMapper.selectById(Long.valueOf(processDeleteEvent.getBusinessId()));
+        if (ObjectUtil.isNull(jkAgentInfo)) {
+            return;
+        }
+        baseMapper.deleteById(jkAgentInfo.getApplicantId());
+    }
+
+}

@@ -78,6 +78,10 @@
             <groupId>org.dromara.warm</groupId>
             <artifactId>warm-flow-plugin-ui-sb-web</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.equipment</groupId>
+            <artifactId>factory-equipment</artifactId>
+        </dependency>
     </dependencies>
 
 </project>
