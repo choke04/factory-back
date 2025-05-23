@@ -78,9 +78,9 @@
     <!-- 添加或修改产品仓库对话框 -->
     <el-dialog :title="dialog.title" v-model="dialog.visible" width="500px" append-to-body>
       <el-form ref="productWarehouseFormRef" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="产品编码" prop="productCode">
-          <el-input v-model="form.productCode" placeholder="请输入产品编码" />
-        </el-form-item>
+<!--        <el-form-item label="产品编码" prop="productCode">-->
+<!--          <el-input v-model="form.productCode" placeholder="请输入产品编码" />-->
+<!--        </el-form-item>-->
         <el-form-item label="产品名称" prop="productName">
           <el-input v-model="form.productName" placeholder="请输入产品名称" />
         </el-form-item>

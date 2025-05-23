@@ -13,6 +13,16 @@
             <el-form-item label="公司名称" prop="companyName">
               <el-input v-model="queryParams.companyName" placeholder="请输入公司名称" clearable @keyup.enter="handleQuery" />
             </el-form-item>
+            <el-form-item label="是否入库" prop="flag">
+              <el-select v-model="queryParams.flag" placeholder="请选择订单状态">
+                <el-option
+                  v-for="item in options"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                />
+              </el-select>
+            </el-form-item>
             <el-form-item>
               <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
               <el-button icon="Refresh" @click="resetQuery">重置</el-button>
@@ -51,13 +61,24 @@
         <el-table-column label="数量" align="center" prop="quantity" />
         <el-table-column label="单价" align="center" prop="unitPrice" />
         <el-table-column label="总价" align="center" prop="price" />
+        <el-table-column label="是否入库" align="center" prop="flag" />
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template #default="scope">
+            <el-tooltip content="入库" placement="top">
+              <el-button
+                link
+                v-if="shouldShowButton(scope.row)"
+                type="primary"
+                icon="Plus"
+                @click="handlePlus(scope.row)"
+                v-hasPermi="['system:purchaseRecords:edit']">
+              </el-button>
+            </el-tooltip>
             <el-tooltip content="修改" placement="top">
-              <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['system:purchaseRecords:edit']"></el-button>
+              <el-button link v-if="shouldShowButton(scope.row)" type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['system:purchaseRecords:edit']"></el-button>
             </el-tooltip>
             <el-tooltip content="删除" placement="top">
-              <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)" v-hasPermi="['system:purchaseRecords:remove']"></el-button>
+              <el-button link v-if="shouldShowButton(scope.row)" type="primary" icon="Delete" @click="handleDelete(scope.row)" v-hasPermi="['system:purchaseRecords:remove']"></el-button>
             </el-tooltip>
           </template>
         </el-table-column>
@@ -72,7 +93,7 @@
           <el-input v-model="form.contractNumber" placeholder="请输入合同编号" readonly />
         </el-form-item>
         <el-form-item label="商品名称" prop="productName">
-          <el-input v-model="form.productName" placeholder="请输入商品名称" />
+          <el-input v-model="form.productName" placeholder="请输入商品名称" readonly/>
         </el-form-item>
         <el-form-item label="数量" prop="quantity">
           <el-input v-model="form.quantity" placeholder="请输入数量" />
@@ -129,6 +150,7 @@ const initFormData: PurchaseRecordsForm = {
   companyName: undefined,
   unitPrice: undefined,
   price: undefined,
+  flag: undefined,
 }
 const data = reactive<PageData<PurchaseRecordsForm, PurchaseRecordsQuery>>({
   form: {...initFormData},
@@ -138,6 +160,7 @@ const data = reactive<PageData<PurchaseRecordsForm, PurchaseRecordsQuery>>({
     contractNumber: undefined,
     productName: undefined,
     companyName: undefined,
+    flag: undefined,
     params: {
     }
   },
@@ -235,10 +258,23 @@ const submitForm = () => {
 
 /** 删除按钮操作 */
 const handleDelete = async (row?: PurchaseRecordsVO) => {
+  const _contractNumber = row?.contractNumber;
   const _purchaseRecordsIds = row?.purchaseRecordsId || ids.value;
-  await proxy?.$modal.confirm('是否确认删除采购记录编号为"' + _purchaseRecordsIds + '"的数据项？').finally(() => loading.value = false);
+  await proxy?.$modal.confirm('是否确认删除【合同编号】为【' + _contractNumber + '】的采购记录？').finally(() => loading.value = false);
   await delPurchaseRecords(_purchaseRecordsIds);
   proxy?.$modal.msgSuccess("删除成功");
+  await getList();
+}
+
+/** 入库按钮操作 */
+const handlePlus = async (row?: PurchaseRecordsVO) => {
+  const _contractNumber = row?.contractNumber;
+  const _productName = row?.productName;
+  const _purchaseRecordsIds = row?.purchaseRecordsId || ids.value;
+  await proxy?.$modal.confirm('是否确认【合同编号】为【' + _contractNumber + '】采购的【' + _productName + '】要入库！').finally(() => loading.value = false);
+  row.flag = '已入库';
+  await updatePurchaseRecords(row).finally(() =>  buttonLoading.value = false);
+  proxy?.$modal.msgSuccess("入库成功");
   await getList();
 }
 
@@ -252,4 +288,17 @@ const handleExport = () => {
 onMounted(() => {
   getList();
 });
+
+// 定义审核选项列表
+const options = [
+  {value: '已入库', label: '已入库'},
+  {value: '未入库', label: '未入库'},
+];
+
+// 判断是否显示按钮的逻辑
+const shouldShowButton = (row?: PurchaseRecordsVO) => {
+  console.log(row.flag);
+  // 示例：仅当订单状态为 "采购中"且是“外协订单” 时显示按钮
+  return row.flag === '未入库'|| row.flag === ''|| row.flag === undefined|| row.flag === null;
+};
 </script>

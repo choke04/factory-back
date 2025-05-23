@@ -7,6 +7,9 @@ import com.equipment.common.mybatis.core.page.PageQuery;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.equipment.domain.bo.JkOrderBo;
+import com.equipment.domain.bo.JkProductWarehouseBo;
+import com.equipment.domain.vo.JkProductWarehouseVo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.equipment.domain.bo.JkPurchaseRecordsBo;
@@ -14,6 +17,7 @@ import com.equipment.domain.vo.JkPurchaseRecordsVo;
 import com.equipment.domain.JkPurchaseRecords;
 import com.equipment.mapper.JkPurchaseRecordsMapper;
 import com.equipment.service.IJkPurchaseRecordsService;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -30,6 +34,8 @@ import java.util.Collection;
 public class JkPurchaseRecordsServiceImpl implements IJkPurchaseRecordsService {
 
     private final JkPurchaseRecordsMapper baseMapper;
+    private final JkProductWarehouseServiceImpl jkProductWarehouseService;
+    private final JkOrderServiceImpl jkOrderService;
 
     /**
      * 查询采购记录
@@ -73,6 +79,7 @@ public class JkPurchaseRecordsServiceImpl implements IJkPurchaseRecordsService {
         LambdaQueryWrapper<JkPurchaseRecords> lqw = Wrappers.lambdaQuery();
         lqw.orderByAsc(JkPurchaseRecords::getPurchaseRecordsId);
         lqw.eq(StringUtils.isNotBlank(bo.getContractNumber()), JkPurchaseRecords::getContractNumber, bo.getContractNumber());
+        lqw.eq(StringUtils.isNotBlank(bo.getFlag()), JkPurchaseRecords::getFlag, bo.getFlag());
         lqw.like(StringUtils.isNotBlank(bo.getProductName()), JkPurchaseRecords::getProductName, bo.getProductName());
         lqw.like(StringUtils.isNotBlank(bo.getCompanyName()), JkPurchaseRecords::getCompanyName, bo.getCompanyName());
         return lqw;
@@ -102,11 +109,46 @@ public class JkPurchaseRecordsServiceImpl implements IJkPurchaseRecordsService {
      * @return 是否修改成功
      */
     @Override
+    @Transactional(rollbackFor = {RuntimeException.class, Exception.class})
     public Boolean updateByBo(JkPurchaseRecordsBo bo) {
         JkPurchaseRecords update = MapstructUtils.convert(bo, JkPurchaseRecords.class);
         validEntityBeforeSave(update);
-        return baseMapper.updateById(update) > 0;
+        if(baseMapper.updateById(update) > 0){
+            if(update.getFlag().equals("已入库")){
+                //入库成功则增加库存
+                JkProductWarehouseBo bo2 = new JkProductWarehouseBo();
+                bo2.setContractNumber(update.getContractNumber());
+                bo2.setOrderId(bo.getOrderId());
+                bo2.setProductName(bo.getProductName());
+                //先查询是否已经有库存
+                List<JkProductWarehouseVo> jkProductWarehouseVoList = jkProductWarehouseService.queryList(bo2);
+                if(jkProductWarehouseVoList.size() > 0){
+                    //更新库存
+
+                    bo2.setInventoryQuantity(jkProductWarehouseVoList.get(1).getInventoryQuantity() + bo.getQuantity());
+                    return jkProductWarehouseService.updateByBo(bo2);
+                }else {
+                    bo2.setInventoryQuantity(bo.getQuantity());
+                    if(jkProductWarehouseService.insertByBo(bo2)){
+                        //库存增加成功，修改订单为已入库
+                        JkOrderBo jkOrderBo = new JkOrderBo();
+                        jkOrderBo.setOrderId(bo.getOrderId());
+                        jkOrderBo.setOrderType(5L);
+                        return jkOrderService.updateByBo(jkOrderBo);
+                    }
+                }
+                return false;
+            }
+        }
+        return true;
     }
+
+
+    //仓库件数不能超过待发货数量,待完善
+
+
+
+
 
     /**
      * 保存前的数据校验

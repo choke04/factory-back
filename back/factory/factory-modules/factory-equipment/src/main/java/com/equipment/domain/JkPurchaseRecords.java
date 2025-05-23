@@ -1,5 +1,6 @@
 package com.equipment.domain;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import com.equipment.common.mybatis.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
@@ -62,5 +63,8 @@ public class JkPurchaseRecords extends BaseEntity {
      */
     private Long price;
 
-
+    /**
+     * 是否入库
+     */
+    private String flag;
 }

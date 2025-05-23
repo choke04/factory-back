@@ -64,5 +64,8 @@ public class JkPurchaseRecordsBo extends BaseEntity {
      */
     private Long price;
 
-
+    /**
+     * 是否入库
+     */
+    private String flag;
 }

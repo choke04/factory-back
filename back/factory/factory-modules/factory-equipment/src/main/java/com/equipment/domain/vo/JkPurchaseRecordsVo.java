@@ -31,13 +31,11 @@ public class JkPurchaseRecordsVo implements Serializable {
     /**
      * 采购记录id
      */
-    @ExcelProperty(value = "采购记录id")
     private Long purchaseRecordsId;
 
     /**
      * 订单ID
      */
-    @ExcelProperty(value = "订单ID")
     private Long orderId;
 
     /**
@@ -75,6 +73,12 @@ public class JkPurchaseRecordsVo implements Serializable {
      */
     @ExcelProperty(value = "总价")
     private Long price;
+
+    /**
+     * 是否入库
+     */
+    @ExcelProperty(value = "是否入库")
+    private String flag;
 
 
 }

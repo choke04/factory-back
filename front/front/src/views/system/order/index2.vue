@@ -223,7 +223,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button :loading="buttonLoading" type="primary" @click="submitForm2">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
+          <el-button @click="cancel2">取 消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -335,6 +335,7 @@ const initFormData2: PurchaseRecordsForm = {
   companyName: undefined,
   unitPrice: undefined,
   price: undefined,
+  flag: undefined,
 }
 const data2 = reactive<PageData<PurchaseRecordsForm, PurchaseRecordsQuery>>({
   purchaseRecords: {...initFormData2},
@@ -509,6 +510,7 @@ const handleAdd = (row?: OrderVO) => {
   purchaseRecords.value.orderId = row?.orderId;
   purchaseRecords.value.contractNumber = row?.contractNumber;
   purchaseRecords.value.productName = row?.productName;
+  purchaseRecords.value.flag = '未入库';
 
   console.log(purchaseRecords.value);
   console.log(row);
@@ -527,6 +529,11 @@ const submitForm2 = () => {
       await getList();
     }
   });
+}
+/** 取消按钮 */
+const cancel2 = () => {
+  reset();
+  dialog2.visible = false;
 }
 
 

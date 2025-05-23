@@ -34,6 +34,11 @@ export interface ProductWarehouseVO {
    */
   contractNumber: string;
 
+  /**
+   * 是否入库
+   */
+  flag: string;
+
 }
 
 export interface ProductWarehouseForm extends BaseEntity {
@@ -71,6 +76,10 @@ export interface ProductWarehouseForm extends BaseEntity {
    * 合同编号
    */
   contractNumber?: string;
+  /**
+   * 是否入库
+   */
+  flag: string;
 
 }
 
@@ -100,6 +109,10 @@ export interface ProductWarehouseQuery extends PageQuery {
      * 日期范围参数
      */
     params?: any;
+  /**
+   * 是否入库
+   */
+  flag: string;
 }
 
 

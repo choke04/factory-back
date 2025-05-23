@@ -66,6 +66,18 @@ export const updateOrder = (data: OrderForm) => {
 };
 
 /**
+ * 修改俊凯-订单
+ * @param data
+ */
+export const updateByShipments = (data: OrderForm) => {
+  return request({
+    url: '/system/order/updateByShipments',
+    method: 'put',
+    data: data
+  });
+};
+
+/**
  * 删除俊凯-订单
  * @param orderId
  */

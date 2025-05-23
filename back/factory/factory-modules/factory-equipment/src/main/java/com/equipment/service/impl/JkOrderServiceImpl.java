@@ -29,6 +29,7 @@ import com.equipment.domain.vo.JkOrderVo;
 import com.equipment.domain.JkOrder;
 import com.equipment.mapper.JkOrderMapper;
 import com.equipment.service.IJkOrderService;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
@@ -194,6 +195,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
      * @return 是否修改成功
      */
     @Override
+    @Transactional(rollbackFor = {RuntimeException.class, Exception.class})
     public R updateByShipments(JkOrderBo bo) {
         JkOrder update = MapstructUtils.convert(bo, JkOrder.class);
         Long quantity = update.getQuantity();
