@@ -7,37 +7,40 @@
         </el-row>
       </template>
       <el-table v-loading="loading" :data="historyOrderInfoList">
-        <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="历史id" align="center" prop="historyId" v-if="false" />
-        <el-table-column label="订单id" align="center" prop="orderId" v-if="false" />
-        <el-table-column label="流程名称" align="center" prop="schemeName" />
-        <el-table-column label="流程工序" align="center" prop="sort" />
-        <el-table-column label="流程审核人" align="center" prop="auditorName" />
-        <el-table-column label="已申请数量" align="center" prop="applicantAllNum" />
-        <el-table-column label="订单数量" align="center" prop="quantity" />
+        <el-table-column type="selection" width="55" align="center"/>
+        <el-table-column label="历史id" align="center" prop="historyId" v-if="false"/>
+        <el-table-column label="订单id" align="center" prop="orderId" v-if="false"/>
+        <el-table-column label="流程名称" align="center" prop="schemeName"/>
+        <el-table-column label="流程工序" align="center" prop="sort"/>
+        <el-table-column label="流程审核人" align="center" prop="auditorName"/>
+        <el-table-column label="已审核数量" align="center" prop="applicantAllNum"/>
+        <el-table-column label="订单数量" align="center" prop="quantity"/>
 
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template #default="scope">
-            <el-tooltip content="提交申请" placement="top" v-show="handleShow">
-              <el-button link type="primary"  @click="handleSubmit(scope.row)"
-                         v-hasPermi="['system:historyOrderInfo:list']">{{ '提交申请' }}</el-button>
+            <el-tooltip content="提交申请" placement="top" v-if="scope.row.applicantAllNum < scope.row.quantity">
+              <el-button link type="primary" @click="handleSubmit(scope.row)"
+                         v-hasPermi="['system:historyOrderInfo:list']">
+                提交申请
+              </el-button>
             </el-tooltip>
           </template>
         </el-table-column>
       </el-table>
 
-      <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
+      <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+                  v-model:limit="queryParams.pageSize" @pagination="getList"/>
     </el-card>
   </div>
 </template>
 
 <script setup name="myHistoryOrderInfo" lang="ts">
 import {listHistoryMyOrderInfo} from '@/api/system/historyOrderInfo';
-import { HistoryOrderInfoVO, HistoryOrderInfoQuery, HistoryOrderInfoForm } from '@/api/system/historyOrderInfo/types';
-import {useRoute,useRouter} from 'vue-router';
-import { UserVO } from '@/api/system/user/types';
+import {HistoryOrderInfoVO, HistoryOrderInfoQuery, HistoryOrderInfoForm} from '@/api/system/historyOrderInfo/types';
+import {useRoute, useRouter} from 'vue-router';
+import {UserVO} from '@/api/system/user/types';
 
-const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+const {proxy} = getCurrentInstance() as ComponentInternalInstance;
 const {
   is_enable
 } = toRefs<any>(proxy?.useDict('is_enable'));
@@ -54,7 +57,6 @@ const total = ref(0);
 
 const queryFormRef = ref<ElFormInstance>();
 const historyOrderInfoFormRef = ref<ElFormInstance>();
-
 
 
 const dialog = reactive<DialogOption>({
@@ -78,12 +80,11 @@ const data = reactive<PageData<HistoryOrderInfoForm, HistoryOrderInfoQuery>>({
     schemeId: undefined,
     schemeAuditor: undefined,
     schemeApplicant: undefined,
-    params: {
-    }
+    params: {}
   }
 });
 
-const { queryParams, form, rules } = toRefs(data);
+const {queryParams, form, rules} = toRefs(data);
 
 /** 查询订单历史记录列表 */
 const getList = async () => {
@@ -93,7 +94,6 @@ const getList = async () => {
   total.value = res.total;
   loading.value = false;
 }
-
 
 
 /** 新增按钮操作 */

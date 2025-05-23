@@ -2,6 +2,14 @@ export interface TaskQuery extends PageQuery {
   nodeName?: string;
   flowCode?: string;
   flowName?: string;
+  /**
+   * 订单合同编号
+   */
+  contractNumber: string;
+  /**
+   * 产品名称
+   */
+  productName: string;
   createByIds?: string[] | number[];
 }
 

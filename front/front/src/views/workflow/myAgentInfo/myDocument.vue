@@ -1,82 +1,123 @@
 <template>
   <div class="p-2">
-    <el-row :gutter="20">
-      <el-col :lg="20" :xs="24">
+    <transition :enter-active-class="proxy?.animate.searchAnimate.enter"
+                :leave-active-class="proxy?.animate.searchAnimate.leave">
+      <div v-show="showSearch" class="mb-[10px]">
         <el-card shadow="hover">
-          <template #header>
+          <el-form ref="queryFormRef" :model="queryParams" :inline="true">
+            <el-form-item label="合同编号" prop="contractNumber">
+              <el-input v-model="queryParams.contractNumber" placeholder="请输入合同编号" clearable
+                        @keyup.enter="handleQuery"/>
+            </el-form-item>
+            <el-form-item label="产品名称" prop="productName">
+              <el-input v-model="queryParams.productName" placeholder="请输入产品名称" clearable
+                        @keyup.enter="handleQuery"/>
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
+              <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+            </el-form-item>
+          </el-form>
+        </el-card>
+      </div>
+    </transition>
+    <el-card shadow="never">
+      <template #header>
+        <el-row :gutter="10" class="mb8">
+          <right-toolbar v-model:show-search="showSearch" @query-table="handleQuery"></right-toolbar>
+        </el-row>
+      </template>
+
+      <el-table v-loading="loading" border :data="processInstanceList" @selection-change="handleSelectionChange">
+        <el-table-column type="selection" width="55" align="center"/>
+        <el-table-column align="center" type="index" label="序号" width="60"></el-table-column>
+        <el-table-column v-if="false" align="center" prop="id" label="id"></el-table-column>
+        <el-table-column align="center" prop="contractNumber" label="合同编号"></el-table-column>
+        <el-table-column align="center" prop="productName" label="产品名称"></el-table-column>
+        <el-table-column :show-overflow-tooltip="true" prop="schemeName" align="center"
+                         label="任务名称"></el-table-column>
+        <el-table-column align="center" prop="applicantNum" label="申请数量"></el-table-column>
+        <el-table-column label="申请凭证" align="center" prop="applicantOssUrl" width="100">
+          <template #default="scope">
+            <image-preview :src="scope.row.applicantOssUrl" :width="50" :height="50"/>
+          </template>
+        </el-table-column>
+        <el-table-column align="center" label="流程状态" min-width="70">
+          <template #default="scope">
+            <dict-tag :options="wf_business_status" :value="scope.row.flowStatus"></dict-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="审核凭证" align="center" prop="auditOssUrl" width="100">
+          <template #default="scope">
+            <div v-if="scope.row.auditOssUrl">
+              <image-preview :src="scope.row.auditOssUrl" :width="50" :height="50"/>
+            </div>
+            <div v-else>
+              --
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column align="center" label="审核原因" width="180">
+          <template #default="scope">
+            {{ scope.row.auditReason || '--' }}
+          </template>
+        </el-table-column>
+        <el-table-column align="center" prop="createTime" label="启动时间" width="160"></el-table-column>
+        <el-table-column label="操作" align="center" width="162">
+          <template #default="scope">
             <el-row :gutter="10" class="mb8">
-              <right-toolbar v-model:show-search="showSearch" @query-table="handleQuery"></right-toolbar>
+              <el-col :span="1.5"
+                      v-if="scope.row.flowStatus === 'draft' || scope.row.flowStatus === 'cancel' || scope.row.flowStatus === 'back'">
+                <el-button type="primary" size="small" icon="Edit" @click="handleOpen(scope.row, 'update')">编辑
+                </el-button>
+              </el-col>
+              <el-col :span="1.5"
+                      v-if="scope.row.flowStatus === 'draft' || scope.row.flowStatus === 'cancel' || scope.row.flowStatus === 'back'">
+                <el-button type="primary" size="small" icon="Delete" @click="handleDelete(scope.row)">删除</el-button>
+              </el-col>
+            </el-row>
+            <el-row :gutter="10" class="mb8">
+              <el-col :span="1.5">
+                <el-button type="primary" size="small" icon="View" @click="handleOpen(scope.row, 'view')">查看
+                </el-button>
+              </el-col>
+              <el-col :span="1.5" v-if="scope.row.flowStatus === 'waiting'">
+                <el-button type="primary" size="small" icon="Notification"
+                           @click="handleCancelProcessApply(scope.row.businessId)"
+                >撤销
+                </el-button
+                >
+              </el-col>
             </el-row>
           </template>
-
-          <el-table v-loading="loading" border :data="processInstanceList" @selection-change="handleSelectionChange">
-            <el-table-column type="selection" width="55" align="center" />
-            <el-table-column align="center" type="index" label="序号" width="60"></el-table-column>
-            <el-table-column v-if="false" align="center" prop="id" label="id"></el-table-column>
-            <el-table-column :show-overflow-tooltip="true" prop="flowName" align="center" label="流程定义名称"> </el-table-column>
-            <el-table-column align="center" prop="flowCode" label="流程定义编码"></el-table-column>
-            <el-table-column align="center" prop="version" label="版本号" width="90">
-              <template #default="scope"> v{{ scope.row.version }}.0</template>
-            </el-table-column>
-            <el-table-column v-if="tab === 'running'" align="center" prop="isSuspended" label="状态" min-width="70">
-              <template #default="scope">
-                <el-tag v-if="!scope.row.isSuspended" type="success">激活</el-tag>
-                <el-tag v-else type="danger">挂起</el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column align="center" label="流程状态" min-width="70">
-              <template #default="scope">
-                <dict-tag :options="wf_business_status" :value="scope.row.flowStatus"></dict-tag>
-              </template>
-            </el-table-column>
-            <el-table-column align="center" prop="createTime" label="启动时间" width="160"></el-table-column>
-            <el-table-column label="操作" align="center" width="162">
-              <template #default="scope">
-                <el-row :gutter="10" class="mb8">
-                  <el-col :span="1.5" v-if="scope.row.flowStatus === 'draft' || scope.row.flowStatus === 'cancel' || scope.row.flowStatus === 'back'">
-                    <el-button type="primary" size="small" icon="Edit" @click="handleOpen(scope.row, 'update')">编辑</el-button>
-                  </el-col>
-                  <el-col :span="1.5" v-if="scope.row.flowStatus === 'draft' || scope.row.flowStatus === 'cancel' || scope.row.flowStatus === 'back'">
-                    <el-button type="primary" size="small" icon="Delete" @click="handleDelete(scope.row)">删除</el-button>
-                  </el-col>
-                </el-row>
-                <el-row :gutter="10" class="mb8">
-                  <el-col :span="1.5">
-                    <el-button type="primary" size="small" icon="View" @click="handleOpen(scope.row, 'view')">查看</el-button>
-                  </el-col>
-                  <el-col :span="1.5" v-if="scope.row.flowStatus === 'waiting'">
-                    <el-button type="primary" size="small" icon="Notification" @click="handleCancelProcessApply(scope.row.businessId)"
-                      >撤销</el-button
-                    >
-                  </el-col>
-                </el-row>
-              </template>
-            </el-table-column>
-          </el-table>
-          <pagination
-            v-show="total > 0"
-            v-model:page="queryParams.pageNum"
-            v-model:limit="queryParams.pageSize"
-            :total="total"
-            @pagination="getList"
-          />
-        </el-card>
-      </el-col>
-    </el-row>
+        </el-table-column>
+      </el-table>
+      <pagination
+        v-show="total > 0"
+        v-model:page="queryParams.pageNum"
+        v-model:limit="queryParams.pageSize"
+        :total="total"
+        @pagination="getList"
+      />
+    </el-card>
     <!-- 提交组件 -->
-    <submitVerify ref="submitVerifyRef" @submit-callback="getList" />
+    <submitVerify ref="submitVerifyRef" @submit-callback="getList"/>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { pageByCurrent, deleteByInstanceIds, cancelProcessApply } from '@/api/workflow/instance';
-import { categoryTree } from '@/api/workflow/category';
-import { CategoryTreeVO } from '@/api/workflow/category/types';
-import { FlowInstanceQuery, FlowInstanceVO } from '@/api/workflow/instance/types';
+import {pageByCurrent, deleteByInstanceIds, cancelProcessApply} from '@/api/workflow/instance';
+
+import {categoryTree} from '@/api/workflow/category';
+import {CategoryTreeVO} from '@/api/workflow/category/types';
+import {FlowInstanceQuery, FlowInstanceVO} from '@/api/workflow/instance/types';
 import workflowCommon from '@/api/workflow/workflowCommon';
-import { RouterJumpVo } from '@/api/workflow/workflowCommon/types';
-const { proxy } = getCurrentInstance() as ComponentInternalInstance;
-const { wf_business_status } = toRefs<any>(proxy?.useDict('wf_business_status'));
+import {RouterJumpVo} from '@/api/workflow/workflowCommon/types';
+import {listMyAgentInfo} from "@/api/system/agentInfo";
+import {MyAgentInfoQuery, MyAgentInfoVO} from "@/api/system/agentInfo/myTypes";
+
+const {proxy} = getCurrentInstance() as ComponentInternalInstance;
+const {wf_business_status} = toRefs<any>(proxy?.useDict('wf_business_status'));
 const queryFormRef = ref<ElFormInstance>();
 const categoryTreeRef = ref<ElTreeInstance>();
 
@@ -94,23 +135,20 @@ const showSearch = ref(true);
 // 总条数
 const total = ref(0);
 // 模型定义表格数据
-const processInstanceList = ref<FlowInstanceVO[]>([]);
-
-const categoryOptions = ref<CategoryTreeVO[]>([]);
-const categoryName = ref('');
-
+const processInstanceList = ref<MyAgentInfoVO[]>([]);
 const tab = ref('running');
 // 查询参数
-const queryParams = ref<FlowInstanceQuery>({
+const queryParams = ref<MyAgentInfoQuery>({
   pageNum: 1,
   pageSize: 10,
   flowCode: undefined,
-  category: undefined
+  contractNumber: undefined,
+  productName: undefined,
+
 });
 
 onMounted(() => {
   getList();
-  getTreeselect();
 });
 
 /** 节点单击事件 */
@@ -120,26 +158,6 @@ const handleNodeClick = (data: CategoryTreeVO) => {
     queryParams.value.category = '';
   }
   handleQuery();
-};
-/** 通过条件过滤节点  */
-const filterNode = (value: string, data: any) => {
-  if (!value) return true;
-  return data.categoryName.indexOf(value) !== -1;
-};
-/** 根据名称筛选部门树 */
-watchEffect(
-  () => {
-    categoryTreeRef.value.filter(categoryName.value);
-  },
-  {
-    flush: 'post' // watchEffect会在DOM挂载或者更新之前就会触发，此属性控制在DOM元素更新后运行
-  }
-);
-
-/** 查询流程分类下拉树结构 */
-const getTreeselect = async () => {
-  const res = await categoryTree();
-  categoryOptions.value = res.data;
 };
 
 /** 搜索按钮操作 */
@@ -164,7 +182,7 @@ const handleSelectionChange = (selection: FlowInstanceVO[]) => {
 //分页
 const getList = () => {
   loading.value = true;
-  pageByCurrent(queryParams.value).then((resp) => {
+  listMyAgentInfo(queryParams.value).then((resp) => {
     processInstanceList.value = resp.rows;
     total.value = resp.total;
     loading.value = false;

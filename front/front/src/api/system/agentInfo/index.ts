@@ -1,7 +1,7 @@
 import request from '@/utils/request';
 import { AxiosPromise } from 'axios';
 import {AgentInfoVO, AgentInfoForm, AgentInfoQuery, AgentForm, AgentVO} from '@/api/system/agentInfo/types';
-import {LeaveVO} from "@/api/workflow/leave/types";
+import {MyAgentInfoVO} from "@/api/system/agentInfo/myTypes";
 
 /**
  * 查询生产审核数据列表
@@ -16,6 +16,17 @@ export const listAgentInfo = (query?: AgentInfoQuery): AxiosPromise<AgentInfoVO[
     params: query
   });
 };
+
+/**
+ * 查询我发起的所有任务
+ */
+export const listMyAgentInfo = (query?: AgentInfoQuery): AxiosPromise<MyAgentInfoVO[]> => {
+  return request({
+    url: '/system/agentInfo/myDocument',
+    method: 'get',
+    params: query
+  });
+}
 
 /**
  * 查询生产审核数据详细
