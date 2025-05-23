@@ -52,4 +52,13 @@ public class FlowTaskBo implements Serializable {
      */
     private List<Long> createByIds;
 
+    /**
+     * 合同编号
+     */
+    private String contractNumber;
+    /**
+     * 产品名称
+     */
+    private String productName;
+
 }

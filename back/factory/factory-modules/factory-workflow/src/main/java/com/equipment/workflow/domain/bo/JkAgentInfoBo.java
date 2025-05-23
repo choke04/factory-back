@@ -28,6 +28,14 @@ public class JkAgentInfoBo extends BaseEntity {
     private Long applicantId;
 
     /**
+     * 合同编号
+     */
+    private String contractNumber;
+    /**
+     * 产品名称
+     */
+    private String productName;
+    /**
      * 流程id
      */
     private Long historySchemeId;
@@ -57,5 +65,8 @@ public class JkAgentInfoBo extends BaseEntity {
      */
     private Date applicantTime;
 
-
+    /**
+     * 流程分类id
+     */
+    private String category;
 }

@@ -27,6 +27,43 @@ public class FlowTaskVo implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 实际业务参数
+     */
+    /**
+     * 订单id
+     */
+    private Long orderId;
+    /**
+     * 订单合同编号
+     */
+    private String contractNumber;
+    /**
+     * 订单名称
+     */
+    private String productName;
+    /**
+     * 申请数量
+     */
+    private Integer applicantNum;
+    /**
+     * 申请附件
+     */
+    private String applicantOssId;
+    /**
+     * 申请凭证Url
+     */
+    @Translation(type = TransConstant.OSS_ID_TO_URL, mapper = "applicantOssId")
+    private String applicantOssUrl;
+    /**
+     * 任务名称
+     */
+    private String schemeName;
+    /**
+     * 任务id
+     */
+    private Long historySchemeId;
+
     private Long id;
 
     /**

@@ -9,43 +9,63 @@
     </resultMap>
 
     <select id="getListRunTask" resultMap="FlowTaskResult">
-        select * from (
-            select distinct
-                t.id,
-                t.node_code,
-                t.node_name,
-                t.node_type,
-                t.definition_id,
-                t.instance_id,
-                t.create_time,
-                t.update_time,
-                t.tenant_id,
-                i.business_id,
-                i.flow_status,
-                i.create_by,
-                d.flow_name,
-                d.flow_code,
-                d.form_custom,
-                d.category,
-                COALESCE(t.form_path, d.form_path) as form_path,
-                d.version,
-                uu.processed_by,
-                uu.type
-            from flow_task t
-                    left join flow_user uu on uu.associated = t.id
-                    left join flow_definition d on t.definition_id = d.id
-                    left join flow_instance i on t.instance_id = i.id
-            where t.node_type = 1
-              and t.del_flag = '0'
-              and uu.del_flag = '0'
-              and uu.type in ('1','2','3')
-         ) t
-         ${ew.getCustomSqlSegment}
+        SELECT *
+        FROM (SELECT DISTINCT jai.applicant_id,
+                              jai.applicant_num,
+                              jai.applicant_oss_id,
+                              jai.history_scheme_id,
+                              jh.scheme_name,
+                              jo.contract_number,
+                              jo.order_id,
+                              jo.product_name,
+                              T.ID,
+                              T.node_code,
+                              T.node_name,
+                              T.node_type,
+                              T.definition_id,
+                              T.instance_id,
+                              T.create_time,
+                              T.update_time,
+                              T.tenant_id,
+                              i.business_id,
+                              i.flow_status,
+                              i.create_by,
+                              d.flow_name,
+                              d.flow_code,
+                              d.form_custom,
+                              d.category,
+                              COALESCE(T.form_path, d.form_path) AS form_path,
+                              d.VERSION,
+                              uu.processed_by,
+                              uu.TYPE
+              FROM flow_task T
+                       LEFT JOIN flow_user uu ON uu.associated = T."id"
+                       LEFT JOIN flow_definition d ON T.definition_id = d."id"
+                       LEFT JOIN flow_instance i ON T.instance_id = i."id"
+                       LEFT JOIN jk_agent_info jai ON jai.applicant_id = i.business_id :: BIGINT
+                       LEFT JOIN jk_history_order_info jh ON jh.history_id = jai.history_scheme_id
+                       LEFT JOIN jk_order jo ON jh.order_id = jo.order_id
+              WHERE
+                  T.node_type = 1
+                AND T.del_flag = '0'
+                AND uu.del_flag = '0'
+                AND uu.TYPE IN ( '1'
+                  , '2'
+                  , '3' )) T
+            ${ew.getCustomSqlSegment}
     </select>
 
     <select id="getListFinishTask" resultMap="FlowHisTaskResult">
         select * from (
             select
+                jai.applicant_id,
+                jai.applicant_num,
+                jai.applicant_oss_id,
+                jai.history_scheme_id,
+                jh.scheme_name,
+                jo.contract_number,
+                jo.order_id,
+                jo.product_name,
                 a.id,
                 a.node_code,
                 a.node_name,
@@ -75,6 +95,9 @@
             from flow_his_task a
                     left join flow_instance b on a.instance_id = b.id
                     left join flow_definition c on a.definition_id = c.id
+                    LEFT JOIN jk_agent_info jai ON jai.applicant_id = b.business_id :: BIGINT
+                    LEFT JOIN jk_history_order_info jh ON jh.history_id = jai.history_scheme_id
+                    LEFT JOIN jk_order jo ON jh.order_id = jo.order_id
             where a.del_flag ='0'
               and b.del_flag = '0'
               and c.del_flag = '0'

@@ -1,8 +1,12 @@
 package com.equipment.workflow.mapper;
 
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.toolkit.Constants;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.equipment.workflow.domain.JkAgentInfo;
 import com.equipment.workflow.domain.vo.JkAgentInfoVo;
 import com.equipment.common.mybatis.core.mapper.BaseMapperPlus;
+import com.equipment.workflow.domain.vo.JkMyAgentInfoVo;
 import org.apache.ibatis.annotations.Param;
 
 /**
@@ -14,4 +18,6 @@ import org.apache.ibatis.annotations.Param;
 public interface JkAgentInfoMapper extends BaseMapperPlus<JkAgentInfo, JkAgentInfoVo> {
 
     JkAgentInfoVo selectVoWithSchemeById(@Param("applicantId") Long applicantId);
+
+    Page<JkMyAgentInfoVo> selectMyDocument(@Param("page") Page<JkAgentInfo> page, @Param(Constants.WRAPPER) Wrapper<JkAgentInfo> queryWrapper);
 }

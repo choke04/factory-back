@@ -3,6 +3,7 @@ package com.equipment.workflow.service.impl;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjectUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.equipment.common.core.domain.event.ProcessCreateTaskEvent;
 import com.equipment.common.core.domain.event.ProcessDeleteEvent;
 import com.equipment.common.core.domain.event.ProcessEvent;
@@ -10,22 +11,26 @@ import com.equipment.common.core.enums.BusinessStatusEnum;
 import com.equipment.common.core.service.WorkflowService;
 import com.equipment.common.core.utils.DateUtils;
 import com.equipment.common.core.utils.MapstructUtils;
+import com.equipment.common.core.utils.StreamUtils;
 import com.equipment.common.core.utils.StringUtils;
 import com.equipment.common.mybatis.core.page.TableDataInfo;
 import com.equipment.common.mybatis.core.page.PageQuery;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.equipment.common.satoken.utils.LoginHelper;
 import com.equipment.workflow.common.ConditionalOnEnable;
 import com.equipment.workflow.common.enums.TaskStatusEnum;
+import com.equipment.workflow.domain.bo.FlowInstanceBo;
 import com.equipment.workflow.domain.bo.JkAgentBo;
 import com.equipment.workflow.domain.bo.JkAgentInfoBo;
-import com.equipment.workflow.domain.vo.TestLeaveVo;
+import com.equipment.workflow.domain.vo.*;
+import com.equipment.workflow.mapper.FlwCategoryMapper;
+import com.equipment.workflow.service.IFlwInstanceService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
-import com.equipment.workflow.domain.vo.JkAgentInfoVo;
 import com.equipment.workflow.domain.JkAgentInfo;
 import com.equipment.workflow.mapper.JkAgentInfoMapper;
 import com.equipment.workflow.service.IJkAgentInfoService;
@@ -47,7 +52,9 @@ import java.util.Collection;
 public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
 
     private final JkAgentInfoMapper baseMapper;
+    private final FlwCategoryMapper flwCategoryMapper;
     private final WorkflowService workflowService;
+
     /**
      * 查询生产审核数据
      *
@@ -55,7 +62,7 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
      * @return 生产审核数据
      */
     @Override
-    public JkAgentInfoVo queryById(Long applicantId){
+    public JkAgentInfoVo queryById(Long applicantId) {
         return baseMapper.selectVoWithSchemeById(applicantId);
     }
 
@@ -133,7 +140,7 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
     /**
      * 保存前的数据校验
      */
-    private void validEntityBeforeSave(JkAgentInfo entity){
+    private void validEntityBeforeSave(JkAgentInfo entity) {
         //TODO 做一些数据校验,如唯一约束
     }
 
@@ -146,7 +153,7 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
      */
     @Override
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
-        if(isValid){
+        if (isValid) {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         workflowService.deleteInstance((List<Long>) ids);
@@ -157,14 +164,26 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
     public Boolean audit(JkAgentBo bo) {
         if (bo.getAuditStatus() == null) {
             throw new RuntimeException("审核状态不能为空");
-        }else if (bo.getAuditStatus() == TaskStatusEnum.PASS.getStatus()) {
+        } else if (bo.getAuditStatus() == TaskStatusEnum.PASS.getStatus()) {
             //审核通过写数据
             System.out.println("审核通过写数据");
-        }else if (bo.getAuditStatus() == TaskStatusEnum.BACK.getStatus()) {
+        } else if (bo.getAuditStatus() == TaskStatusEnum.BACK.getStatus()) {
             //审核退回咋办
             System.out.println("审核退回咋办");
         }
         return null;
+    }
+
+    @Override
+    public TableDataInfo<JkMyAgentInfoVo> selectMyDocument(JkAgentInfoBo jkAgentInfoBo, PageQuery pageQuery) {
+        LambdaQueryWrapper<JkAgentInfo> queryWrapper = buildQueryWrapper(jkAgentInfoBo);
+        queryWrapper.eq(JkAgentInfo::getCreateBy, LoginHelper.getUserIdStr());
+        queryWrapper.eq(JkAgentInfo::getDelFlag, '0');
+        queryWrapper.apply(StringUtils.isNotEmpty(jkAgentInfoBo.getContractNumber()) ,"contract_number like '%"+jkAgentInfoBo.getContractNumber()+"%'");
+        queryWrapper.apply(StringUtils.isNotEmpty(jkAgentInfoBo.getProductName()),"product_name like '%"+jkAgentInfoBo.getProductName()+"%'");
+        queryWrapper.apply("category IN ('1924820975069233154')");
+        Page<JkMyAgentInfoVo> jkMyAgentInfoVoPage = baseMapper.selectMyDocument(pageQuery.build(), queryWrapper);
+        return TableDataInfo.build(jkMyAgentInfoVoPage);
     }
 
     /**
@@ -192,9 +211,8 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
             String message = Convert.toStr(params.get("message"));
             jkAgentInfo.setAuditReason(message);
         }
-        if (processEvent.isSubmit()) {
-            jkAgentInfo.setAuditStatus(BusinessStatusEnum.WAITING.getStatus());
-        }
+        //判断是否为最后一流程即入库审核是则还需执行入库操作
+
         baseMapper.updateById(jkAgentInfo);
     }
 

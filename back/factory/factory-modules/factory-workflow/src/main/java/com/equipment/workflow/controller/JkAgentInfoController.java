@@ -14,6 +14,7 @@ import com.equipment.common.web.core.BaseController;
 import com.equipment.workflow.domain.bo.JkAgentBo;
 import com.equipment.workflow.domain.bo.JkAgentInfoBo;
 import com.equipment.workflow.domain.vo.JkAgentInfoVo;
+import com.equipment.workflow.domain.vo.JkMyAgentInfoVo;
 import com.equipment.workflow.service.IJkAgentInfoService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotEmpty;
@@ -114,5 +115,13 @@ public class JkAgentInfoController extends BaseController {
     @PutMapping("/audit")
     public R<JkAgentInfoVo> audit(@Validated(EditGroup.class) @RequestBody JkAgentBo bo) {
         return jkAgentInfoService.audit(bo) ? R.ok() : R.fail();
+    }
+    /**
+     * myDocument
+     */
+    @SaCheckPermission("system:agentInfo:myDocument")
+    @GetMapping("/myDocument")
+    public TableDataInfo<JkMyAgentInfoVo> myDocument(JkAgentInfoBo jkAgentInfoBo, PageQuery pageQuery) {
+        return jkAgentInfoService.selectMyDocument(jkAgentInfoBo, pageQuery);
     }
 }

@@ -5,6 +5,7 @@ import com.equipment.workflow.domain.bo.JkAgentInfoBo;
 import com.equipment.workflow.domain.vo.JkAgentInfoVo;
 import com.equipment.common.mybatis.core.page.TableDataInfo;
 import com.equipment.common.mybatis.core.page.PageQuery;
+import com.equipment.workflow.domain.vo.JkMyAgentInfoVo;
 
 import java.util.Collection;
 import java.util.List;
@@ -68,4 +69,6 @@ public interface IJkAgentInfoService {
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
     Boolean audit(JkAgentBo bo);
+
+    TableDataInfo<JkMyAgentInfoVo> selectMyDocument(JkAgentInfoBo jkAgentInfoBo, PageQuery pageQuery);
 }
