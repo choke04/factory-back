@@ -315,7 +315,7 @@ const submitForm = () => {
   orderFormRef.value?.validate(async (valid: boolean) => {
     if (valid) {
       buttonLoading.value = true;
-      form.value.orderType = 7;
+      form.value.orderStatus = 7;
       await updateByShipments(form.value).finally(() => (buttonLoading.value = false));
       proxy?.$modal.msgSuccess('操作成功');
       dialog.visible = false;
@@ -353,7 +353,7 @@ const options = [
 ];
 
 // 判断是否显示按钮的逻辑
-const shouldShowButton = (row?: PurchaseRecordsVO) => {
+const shouldShowButton = (row?: OrderVO) => {
   // 仅当订单状态为 "已入库"或者"已发货"
   return (row.orderStatus === 5 || row.orderStatus === 7)&&row.shipmentsNumber<row.quantity;
 };

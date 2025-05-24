@@ -87,16 +87,16 @@
                        v-hasPermi="['system:order:edit']">修改
             </el-button>
           </el-col>
-          <el-col :span="1.5">
-            <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete()"
-                       v-hasPermi="['system:order:remove']">删除
-            </el-button>
-          </el-col>
-          <el-col :span="1.5">
-            <el-button type="warning" plain icon="Download" @click="handleExport" v-hasPermi="['system:order:export']">
-              导出
-            </el-button>
-          </el-col>
+<!--          <el-col :span="1.5">-->
+<!--            <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete()"-->
+<!--                       v-hasPermi="['system:order:remove']">删除-->
+<!--            </el-button>-->
+<!--          </el-col>-->
+<!--          <el-col :span="1.5">-->
+<!--            <el-button type="warning" plain icon="Download" @click="handleExport" v-hasPermi="['system:order:export']">-->
+<!--              导出-->
+<!--            </el-button>-->
+<!--          </el-col>-->
           <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
         </el-row>
       </template>
@@ -119,7 +119,7 @@
             <span>{{ parseTime(scope.row.deliveryTime, '{y}-{m}-{d}') }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="备注" align="center" prop="remark"/>
+
         <el-table-column label="原材料" align="center" prop="rawMaterials"/>
         <el-table-column label="附件" align="center" prop="attachmentUrl" width="100">
           <template #default="scope">
@@ -145,25 +145,30 @@
             <dict-tag :options="production_status" :value="scope.row.productionStatus"/>
           </template>
         </el-table-column>
+        <el-table-column label="备注" align="center" prop="remark"/>
         <!-- <el-table-column label="附件_url" align="center" prop="attachmentUrl" /> -->
         <el-table-column label="操作" align="center" width="150">
           <template #default="scope">
-            <el-tooltip content="查看" placement="top">
+            <el-tooltip content="生产详情" placement="top">
               <el-button link type="primary" icon="View" @click="handleView(scope.row)"
                          v-hasPermi="['system:historyOrderInfo:list']"></el-button>
             </el-tooltip>
             <el-tooltip content="修改" placement="top">
-              <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
+              <el-button link v-if="shouldShowButton(scope.row)" type="primary" icon="Edit" @click="handleUpdate(scope.row)"
                          v-hasPermi="['system:order:edit']"></el-button>
             </el-tooltip>
             <el-tooltip content="审核" placement="top">
-              <el-button link type="primary" icon="Warning" @click="handleAudit(scope.row)"
+              <el-button link v-if="shouldShowButton(scope.row)" type="primary" icon="Warning" @click="handleAudit(scope.row)"
                          v-hasPermi="['system:order:edit']"></el-button>
             </el-tooltip>
             <el-tooltip content="删除" placement="top">
-              <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
+              <el-button link v-if="shouldShowButton(scope.row)" type="primary" icon="Delete" @click="handleDelete(scope.row)"
                          v-hasPermi="['system:order:remove']"></el-button>
             </el-tooltip>
+<!--            <el-tooltip content="开发票" placement="top">-->
+<!--              <el-button link v-if="shouldShowButton(scope.row)" type="primary" icon="SuccessFilled" @click="handleAudit(scope.row)"-->
+<!--                         v-hasPermi="['system:order:edit']"></el-button>-->
+<!--            </el-tooltip>-->
           </template>
         </el-table-column>
       </el-table>
@@ -587,7 +592,8 @@ const submitForm = () => {
 /** 删除按钮操作 */
 const handleDelete = async (row?: OrderVO) => {
   const _orderIds = row?.orderId || ids.value;
-  await proxy?.$modal.confirm('是否确认删除俊凯-订单编号为"' + _orderIds + '"的数据项？').finally(() => loading.value = false);
+  const _contractNumber = row?.contractNumber || ids.value;
+  await proxy?.$modal.confirm('是否确认删除-合同编号为"' + _contractNumber + '"的数据项？').finally(() => loading.value = false);
   await delOrder(_orderIds);
   proxy?.$modal.msgSuccess("删除成功");
   await getList();
@@ -648,5 +654,11 @@ const options = [
   {value: '审核通过', label: '通过'},
   {value: '审核不通过', label: '不通过'},
 ];
+
+// 判断是否显示按钮的逻辑
+const shouldShowButton = (row?: OrderVO) => {
+  // 仅当订单状态为 "待审核"
+  return row.orderStatus === 1;
+};
 
 </script>

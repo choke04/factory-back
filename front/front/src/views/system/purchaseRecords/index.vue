@@ -33,23 +33,6 @@
     </transition>
 
     <el-card shadow="never">
-      <template #header>
-        <el-row :gutter="10" class="mb8">
-<!--          <el-col :span="1.5">-->
-<!--            <el-button type="primary" plain icon="Plus" @click="handleAdd" v-hasPermi="['system:purchaseRecords:add']">新增</el-button>-->
-<!--          </el-col>-->
-          <el-col :span="1.5">
-            <el-button type="success" plain icon="Edit" :disabled="single" @click="handleUpdate()" v-hasPermi="['system:purchaseRecords:edit']">修改</el-button>
-          </el-col>
-          <el-col :span="1.5">
-            <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete()" v-hasPermi="['system:purchaseRecords:remove']">删除</el-button>
-          </el-col>
-          <el-col :span="1.5">
-            <el-button type="warning" plain icon="Download" @click="handleExport" v-hasPermi="['system:purchaseRecords:export']">导出</el-button>
-          </el-col>
-          <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
-        </el-row>
-      </template>
 
       <el-table v-loading="loading" :data="purchaseRecordsList" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
@@ -298,7 +281,7 @@ const options = [
 // 判断是否显示按钮的逻辑
 const shouldShowButton = (row?: PurchaseRecordsVO) => {
   console.log(row.flag);
-  // 示例：仅当订单状态为 "采购中"且是“外协订单” 时显示按钮
+  // 示例："未入库之前可以修改"
   return row.flag === '未入库'|| row.flag === ''|| row.flag === undefined|| row.flag === null;
 };
 </script>

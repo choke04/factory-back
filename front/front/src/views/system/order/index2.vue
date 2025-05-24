@@ -70,7 +70,7 @@
             <span>{{ parseTime(scope.row.deliveryTime, '{y}-{m}-{d}') }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="备注" align="center" prop="remark"/>
+
         <el-table-column label="原材料" align="center" prop="rawMaterials"/>
         <el-table-column label="附件" align="center" prop="attachmentUrl" width="100">
           <template #default="scope">
@@ -95,6 +95,7 @@
             <dict-tag :options="production_status" :value="scope.row.productionStatus"/>
           </template>
         </el-table-column>
+        <el-table-column label="备注" align="center" prop="remark"/>
         <el-table-column label="操作" align="center" width="80">
           <template #default="scope">
             <el-tooltip content="修改订单状态" placement="top">
@@ -102,7 +103,7 @@
                          type="primary"
                          icon="Edit"
                          @click="handleAudit(scope.row)"
-                         :disabled="isButtonDisabled"
+                         v-if="shouldShowButton2(scope.row)"
                          v-hasPermi="['system:order:edit']"></el-button>
             </el-tooltip>
 
@@ -492,14 +493,11 @@ const shouldShowButton = (row?: OrderVO) => {
   // 示例：仅当订单状态为 "采购中"且是“外协订单” 时显示按钮
   return row.orderStatus === 3&&row.orderType===2;
 };
+const shouldShowButton2 = (row?: OrderVO) => {
+  // 示例：仅当订单状态为 审核通过，"采购中"，来料检验，时显示按钮
+  return row.orderStatus === 2||row.orderStatus===3||row.orderStatus===10;
+};
 
-
-
-
-// 计算属性：判断按钮是否禁用
-const isButtonDisabled = computed(() => {
-  return form.value.reviewStatus.includes('待');// 只有当 reviewStatus 为 'approved' 时按钮才可点击
-});
 
 
 /** 新增按钮操作 */

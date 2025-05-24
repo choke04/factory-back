@@ -38,6 +38,10 @@ export interface PurchaseRecordsVO {
    * 总价
    */
   price: number;
+  /**
+   * 是否入库
+   */
+  flag?: string;
 
 }
 
@@ -73,6 +77,11 @@ export interface PurchaseRecordsForm extends BaseEntity {
   companyName?: string;
 
   /**
+   * 是否入库
+   */
+  flag?: string;
+
+  /**
    * 单价
    */
   unitPrice?: number;
@@ -100,6 +109,10 @@ export interface PurchaseRecordsQuery extends PageQuery {
    * 公司名称
    */
   companyName?: string;
+  /**
+   * 是否入库
+   */
+  flag?: string;
 
     /**
      * 日期范围参数

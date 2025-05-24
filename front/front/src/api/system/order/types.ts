@@ -18,6 +18,17 @@ export interface OrderVO {
    * 数量
    */
   quantity: number;
+
+  /**
+   * 付款金额
+   */
+  payMoney?: number;
+
+  /**
+   * 交货时间
+   */
+  payMoneyTime?: string;
+
   /**
    * 发货数量
    */
@@ -117,6 +128,17 @@ export interface OrderForm extends BaseEntity {
    * 数量
    */
   quantity?: number;
+
+  /**
+   * 付款金额
+   */
+  payMoney?: number;
+
+  /**
+   * 交货时间
+   */
+  payMoneyTime?: string;
+
   /**
    * 发货数量
    */
@@ -207,6 +229,16 @@ export interface OrderQuery extends PageQuery {
    * 数量
    */
   quantity?: number;
+  /**
+   * 付款金额
+   */
+  payMoney?: number;
+
+  /**
+   * 交货时间
+   */
+  payMoneyTime?: string;
+
   /**
    * 发货数量
    */
