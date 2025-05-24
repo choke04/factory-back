@@ -69,6 +69,15 @@ public class JkOrderBo extends BaseEntity {
     private Date deliveryTime;
 
     /**
+     * 开票金额
+     */
+    private Long payMoney;
+    /**
+     * 付款截止时间
+     */
+    private Date payMoneyTime;
+
+    /**
      * 合同金额
      */
     @NotNull(message = "合同金额不能为空", groups = { AddGroup.class, EditGroup.class })

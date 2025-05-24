@@ -198,7 +198,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
     @Transactional(rollbackFor = {RuntimeException.class, Exception.class})
     public R updateByShipments(JkOrderBo bo) {
         JkOrder update = MapstructUtils.convert(bo, JkOrder.class);
-        Long quantity = update.getQuantity();
+        Long shipmentsNumber = update.getShipmentsNumber();
         //查询已经发货的数量
         JkOrderVo vo= baseMapper.selectVoById(update.getOrderId());
         if(vo.getQuantity().compareTo(vo.getShipmentsNumber()+update.getShipmentsNumber())<0){
@@ -215,22 +215,26 @@ public class JkOrderServiceImpl implements IJkOrderService {
         for (JkProductWarehouseVo jkProductWarehouseVo:jkProductWarehouseVoList){
             inventoryQuantity = inventoryQuantity +jkProductWarehouseVo.getInventoryQuantity();
         }
-        if(inventoryQuantity<update.getQuantity()){
+        if(inventoryQuantity<update.getShipmentsNumber()){
             return R.fail("发货失败~！发货数量超过库存数量，请核实！");
         }
         update.setShipmentsNumber(vo.getShipmentsNumber()+update.getShipmentsNumber());
         if(baseMapper.updateById(update) > 0){
             //扣除仓库的库存
             for (JkProductWarehouseVo jkProductWarehouseVo:jkProductWarehouseVoList){
-                if(jkProductWarehouseVo.getInventoryQuantity().compareTo(quantity)<0){
-                    quantity = quantity - jkProductWarehouseVo.getInventoryQuantity();
+                if(jkProductWarehouseVo.getInventoryQuantity().compareTo(shipmentsNumber)<0){
+                    shipmentsNumber = shipmentsNumber - jkProductWarehouseVo.getInventoryQuantity();
                     jkProductWarehouseVo.setInventoryQuantity(0L);
                 }else {
-                    jkProductWarehouseVo.setInventoryQuantity(jkProductWarehouseVo.getInventoryQuantity()-quantity);
-                    quantity = 0L;
+                    jkProductWarehouseVo.setInventoryQuantity(jkProductWarehouseVo.getInventoryQuantity()-shipmentsNumber);
+                    shipmentsNumber = 0L;
                 }
-                jkProductWarehouseService.updateByBo(MapstructUtils.convert(jkProductWarehouseVo, JkProductWarehouseBo.class));
-                if(quantity == 0L){
+                jkProductWarehouseBo.setProductId(jkProductWarehouseVo.getProductId());
+                jkProductWarehouseBo.setInventoryQuantity(jkProductWarehouseVo.getInventoryQuantity());
+                jkProductWarehouseBo.setProductName(jkProductWarehouseVo.getProductName());
+                jkProductWarehouseBo.setProductCode(jkProductWarehouseVo.getProductCode());
+                jkProductWarehouseService.updateByBo(jkProductWarehouseBo);
+                if(shipmentsNumber == 0L){
                     break;
                 }
             }

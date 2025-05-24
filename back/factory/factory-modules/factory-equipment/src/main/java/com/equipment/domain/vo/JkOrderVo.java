@@ -142,5 +142,14 @@ public class JkOrderVo implements Serializable {
     @ExcelProperty(value = "附件_url")
     private String attachmentUrl;
 
+    /**
+     * 开票金额
+     */
+    private Long payMoney;
+    /**
+     * 付款截止时间
+     */
+    private Date payMoneyTime;
+
 
 }

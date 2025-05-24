@@ -117,4 +117,13 @@ public class JkOrder extends BaseEntity {
     private String attachmentUrl;
 
 
+    /**
+     * 开票金额
+     */
+    private Long payMoney;
+    /**
+     * 付款截止时间
+     */
+    private Date payMoneyTime;
+
 }
