@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "mallMenu-商城分类",
+  "usingComponents": {
+    "u-icon": "../../../node-modules/uview-plus/components/u-icon/u-icon"
+  }
+}

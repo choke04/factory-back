@@ -1,0 +1,1 @@
+"use strict";const e=require("../common/vendor.js"),n="App-Token";function t(){return e.index.getStorageSync(n)}function r(o){return e.index.setStorageSync(n,o)}function c(){return e.index.removeStorageSync(n)}exports.getToken=t;exports.removeToken=c;exports.setToken=r;

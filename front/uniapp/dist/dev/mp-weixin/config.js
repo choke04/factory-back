@@ -1,0 +1,1 @@
+"use strict";const t={baseUrl:"http://localhost:8080",clientID:"428a8310cd442757ae699df5d894f051",appInfo:{name:"ruoyi-app-vue3",version:"1.1.0",logo:"/static/logo.png",site_url:"http://ruoyi.vip",agreements:[{title:"隐私政策",url:"https://ruoyi.vip/protocol.html"},{title:"用户服务协议",url:"https://ruoyi.vip/protocol.html"}]}};exports.config=t;

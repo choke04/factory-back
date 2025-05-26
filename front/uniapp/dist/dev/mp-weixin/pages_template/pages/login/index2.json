@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "水滴登录",
+  "usingComponents": {
+    "uni-row": "../../../uni_modules/uni-row/components/uni-row/uni-row"
+  }
+}

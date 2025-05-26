@@ -1,0 +1,1 @@
+"use strict";const o={},w={$on(r,s){if(o.hasOwnProperty(r))throw new Error(`存在事件 => ${r}`);o[r]=s},$off(r){if(o.hasOwnProperty(r))delete o[r];else throw new Error(`不存在事件 => ${r}`)},$emit(r,...s){if(o.hasOwnProperty(r))return o[r](...s);throw new Error(`不存在事件 => ${r}`)}};exports.Bus=w;

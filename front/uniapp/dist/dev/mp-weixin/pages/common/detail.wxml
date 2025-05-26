@@ -1,0 +1,1 @@
+<view class="data-v-f4b0c74e"><uni-card wx:if="{{b}}" u-s="{{['d']}}" class="view-title data-v-f4b0c74e" u-i="f4b0c74e-0" bind:__l="__l" u-p="{{b}}"><text class="uni-body view-content data-v-f4b0c74e">{{a}}</text></uni-card></view>

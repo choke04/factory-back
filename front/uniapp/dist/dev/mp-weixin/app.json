@@ -1,0 +1,88 @@
+{
+  "pages": [
+    "pages/index",
+    "pages/login",
+    "pages/work",
+    "pages/template",
+    "pages/mine",
+    "pages/common/webview/index",
+    "pages/common/textview/index",
+    "pages/common/detail"
+  ],
+  "subPackages": [
+    {
+      "root": "pages_mine/pages",
+      "pages": [
+        "avatar/index",
+        "info/index",
+        "info/edit",
+        "pwd/index",
+        "setting/index",
+        "help/index",
+        "about/index"
+      ]
+    },
+    {
+      "root": "pages_template/pages",
+      "pages": [
+        "wxCenter/index",
+        "keyboardPay/index",
+        "mallMenu/index2",
+        "mallMenu/index1",
+        "coupon/index",
+        "login/index1",
+        "login/index2",
+        "citySelect/index",
+        "submitBar/index",
+        "comment/index",
+        "comment/reply",
+        "order/index",
+        "login/code",
+        "address/index",
+        "address/addSite"
+      ]
+    },
+    {
+      "root": "pages_qiun/pages",
+      "pages": [
+        "sport/index",
+        "school/index",
+        "finance/index",
+        "main/index"
+      ]
+    },
+    {
+      "root": "pages_geek/pages",
+      "pages": [
+        "index/index",
+        "code/index"
+      ]
+    }
+  ],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "RuoYi",
+    "navigationBarBackgroundColor": "#FFFFFF"
+  },
+  "tabBar": {
+    "color": "#000000",
+    "selectedColor": "#000000",
+    "borderStyle": "white",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/index",
+        "iconPath": "static/images/tabbar/home.png",
+        "selectedIconPath": "static/images/tabbar/home_.png",
+        "text": "应用中心"
+      },
+      {
+        "pagePath": "pages/mine",
+        "iconPath": "static/images/tabbar/mine.png",
+        "selectedIconPath": "static/images/tabbar/mine_.png",
+        "text": "我的"
+      }
+    ]
+  },
+  "usingComponents": {}
+}
