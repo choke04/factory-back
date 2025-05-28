@@ -120,4 +120,5 @@ public interface SysUserMapper extends BaseMapperPlus<SysUser, SysUserVo> {
     })
     int updateById(@Param(Constants.ENTITY) SysUser user);
 
+    SysUserVo selectUserById(String userId);
 }
