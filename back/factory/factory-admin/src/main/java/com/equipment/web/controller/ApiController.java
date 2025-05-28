@@ -3,7 +3,7 @@ package com.equipment.web.controller;
 import cn.hutool.json.JSONObject;
 import com.equipment.common.core.domain.R;
 import com.equipment.common.core.utils.StringUtils;
-import com.equipment.common.core.utils.qyapi.QyWeixinUtil;
+import com.equipment.qywx.utils.QyWeixinUtil;
 import com.equipment.common.web.core.BaseController;
 import com.equipment.web.service.SysLoginService;
 import lombok.RequiredArgsConstructor;

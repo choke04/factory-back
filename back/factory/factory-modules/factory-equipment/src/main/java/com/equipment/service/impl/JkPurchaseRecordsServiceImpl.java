@@ -124,7 +124,6 @@ public class JkPurchaseRecordsServiceImpl implements IJkPurchaseRecordsService {
                 List<JkProductWarehouseVo> jkProductWarehouseVoList = jkProductWarehouseService.queryList(bo2);
                 if(jkProductWarehouseVoList.size() > 0){
                     //更新库存
-
                     bo2.setInventoryQuantity(jkProductWarehouseVoList.get(1).getInventoryQuantity() + bo.getQuantity());
                     return jkProductWarehouseService.updateByBo(bo2);
                 }else {
@@ -133,14 +132,16 @@ public class JkPurchaseRecordsServiceImpl implements IJkPurchaseRecordsService {
                         //库存增加成功，修改订单为已入库
                         JkOrderBo jkOrderBo = new JkOrderBo();
                         jkOrderBo.setOrderId(bo.getOrderId());
-                        jkOrderBo.setOrderType(5L);
+                        jkOrderBo.setOrderStatus(5L);
                         return jkOrderService.updateByBo(jkOrderBo);
                     }
                 }
                 return false;
             }
+            return true;
+        }else {
+            return false;
         }
-        return true;
     }
 
 

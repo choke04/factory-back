@@ -1,4 +1,4 @@
-package com.equipment.common.core.utils.qyapi;
+package com.equipment.qywx.utils;
 
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
