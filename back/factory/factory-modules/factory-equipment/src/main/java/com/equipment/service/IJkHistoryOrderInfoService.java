@@ -85,4 +85,6 @@ public interface IJkHistoryOrderInfoService {
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
     TableDataInfo<JkMyHistorySchemeInfoVo> queryMyScheme(Long userId , Long orderId, PageQuery pageQuery);
+
+    JkHistoryOrderInfoVo queryOrderOne(Long orderId);
 }

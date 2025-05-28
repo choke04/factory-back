@@ -55,5 +55,9 @@ public class JkAgentBo extends BaseEntity {
      */
     private String auditReason;
 
+    /**
+     * 订单id
+     */
+    private Long orderId;
 
 }

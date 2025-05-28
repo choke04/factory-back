@@ -109,7 +109,7 @@ public class JkOrder extends BaseEntity {
     /**
      * 生产状态
      */
-    private Long productionStatus;
+    private String productionStatus;
 
     /**
      * 附件_url

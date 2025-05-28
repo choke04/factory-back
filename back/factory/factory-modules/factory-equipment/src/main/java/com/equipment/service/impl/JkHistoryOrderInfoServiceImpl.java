@@ -169,4 +169,8 @@ public class JkHistoryOrderInfoServiceImpl implements IJkHistoryOrderInfoService
         Page<JkMyHistorySchemeInfoVo> result = baseMapper.selectMyScheme(pageQuery.build(),userId,orderId);
         return TableDataInfo.build(result);
     }
+    @Override
+    public JkHistoryOrderInfoVo queryOrderOne(Long orderId) {
+        return baseMapper.selectOrderOne(orderId);
+    }
 }

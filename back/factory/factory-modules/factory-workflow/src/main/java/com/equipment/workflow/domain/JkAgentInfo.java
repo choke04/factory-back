@@ -100,5 +100,9 @@ public class JkAgentInfo extends BaseEntity {
      */
     private String remark;
 
+    /**
+     * 订单id
+     */
+    private Long orderId;
 
 }

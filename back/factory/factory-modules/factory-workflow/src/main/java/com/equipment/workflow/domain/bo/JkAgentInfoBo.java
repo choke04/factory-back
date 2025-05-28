@@ -69,4 +69,9 @@ public class JkAgentInfoBo extends BaseEntity {
      * 流程分类id
      */
     private String category;
+
+    /**
+     * 订单id
+     */
+    private Long orderId;
 }

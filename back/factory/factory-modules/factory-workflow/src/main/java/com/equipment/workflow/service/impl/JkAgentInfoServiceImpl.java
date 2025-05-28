@@ -3,7 +3,8 @@ package com.equipment.workflow.service.impl;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjectUtil;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.extension.conditions.update.LambdaUpdateChainWrapper;
 import com.equipment.common.core.domain.event.ProcessCreateTaskEvent;
 import com.equipment.common.core.domain.event.ProcessDeleteEvent;
 import com.equipment.common.core.domain.event.ProcessEvent;
@@ -11,7 +12,6 @@ import com.equipment.common.core.enums.BusinessStatusEnum;
 import com.equipment.common.core.service.WorkflowService;
 import com.equipment.common.core.utils.DateUtils;
 import com.equipment.common.core.utils.MapstructUtils;
-import com.equipment.common.core.utils.StreamUtils;
 import com.equipment.common.core.utils.StringUtils;
 import com.equipment.common.mybatis.core.page.TableDataInfo;
 import com.equipment.common.mybatis.core.page.PageQuery;
@@ -19,14 +19,22 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.equipment.common.satoken.utils.LoginHelper;
+import com.equipment.config.Params;
+import com.equipment.domain.JkProductWarehouse;
+import com.equipment.domain.bo.JkHistoryOrderInfoBo;
+import com.equipment.domain.bo.JkOrderBo;
+import com.equipment.domain.bo.JkProductWarehouseBo;
+import com.equipment.domain.vo.JkHistoryOrderInfoVo;
+import com.equipment.domain.vo.JkOrderVo;
+import com.equipment.mapper.JkProductWarehouseMapper;
+import com.equipment.service.IJkHistoryOrderInfoService;
+import com.equipment.service.IJkOrderService;
 import com.equipment.workflow.common.ConditionalOnEnable;
 import com.equipment.workflow.common.enums.TaskStatusEnum;
-import com.equipment.workflow.domain.bo.FlowInstanceBo;
 import com.equipment.workflow.domain.bo.JkAgentBo;
 import com.equipment.workflow.domain.bo.JkAgentInfoBo;
 import com.equipment.workflow.domain.vo.*;
 import com.equipment.workflow.mapper.FlwCategoryMapper;
-import com.equipment.workflow.service.IFlwInstanceService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
@@ -35,6 +43,7 @@ import com.equipment.workflow.domain.JkAgentInfo;
 import com.equipment.workflow.mapper.JkAgentInfoMapper;
 import com.equipment.workflow.service.IJkAgentInfoService;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
@@ -54,6 +63,9 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
     private final JkAgentInfoMapper baseMapper;
     private final FlwCategoryMapper flwCategoryMapper;
     private final WorkflowService workflowService;
+    private final IJkHistoryOrderInfoService jkHistoryOrderInfoService;
+    private final IJkOrderService jkOrderService;
+    private final JkProductWarehouseMapper jkProductWarehouseMapper;
 
     /**
      * 查询生产审核数据
@@ -114,11 +126,21 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
     @Override
     public JkAgentInfoVo insertByBo(JkAgentInfoBo bo) {
         bo.setApplicantTime(DateUtils.getNowDate());
+        JkHistoryOrderInfoVo jkHistoryOrderInfoVo = jkHistoryOrderInfoService.queryById(bo.getHistorySchemeId());
+        bo.setOrderId(jkHistoryOrderInfoVo.getOrderId());
         JkAgentInfo add = MapstructUtils.convert(bo, JkAgentInfo.class);
         validEntityBeforeSave(add);
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             bo.setApplicantId(add.getApplicantId());
+            //每次提交更改产品生产状态至最新
+            JkHistoryOrderInfoVo jkHistoryOrderInfoVo1 = jkHistoryOrderInfoService.queryOrderOne(add.getOrderId());
+            if (StringUtils.isNotEmpty(jkHistoryOrderInfoVo1.getSchemeName())) {
+                JkOrderBo jkOrderBo = new JkOrderBo();
+                jkOrderBo.setOrderId(add.getOrderId());
+                jkOrderBo.setProductionStatus(jkHistoryOrderInfoVo1.getSchemeName()+"生产中");
+                jkOrderService.updateByBo(jkOrderBo);
+            }
         }
         return MapstructUtils.convert(add, JkAgentInfoVo.class);
     }
@@ -212,7 +234,39 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
             jkAgentInfo.setAuditReason(message);
         }
         //判断是否为最后一流程即入库审核是则还需执行入库操作
-
+        if (processEvent.getStatus() == TaskStatusEnum.PASS.getStatus()) {
+            //根据jkAgentInfo中的historySchemeId查询当前流程是否属于入库流程
+            JkHistoryOrderInfoVo jkHistoryOrderInfoVo = jkHistoryOrderInfoService.queryById(jkAgentInfo.getHistorySchemeId());
+            if(jkHistoryOrderInfoVo.getSchemeName().matches("入库")) {
+                //当前为入库操作且审核通过则查询订单信息
+                JkOrderVo jkOrderVo = jkOrderService.queryById(jkHistoryOrderInfoVo.getOrderId());
+                if (jkOrderVo != null) {
+                    //执行入库操作 先查询是否已有库存信息
+                    JkProductWarehouse jkProductWarehouse = jkProductWarehouseMapper.selectOne(new LambdaQueryWrapper<JkProductWarehouse>()
+                        .eq(JkProductWarehouse::getOrderId, jkHistoryOrderInfoVo.getOrderId()));
+                    if (jkProductWarehouse == null) {
+                        //无库存则新增库存
+                        jkProductWarehouse = new JkProductWarehouse();
+                        jkProductWarehouse.setOrderId(jkHistoryOrderInfoVo.getOrderId());
+                        jkProductWarehouse.setInventoryQuantity(Long.valueOf(jkAgentInfo.getApplicantNum()));
+                        jkProductWarehouse.setContractNumber(jkOrderVo.getContractNumber());
+                        jkProductWarehouse.setProductName(jkOrderVo.getProductName());
+                        jkProductWarehouseMapper.insert(jkProductWarehouse);
+                    }else {
+                        BigDecimal add = new BigDecimal(jkProductWarehouse.getInventoryQuantity()).add(new BigDecimal(jkAgentInfo.getApplicantNum()));
+                        //有库存则修改库存数量
+                        jkProductWarehouseMapper.update(new LambdaUpdateWrapper<JkProductWarehouse>()
+                            .eq(JkProductWarehouse::getOrderId, jkHistoryOrderInfoVo.getOrderId())
+                            .set(JkProductWarehouse::getInventoryQuantity, add));
+                    }
+                    //修改订单状态为已入库
+                    JkOrderBo jkOrderBo = new JkOrderBo();
+                    jkOrderBo.setOrderId(jkHistoryOrderInfoVo.getOrderId());
+                    jkOrderBo.setOrderStatus(5L);
+                    jkOrderService.updateByBo(jkOrderBo);
+                }
+            }
+        }
         baseMapper.updateById(jkAgentInfo);
     }
 

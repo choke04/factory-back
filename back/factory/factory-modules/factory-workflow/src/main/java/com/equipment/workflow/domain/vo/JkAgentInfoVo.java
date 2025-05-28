@@ -80,4 +80,10 @@ public class JkAgentInfoVo implements Serializable {
      */
     @ExcelProperty(value = "审核状态")
     private String auditStatus;
+
+    /**
+     * 订单id
+     */
+    @ExcelProperty(value = "订单id")
+    private Long orderId;
 }

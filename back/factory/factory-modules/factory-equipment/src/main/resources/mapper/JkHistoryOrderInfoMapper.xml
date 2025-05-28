@@ -67,4 +67,20 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                 AND #{userId} = ANY (jh.scheme_applicant)
               ORDER BY jh.sort) A
     </select>
+    <select id="selectOrderOne" resultType="com.equipment.domain.vo.JkHistoryOrderInfoVo">
+        SELECT jho.history_id,
+               jho.order_id,
+               jho.sort,
+               jho.scheme_name,
+               ja.history_scheme_id
+        FROM jk_history_order_info jho
+                 LEFT JOIN (SELECT order_id, history_scheme_id
+                            FROM jk_agent_info
+                            GROUP BY history_scheme_id, order_id) ja ON ja.history_scheme_id = jho.history_id
+        WHERE jho.del_flag = '0'
+          AND jho.is_enable = '1'
+          AND ja.history_scheme_id IS NOT NULL
+          AND jho.order_id = #{orderId}
+        ORDER BY jho.sort DESC LIMIT 1
+    </select>
 </mapper>

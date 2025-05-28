@@ -27,7 +27,7 @@
             <groupId>com.equipment</groupId>
             <artifactId>factory-common-job</artifactId>
         </dependency>
-        
+
     </dependencies>
 
 </project>
