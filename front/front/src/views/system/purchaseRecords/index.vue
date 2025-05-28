@@ -35,7 +35,7 @@
     <el-card shadow="never">
 
       <el-table v-loading="loading" :data="purchaseRecordsList" @selection-change="handleSelectionChange">
-        <el-table-column type="selection" width="55" align="center" />
+<!--        <el-table-column type="selection" width="55" align="center" />-->
 <!--        <el-table-column label="采购记录id" align="center" prop="purchaseRecordsId" v-if="true" />-->
 <!--        <el-table-column label="订单ID" align="center" prop="orderId" />-->
         <el-table-column label="合同编号" align="center" prop="contractNumber" />
@@ -206,11 +206,11 @@ const handleSelectionChange = (selection: PurchaseRecordsVO[]) => {
 }
 
 /** 新增按钮操作 */
-const handleAdd = () => {
-  reset();
-  dialog.visible = true;
-  dialog.title = "添加采购记录";
-}
+// const handleAdd = () => {
+//   reset();
+//   dialog.visible = true;
+//   dialog.title = "添加采购记录";
+// }
 
 /** 修改按钮操作 */
 const handleUpdate = async (row?: PurchaseRecordsVO) => {
