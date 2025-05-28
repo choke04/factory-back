@@ -337,8 +337,8 @@ public class JkOrderServiceImpl implements IJkOrderService {
                         entity.setReviewerId(userId);
                     }
                     entity.setReviewStatus("审核通过");
-                    //审核通过则启用历史订单表中的流程
-                    jkHistoryOrderInfoService.enableByOrderId(entity.getOrderId());
+//                    //审核通过则启用历史订单表中的流程
+//                    jkHistoryOrderInfoService.enableByOrderId(entity.getOrderId());
                     //修改订单状态
                     entity.setOrderStatus(2L);
                     return;
@@ -349,12 +349,12 @@ public class JkOrderServiceImpl implements IJkOrderService {
                 reviewStatus = reviewStatus.replace("【,","【");
                 if(reviewStatus.matches("待【】审核")||reviewStatus.indexOf("不通过")>0){
                     entity.setReviewStatus("审核通过");
-                    //编辑历史
-                    Boolean b = editHistory(entity);
-                    if(b){
-                        //启用历史订单表中的流程
-                        jkHistoryOrderInfoService.enableByOrderId(entity.getOrderId());
-                    }
+//                    //编辑历史
+//                    Boolean b = editHistory(entity);
+//                    if(b){
+//                        //启用历史订单表中的流程
+//                        jkHistoryOrderInfoService.enableByOrderId(entity.getOrderId());
+//                    }
                     //修改订单状态
                     entity.setOrderStatus(2L);
                 }else {
@@ -372,6 +372,12 @@ public class JkOrderServiceImpl implements IJkOrderService {
             case "生产":
                 entity.setReviewStatus("审核通过");
                 entity.setOrderStatus(4L);
+                //编辑历史
+                Boolean b = editHistory(entity);
+                if(b){
+                    //启用历史订单表中的流程
+                    jkHistoryOrderInfoService.enableByOrderId(entity.getOrderId());
+                }
                 break;
             case "采购成品":
                 entity.setReviewStatus("审核通过");
