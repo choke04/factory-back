@@ -108,11 +108,11 @@ redisson:
 # 企业微信小程序的agentSecret和corpId
 qywx:
   h5:
-    agentSecret: -DJF0nkJolNpdk9gRlwbCgXen9IY4Ahr5cDfON-AAqQ
+    agentSecret: NqgSZXI33Kspvk42LUlOnTOj8Lykl_qka_BhHz8JnpY
     corpId: ww0fff57725799f64a
     agentId: 1000002
   mini:
-    agentSecret: -DJF0nkJolNpdk9gRlwbCgXen9IY4Ahr5cDfON-AAqQ
+    agentSecret: NqgSZXI33Kspvk42LUlOnTOj8Lykl_qka_BhHz8JnpY
     corpId: ww0fff57725799f64a
     agentId: 1000002
 

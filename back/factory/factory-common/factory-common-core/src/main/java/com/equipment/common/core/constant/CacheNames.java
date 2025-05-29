@@ -81,6 +81,11 @@ public interface CacheNames {
     String SYS_OSS_CONFIG = GlobalConstants.GLOBAL_REDIS_KEY + "sys_oss_config";
 
     /**
+     * 企业微信
+     */
+    String QYWX_TOKEN = "qywx_token";
+
+    /**
      * 在线用户
      */
     String ONLINE_TOKEN = "online_tokens";

@@ -1,11 +1,20 @@
 package com.equipment.qywx.service;
 
+import cn.dev33.satoken.stp.StpUtil;
+import com.equipment.common.core.constant.CacheNames;
+import com.equipment.common.core.constant.GlobalConstants;
+import com.equipment.common.json.utils.JsonUtils;
+import com.equipment.common.redis.utils.CacheUtils;
+import com.equipment.common.redis.utils.RedisUtils;
 import com.equipment.qywx.config.QywxInnerConfig;
 import com.equipment.qywx.utils.RestUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -14,7 +23,10 @@ public class QywxInnerMiniService {
     private static final Logger logger = LoggerFactory.getLogger(QywxInnerMiniService.class);
 
     @Value("${qywx.mini.agentSecret}")
-    private String AGENT_SECRET;
+    private String AGENT_SECRET ;
+
+    @Value("${qywx.mini.corpId}")
+    private String CORP_ID ;
 
     public Map getOauthUser(String corpId, String code) {
         // 1.通过corpId获取AccessToken
@@ -44,13 +56,18 @@ public class QywxInnerMiniService {
 
     /**
      * 通过corpId获取AccessToken
-     *
+     * 放入缓存
      * @param corpId 企业ID
      * @return
      */
     public String getAccessToken(String corpId) {
         String result = "";
-
+        //先查询是否有token
+        String json = RedisUtils.getCacheObject(CacheNames.QYWX_TOKEN);
+        if(json!=null){
+            result = json;
+            return result;
+        }
         String accessTokenUrl = String.format(QywxInnerConfig.MINI_ACCESS_TOKEN_URL, corpId, AGENT_SECRET);
         Map response = RestUtils.get(accessTokenUrl);
 
@@ -59,6 +76,35 @@ public class QywxInnerMiniService {
             logger.error(response.toString());
         } else {
             result = (String) response.get("access_token");
+            Long expires_in  = (long) response.get("expires_in");
+            //将token放入缓存
+            RedisUtils.setCacheObject(CacheNames.QYWX_TOKEN, result,Duration.ofSeconds(expires_in));
+        }
+        return result;
+    }
+
+    public String getAccessToken( ) {
+        String result = "";
+        //先查询是否有token
+        String json = RedisUtils.getCacheObject(CacheNames.QYWX_TOKEN);
+        if(json!=null){
+            result = json;
+            return result;
+        }
+        String accessTokenUrl = String.format(QywxInnerConfig.MINI_ACCESS_TOKEN_URL, CORP_ID, AGENT_SECRET);
+//        String accessTokenUrl = String.format(QywxInnerConfig.MINI_ACCESS_TOKEN_URL, "ww0fff57725799f64a", "NqgSZXI33Kspvk42LUlOnTOj8Lykl_qka_BhHz8JnpY");
+        System.out.println(accessTokenUrl);
+        Map response = RestUtils.get(accessTokenUrl);
+
+        //获取错误日志
+        if (response.containsKey("errcode") && (Integer) response.get("errcode") != 0) {
+            logger.error(response.toString());
+        } else {
+            System.out.println(response);
+            result = (String) response.get("access_token");
+            Integer expires_in  = (Integer) response.get("expires_in");
+            //将token放入缓存
+            RedisUtils.setCacheObject(CacheNames.QYWX_TOKEN, result,Duration.ofSeconds(expires_in.longValue()));
         }
         return result;
     }
