@@ -19,13 +19,16 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.equipment.common.satoken.utils.LoginHelper;
+import com.equipment.common.translation.annotation.Translation;
 import com.equipment.config.Params;
+import com.equipment.domain.JkOrder;
 import com.equipment.domain.JkProductWarehouse;
 import com.equipment.domain.bo.JkHistoryOrderInfoBo;
 import com.equipment.domain.bo.JkOrderBo;
 import com.equipment.domain.bo.JkProductWarehouseBo;
 import com.equipment.domain.vo.JkHistoryOrderInfoVo;
 import com.equipment.domain.vo.JkOrderVo;
+import com.equipment.mapper.JkOrderMapper;
 import com.equipment.mapper.JkProductWarehouseMapper;
 import com.equipment.service.IJkHistoryOrderInfoService;
 import com.equipment.service.IJkOrderService;
@@ -42,6 +45,7 @@ import org.springframework.stereotype.Service;
 import com.equipment.workflow.domain.JkAgentInfo;
 import com.equipment.workflow.mapper.JkAgentInfoMapper;
 import com.equipment.workflow.service.IJkAgentInfoService;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -124,24 +128,34 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
      * @return 是否新增成功
      */
     @Override
+    //开启事务
+    @Transactional(rollbackFor = Exception.class)
     public JkAgentInfoVo insertByBo(JkAgentInfoBo bo) {
+        //设置申请时间
         bo.setApplicantTime(DateUtils.getNowDate());
+        //根据历史方案id查询历史订单信息
         JkHistoryOrderInfoVo jkHistoryOrderInfoVo = jkHistoryOrderInfoService.queryById(bo.getHistorySchemeId());
+        //设置订单id
         bo.setOrderId(jkHistoryOrderInfoVo.getOrderId());
+        //将bo转换为实体类
         JkAgentInfo add = MapstructUtils.convert(bo, JkAgentInfo.class);
+        //保存前校验实体类
         validEntityBeforeSave(add);
+        //插入实体类
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
+            //设置申请人id
             bo.setApplicantId(add.getApplicantId());
             //每次提交更改产品生产状态至最新
             JkHistoryOrderInfoVo jkHistoryOrderInfoVo1 = jkHistoryOrderInfoService.queryOrderOne(add.getOrderId());
             if (StringUtils.isNotEmpty(jkHistoryOrderInfoVo1.getSchemeName())) {
                 JkOrderBo jkOrderBo = new JkOrderBo();
                 jkOrderBo.setOrderId(add.getOrderId());
-                jkOrderBo.setProductionStatus(jkHistoryOrderInfoVo1.getSchemeName()+"生产中");
+                jkOrderBo.setProductionStatus(jkHistoryOrderInfoVo1.getSchemeName());
                 jkOrderService.updateByBo(jkOrderBo);
             }
         }
+        //将实体类转换为vo
         return MapstructUtils.convert(add, JkAgentInfoVo.class);
     }
 

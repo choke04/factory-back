@@ -105,5 +105,12 @@ public class SysDeptVo implements Serializable {
      * 子部门
      */
     private List<SysDept> children = new ArrayList<>();
-
+    /**
+     * 企微部门id
+     */
+    private Long qwDeptId;
+    /**
+     * 企微排序
+     */
+    private Integer order;
 }

@@ -25,6 +25,13 @@ public class QywxInnerConfig {
     //https://open.work.weixin.qq.com/api/doc/90000/90135/90196
     public static final String USER_DETAIL_URL = BASE_URL + "user/get?access_token=%s&userid=%s";
 
+    //获取部门列表
+    //https://developer.work.weixin.qq.com/document/path/95350
+    public static final String DEPARTMENT_LIST_URL = BASE_URL + "department/simplelist?access_token=%s&id=%s";
+    public static final String DEPARTMENT_LIST_NAME_URL = BASE_URL + "department/list?access_token=%s&id=%s";
+    //获取部门详情
+    //https://developer.work.weixin.qq.com/document/path/95407
+    public static final String DEPARTMENT_DETAIL_URL = BASE_URL + "department/get?access_token=%s&id=%s";
 
     //    -----------------------------------------------小程序信息----------------------------------------------------
     //获取access_token 和H5获取token同一个api

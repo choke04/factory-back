@@ -78,4 +78,13 @@ public class SysDeptBo extends BaseEntity {
      */
     private Long belongDeptId;
 
+    /**
+     * 企微部门id
+     */
+    private Long qwDeptId;
+    /**
+     * 企微排序
+     */
+    private Integer order;
+
 }

@@ -1,8 +1,11 @@
 package com.equipment.qywx.domain;
 
+import lombok.Data;
+
+@Data
 public class QywxInnerDepartment {
 
-    private Integer id;
+    private Long id;
     private String corpId;
     private String departmentId;
     private String name;

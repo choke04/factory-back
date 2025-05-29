@@ -250,13 +250,19 @@ public class JkOrderServiceImpl implements IJkOrderService {
     private void validEntityBeforeSave(JkOrder entity){
         //TODO 做一些数据校验,如唯一约束
         //根据附件ID设置附件地址
-        entity.setAttachmentUrl(ossService.selectUrlByIds(entity.getAttachment()));
+        if (StringUtils.isNotEmpty(entity.getAttachment())) {
+            entity.setAttachmentUrl(ossService.selectUrlByIds(entity.getAttachment()));
+        }
         //将handlerId拼接在一起
-        entity.setHandlerName(userService.appendUserName(entity.getHandlerId()));
+        if (StringUtils.isNotEmpty(entity.getHandlerId())) {
+            entity.setHandlerName(userService.appendUserName(entity.getHandlerId()));
+        }
         //将reviewerId拼接
-        entity.setReviewer(userService.appendUserName(entity.getReviewerId()));
+        if (StringUtils.isNotEmpty(entity.getReviewerId())) {
+            entity.setReviewer(userService.appendUserName(entity.getReviewerId()));
+        }
         //如果审核状态不为空
-        if(entity.getReviewStatus()!=null||entity.getReviewStatus()!=""){
+        if(StringUtils.isNotEmpty(entity.getReviewStatus())){
             editReviewStatus(entity);
         }
     }
