@@ -26,6 +26,10 @@
               <el-input v-model="queryParams.rawMaterials" placeholder="请输入原材料" clearable
                         @keyup.enter="handleQuery"/>
             </el-form-item>
+            <el-form-item label="物料编码" prop="encode">
+              <el-input v-model="queryParams.encode" placeholder="请输入物料编码" clearable
+                        @keyup.enter="handleQuery"/>
+            </el-form-item>
             <el-form-item label="交货时间" style="width: 308px">
               <el-date-picker
                 v-model="dateRangeDeliveryTime"
@@ -121,10 +125,13 @@
         </el-table-column>
 
         <el-table-column label="原材料" align="center" prop="rawMaterials"/>
+        <el-table-column label="物料编码" align="center" prop="encode"/>
         <el-table-column label="附件" align="center" prop="attachmentUrl" width="100">
-          <template #default="scope">
-            <image-preview :src="scope.row.attachmentUrl" :width="50" :height="50"/>
+          <template #default="scope" >
+<!--            <PdfThumbnail :pdf-url="scope.row.attachmentUrl" />-->
+            <fileUpload2 v-model="scope.row.attachment"/>
           </template>
+
         </el-table-column>
         <!-- <el-table-column label="附件id" align="center" prop="attachment" /> -->
         <el-table-column label="审核人" align="center" prop="reviewer"/>
@@ -202,6 +209,9 @@
         <el-form-item label="原材料" prop="rawMaterials">
           <el-input v-model="form.rawMaterials" placeholder="请输入原材料"/>
         </el-form-item>
+        <el-form-item label="物料编码" prop="encode">
+          <el-input v-model="form.encode" placeholder="请输入物料编码"/>
+        </el-form-item>
         <el-form-item label="交货时间" prop="deliveryTime">
           <el-date-picker clearable
                           v-model="form.deliveryTime"
@@ -214,7 +224,7 @@
           <el-input v-model="form.contractAmount" placeholder="请输入合同金额" type="number" />
         </el-form-item>
         <el-form-item label="附件" prop="attachment">
-          <image-upload v-model="form.attachment"/>
+          <file-upload v-model="form.attachment"/>
         </el-form-item>
         <el-form-item label="订单类型" prop="orderType">
           <el-select v-model="form.orderType" placeholder="请选择订单类型">
@@ -260,7 +270,7 @@
 
 
     <!--    审核订单-->
-    <el-dialog :title="dialog.title" v-model="dialog.visible2" width="500px" append-to-body>
+    <el-dialog :title="dialog2.title" v-model="dialog2.visible" width="500px" append-to-body>
       <el-form ref="orderFormRef" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="合同编号" prop="contractNumber">
           <el-input v-model="form.contractNumber" placeholder="请输入合同编号"/>
@@ -274,6 +284,9 @@
         <el-form-item label="原材料" prop="rawMaterials">
           <el-input v-model="form.rawMaterials" placeholder="请输入原材料"/>
         </el-form-item>
+        <el-form-item label="原材料" prop="encode">
+          <el-input v-model="form.encode" placeholder="请输入物料编码"/>
+        </el-form-item>
         <el-form-item label="交货时间" prop="deliveryTime">
           <el-date-picker clearable
                           v-model="form.deliveryTime"
@@ -286,7 +299,7 @@
           <el-input v-model="form.contractAmount" placeholder="请输入合同金额"/>
         </el-form-item>
         <el-form-item label="附件" prop="attachment">
-          <image-upload v-model="form.attachment"/>
+          <fileUpload v-model="form.attachment"/>
         </el-form-item>
         <el-form-item label="订单类型" prop="orderType">
           <el-select v-model="form.orderType" placeholder="请选择订单类型">
@@ -340,12 +353,28 @@ import {listOrder, getOrder, delOrder, addOrder, updateOrder} from '@/api/system
 import {OrderVO, OrderQuery, OrderForm} from '@/api/system/order/types';
 import {listProduct} from '@/api/system/product';
 import {ProductVO} from '@/api/system/product/types';
-import ImagePreview from '@/components/ImagePreview/index.vue';
-import {listHistoryOrderInfo} from '@/api/system/historyOrderInfo';
 import {HistoryOrderInfoVO} from '@/api/system/historyOrderInfo/types';
 import {useRouter} from 'vue-router';
 import UserSelect from '@/components/UserSelect/index.vue';
 import {UserVO} from '@/api/system/user/types';
+import { defineComponent } from 'vue';
+import PdfThumbnail from './PdfThumbnail.vue';
+import fileUpload2 from '@/components/FileUpload/index2.vue';
+
+const defineComponent2 = defineComponent({
+  components: {
+    PdfThumbnail
+  },
+  data() {
+    return {
+      tableData: [
+        { attachmentUrl: '' },
+        // 其他数据...
+      ]
+    };
+  }
+});
+
 
 //经办人窗口
 const userSelectRef1 = ref<InstanceType<typeof UserSelect>>();
@@ -404,6 +433,7 @@ const initFormData: OrderForm = {
   handlerId: undefined,
   remark: undefined,
   rawMaterials: undefined,
+  encode: undefined,
   deliveryTime: undefined,
   contractAmount: undefined,
   attachment: undefined,
@@ -425,6 +455,7 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
     quantity: undefined,
     handlerId: undefined,
     rawMaterials: undefined,
+    encode: undefined,
     contractAmount: undefined,
     reviewerId: undefined,
     reviewStatus: undefined,
@@ -493,7 +524,7 @@ const getOrderInfo = async (row: OrderVO) => {
 const cancel = () => {
   reset();
   dialog.visible = false;
-  dialog.visible2 = false;
+  dialog2.visible = false;
 }
 
 /** 表单重置 */
@@ -550,8 +581,8 @@ const handleAudit = async (row?: OrderVO) => {
   const _orderId = row?.orderId || ids.value[0]
   const res = await getOrder(_orderId);
   Object.assign(form.value, res.data);
-  dialog.visible2 = true;
-  dialog.title = "审核订单";
+  dialog2.visible = true;
+  dialog2.title = "审核订单";
 }
 
 /**
@@ -581,7 +612,7 @@ const submitForm = () => {
       }
       proxy?.$modal.msgSuccess("操作成功");
       dialog.visible = false;
-      dialog.visible2 = false;
+      dialog2.visible = false;
       userSelectCount2.value = 0;
       userSelectCount3.value = 0;
       await getList();
@@ -662,3 +693,16 @@ const shouldShowButton = (row?: OrderVO) => {
 };
 
 </script>
+
+<style scoped>
+.thumbnail-container {
+  cursor: pointer;
+  width: 100px; /* 缩略图宽度 */
+  height: auto;
+}
+
+.thumbnail {
+  width: 100%;
+  height: auto;
+}
+</style>

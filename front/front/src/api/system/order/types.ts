@@ -49,6 +49,10 @@ export interface OrderVO {
    * 原材料
    */
   rawMaterials: string;
+  /**
+   * 物料编码
+   */
+  encode: string;
 
   /**
    * 交货时间
@@ -159,6 +163,10 @@ export interface OrderForm extends BaseEntity {
    * 原材料
    */
   rawMaterials?: string;
+  /**
+   * 物料编码
+   */
+  encode?: string;
 
   /**
    * 交货时间
@@ -254,6 +262,10 @@ export interface OrderQuery extends PageQuery {
    * 原材料
    */
   rawMaterials?: string;
+  /**
+   * 物料编码
+   */
+  encode?: string;
 
   /**
    * 交货时间

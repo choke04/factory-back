@@ -66,6 +66,11 @@ public class JkOrder extends BaseEntity {
     private String rawMaterials;
 
     /**
+     * 物料编码
+     */
+    private String encode;
+
+    /**
      * 交货时间
      */
     private Date deliveryTime;

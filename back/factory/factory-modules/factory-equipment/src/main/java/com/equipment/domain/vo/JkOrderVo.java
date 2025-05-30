@@ -78,6 +78,12 @@ public class JkOrderVo implements Serializable {
     private String rawMaterials;
 
     /**
+     * 物料编码
+     */
+    @ExcelProperty(value = "物料编码")
+    private String encode;
+
+    /**
      * 交货时间
      */
     @ExcelProperty(value = "交货时间")

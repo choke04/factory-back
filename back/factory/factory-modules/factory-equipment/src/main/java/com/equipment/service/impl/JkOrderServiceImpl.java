@@ -122,6 +122,8 @@ public class JkOrderServiceImpl implements IJkOrderService {
         }
         lqw.like(StringUtils.isNotBlank(bo.getContractNumber()), JkOrder::getContractNumber, bo.getContractNumber());
         lqw.like(StringUtils.isNotBlank(bo.getProductName()), JkOrder::getProductName, bo.getProductName());
+        lqw.like(StringUtils.isNotBlank(bo.getEncode()), JkOrder::getEncode, bo.getEncode());
+        lqw.like(StringUtils.isNotBlank(bo.getRawMaterials()), JkOrder::getRawMaterials, bo.getRawMaterials());
         lqw.eq(bo.getQuantity() != null, JkOrder::getQuantity, bo.getQuantity());
         if(bo.getHandlerId() != null){
             String[] handlerIds = bo.getHandlerId().split(",");
@@ -136,7 +138,6 @@ public class JkOrderServiceImpl implements IJkOrderService {
             }
             lqw.apply("("+sql+")");
         }
-        lqw.eq(StringUtils.isNotBlank(bo.getRawMaterials()), JkOrder::getRawMaterials, bo.getRawMaterials());
         lqw.between(params.get("beginDeliveryTime") != null && params.get("endDeliveryTime") != null,
             JkOrder::getDeliveryTime ,params.get("beginDeliveryTime"), params.get("endDeliveryTime"));
         lqw.between(params.get("beginContractAmount") != null && params.get("endContractAmount") != null,

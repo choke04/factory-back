@@ -10,7 +10,6 @@ import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
 
 /**
  * 俊凯-订单业务对象 jk_order
@@ -62,6 +61,11 @@ public class JkOrderBo extends BaseEntity {
      * 原材料
      */
     private String rawMaterials;
+
+    /**
+     * 物料编码
+     */
+    private String encode;
 
     /**
      * 交货时间

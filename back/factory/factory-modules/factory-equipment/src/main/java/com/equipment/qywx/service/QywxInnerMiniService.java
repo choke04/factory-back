@@ -23,8 +23,9 @@ public class QywxInnerMiniService {
 
     private static final Logger logger = LoggerFactory.getLogger(QywxInnerMiniService.class);
 
-    private static String AGENT_SECRET  = "NqgSZXI33Kspvk42LUlOnTOj8Lykl_qka_BhHz8JnpY";
-    private static String CORP_ID  = "ww0fff57725799f64a";
+    private String AGENT_SECRET = "NqgSZXI33Kspvk42LUlOnTOj8Lykl_qka_BhHz8JnpY";
+
+    private String CORP_ID = "ww0fff57725799f64a";
 
     public Map getOauthUser(String corpId, String code) {
         // 1.通过corpId获取AccessToken
@@ -81,7 +82,7 @@ public class QywxInnerMiniService {
         return result;
     }
 
-    public String getAccessToken() {
+    public String getAccessToken( ) {
         String result = "";
         //先查询是否有token
         String json = RedisUtils.getCacheObject(CacheNames.QYWX_TOKEN);
@@ -90,8 +91,6 @@ public class QywxInnerMiniService {
             return result;
         }
         String accessTokenUrl = String.format(QywxInnerConfig.MINI_ACCESS_TOKEN_URL, CORP_ID, AGENT_SECRET);
-//        String accessTokenUrl = String.format(QywxInnerConfig.MINI_ACCESS_TOKEN_URL, "ww0fff57725799f64a", "NqgSZXI33Kspvk42LUlOnTOj8Lykl_qka_BhHz8JnpY");
-//        System.out.println(accessTokenUrl);
         Map response = RestUtils.get(accessTokenUrl);
 
         //获取错误日志
@@ -106,6 +105,7 @@ public class QywxInnerMiniService {
         }
         return result;
     }
+
 
     //获取部门列表
     public List<QywxInnerDepartment> getDepartmentList(String accessToken, String deptId) {
