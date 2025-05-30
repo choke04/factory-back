@@ -1,0 +1,95 @@
+package com.equipment.domain.vo;
+
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
+import com.alibaba.excel.annotation.ExcelProperty;
+import com.equipment.common.excel.annotation.ExcelDictFormat;
+import com.equipment.common.excel.convert.ExcelDictConvert;
+import com.equipment.domain.JkOrder;
+import io.github.linpeilie.annotations.AutoMapper;
+import lombok.Data;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.Date;
+
+
+/**
+ * 俊凯-订单视图对象 jk_order
+ *
+ * @author xzl
+ * @date 2025-05-14
+ */
+@Data
+@ExcelIgnoreUnannotated
+@AutoMapper(target = JkOrder.class)
+public class JkOrderImportVo implements Serializable {
+
+    /**
+     * 合同编号
+     */
+    @ExcelProperty(value = "合同编号")
+    private String contractNumber;
+
+    /**
+     * 商品名称
+     */
+    @ExcelProperty(value = "商品名称")
+    private String productName;
+
+    /**
+     * 数量
+     */
+    @ExcelProperty(value = "订单数量")
+    private Long quantity;
+
+    /**
+     * 发货数量
+     */
+    @ExcelProperty(value = "发货数量")
+    private Long shipmentsNumber;
+
+    /**
+     * 经办人
+     */
+    @ExcelProperty(value = "经办人")
+    private String handlerName;
+
+    /**
+     * 原材料
+     */
+    @ExcelProperty(value = "原材料")
+    private String rawMaterials;
+
+    /**
+     * 物料编码
+     */
+    @ExcelProperty(value = "物料编码")
+    private String encode;
+
+    /**
+     * 交货时间
+     */
+    @ExcelProperty(value = "交货时间")
+    private Date deliveryTime;
+
+    /**
+     * 合同金额
+     */
+    @ExcelProperty(value = "合同金额")
+    private BigDecimal contractAmount;
+
+    /**
+     * 订单类型：1自制；2外协
+     */
+    @ExcelProperty(value = "订单类型", converter = ExcelDictConvert.class)
+    @ExcelDictFormat(dictType = "order_type")
+    private Long orderType;
+
+    /**
+     * 备注
+     */
+    @ExcelProperty(value = "备注")
+    private String remark;
+
+}

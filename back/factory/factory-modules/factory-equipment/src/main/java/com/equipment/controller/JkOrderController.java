@@ -1,19 +1,23 @@
 package com.equipment.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 
-import cn.dev33.satoken.annotation.SaIgnore;
+import com.equipment.common.core.utils.MapstructUtils;
 import com.equipment.common.excel.utils.ExcelUtil;
 import com.equipment.common.idempotent.annotation.RepeatSubmit;
 import com.equipment.common.log.annotation.Log;
 import com.equipment.common.log.enums.BusinessType;
 import com.equipment.common.satoken.utils.LoginHelper;
 import com.equipment.common.web.core.BaseController;
+import com.equipment.domain.JkOrder;
+import com.equipment.domain.vo.JkOrderImportVo;
 import com.equipment.service.IJkOrderService;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
 
@@ -24,6 +28,7 @@ import com.equipment.common.core.validate.EditGroup;
 import com.equipment.domain.vo.JkOrderVo;
 import com.equipment.domain.bo.JkOrderBo;
 import com.equipment.common.mybatis.core.page.TableDataInfo;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 俊凯-订单
@@ -66,6 +71,35 @@ public class JkOrderController extends BaseController {
     public void export(JkOrderBo bo, HttpServletResponse response) {
         List<JkOrderVo> list = jkOrderService.queryList(bo);
         ExcelUtil.exportExcel(list, "俊凯-订单", JkOrderVo.class, response);
+    }
+
+    /**
+     * 获取导入模板
+     */
+    @SaCheckPermission("system:order:export")
+    @PostMapping("/importTemplate")
+    public void importTemplate(HttpServletResponse response) {
+        ExcelUtil.exportExcel(new ArrayList<>(), "订单数据", JkOrderImportVo.class, response);
+    }
+
+
+    /**
+     * 导入数据
+     *
+     * @param file          导入文件
+     */
+    @SaCheckPermission("system:order:export")
+    @PostMapping(value = "/importData", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public R<Void> importData(@RequestPart("file") MultipartFile file ) throws Exception {
+        List<JkOrderImportVo> result = ExcelUtil.importExcel(file.getInputStream(), JkOrderImportVo.class);
+        int count = 0;
+        for (JkOrderImportVo vo : result) {
+            JkOrderBo bo = MapstructUtils.convert(vo, JkOrderBo.class);
+            if(jkOrderService.insertByBo(bo)){
+                count++;
+            }
+        }
+        return R.ok("成功导入【"+count+"】条订单！！");
     }
 
     /**

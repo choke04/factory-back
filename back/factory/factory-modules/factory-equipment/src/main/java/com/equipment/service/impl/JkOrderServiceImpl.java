@@ -258,6 +258,10 @@ public class JkOrderServiceImpl implements IJkOrderService {
         if (StringUtils.isNotEmpty(entity.getHandlerId())) {
             entity.setHandlerName(userService.appendUserName(entity.getHandlerId()));
         }
+        //设置默认审核人
+        if(StringUtils.isEmpty(entity.getReviewerId())){
+            entity.setReviewerId("3");
+        }
         //将reviewerId拼接
         if (StringUtils.isNotEmpty(entity.getReviewerId())) {
             entity.setReviewer(userService.appendUserName(entity.getReviewerId()));

@@ -31,7 +31,6 @@ public class JkOrderVo implements Serializable {
     /**
      * 订单ID
      */
-    @ExcelProperty(value = "订单ID")
     private Long orderId;
 
     /**
@@ -49,10 +48,11 @@ public class JkOrderVo implements Serializable {
     /**
      * 数量
      */
-    @ExcelProperty(value = "数量")
+    @ExcelProperty(value = "订单数量")
     private Long quantity;
+
     /**
-     * 数量
+     * 发货数量
      */
     @ExcelProperty(value = "发货数量")
     private Long shipmentsNumber;
