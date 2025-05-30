@@ -23,12 +23,34 @@
     <el-card shadow="never" style="height: 78vh; overflow-y: auto">
       <el-form ref="agentFormRef" v-loading="loading" :disabled="routeParams.type === 'view'" :model="form"
                :rules="rules" label-width="100px">
-        <el-form-item label="申请数量" prop="applicantNum">
-          <el-input v-model="form.applicantNum" placeholder="请输入申请数量"/>
-        </el-form-item>
-        <el-form-item label="申请流程" prop="historySchemeId">
-          <el-input v-model="form.historySchemeName" placeholder="请输入申请流程" readonly/>
-        </el-form-item>
+        <el-row :gutter="20">
+          <el-col :span="7">
+            <el-form-item label="申请数量" prop="applicantNum">
+              <el-input v-model="form.applicantNum" placeholder="请输入申请数量"></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="7">
+            <el-form-item label="单件重量" prop="applicantWeight">
+              <el-input v-model="form.applicantWeight" placeholder="请输入单件重量">
+                <template #suffix>公斤</template>
+              </el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="7">
+            <el-form-item label="总重量" prop="applicantTotalWeight">
+              <el-input :value="applicantTotalWeight" readonly>
+                <template #suffix>公斤</template>
+              </el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="7">
+            <el-form-item label="申请流程" prop="historySchemeId">
+              <el-input v-model="form.historySchemeName" placeholder="请输入申请流程" readonly/>
+            </el-form-item>
+          </el-col>
+        </el-row>
         <el-form-item label="申请凭证" prop="applicantOssId">
           <image-upload v-model="form.applicantOssId"/>
         </el-form-item>
@@ -38,17 +60,17 @@
     <submitVerify ref="submitVerifyRef" :task-variables="taskVariables" @submit-callback="submitCallback"/>
     <!-- 审批记录 -->
     <approvalRecord ref="approvalRecordRef"/>
-    <el-dialog v-model="dialogVisible.visible" :title="dialogVisible.title" :before-close="handleClose" width="500">
-      <el-select v-model="flowCode" placeholder="Select" style="width: 240px">
-        <el-option v-for="item in flowCodeOptions" :key="item.value" :label="item.label" :value="item.value"/>
-      </el-select>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="handleClose">取消</el-button>
-          <el-button type="primary" @click="submitFlow()"> 确认</el-button>
-        </div>
-      </template>
-    </el-dialog>
+    <!--    <el-dialog v-model="dialogVisible.visible" :title="dialogVisible.title" :before-close="handleClose" width="500">-->
+    <!--      <el-select v-model="flowCode" placeholder="Select" style="width: 240px">-->
+    <!--        <el-option v-for="item in flowCodeOptions" :key="item.value" :label="item.label" :value="item.value"/>-->
+    <!--      </el-select>-->
+    <!--      <template #footer>-->
+    <!--        <div class="dialog-footer">-->
+    <!--          <el-button @click="handleClose">取消</el-button>-->
+    <!--          <el-button type="primary" @click="submitFlow()"> 确认</el-button>-->
+    <!--        </div>-->
+    <!--      </template>-->
+    <!--    </el-dialog>-->
   </div>
 </template>
 
@@ -71,28 +93,6 @@ const buttonLoading = ref(false);
 const loading = ref(true);
 //路由参数
 const routeParams = ref<Record<string, any>>({});
-const flowCodeOptions = [
-  {
-    value: 'leave1',
-    label: '请假申请-普通'
-  },
-  {
-    value: 'leave2',
-    label: '请假申请-排他网关'
-  },
-  {
-    value: 'leave3',
-    label: '请假申请-并行网关'
-  },
-  {
-    value: 'leave4',
-    label: '请假申请-会签'
-  },
-  {
-    value: 'leave5',
-    label: '请假申请-并行会签网关'
-  }
-];
 const flowCode = ref<string>('');
 
 
@@ -145,7 +145,16 @@ const data = reactive<PageData<AgentInfoForm, AgentInfoQuery>>({
     applicantId: [{required: true, message: '主键不能为空', trigger: 'blur'}],
     historySchemeId: [{required: true, message: '申请流程不能为空', trigger: 'blur'}],
     applicantNum: [{required: true, message: '申请数量不能为空', trigger: 'blur'}],
+    applicantWeight: [{required: true, message: '单件重量不能为空', trigger: 'blur'}],
     applicantOssId: [{required: true, message: '请输入申请凭证', trigger: 'blur'}]
+  }
+});
+
+const applicantTotalWeight = computed(() => {
+  if (form.value.applicantNum !== undefined && form.value.applicantWeight !== undefined) {
+    return form.value.applicantNum * form.value.applicantWeight;
+  } else {
+    return null;
   }
 });
 

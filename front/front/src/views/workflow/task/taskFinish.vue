@@ -1,6 +1,7 @@
 <template>
   <div class="p-2">
-    <transition :enter-active-class="proxy?.animate.searchAnimate.enter" :leave-active-class="proxy?.animate.searchAnimate.leave">
+    <transition :enter-active-class="proxy?.animate.searchAnimate.enter"
+                :leave-active-class="proxy?.animate.searchAnimate.leave">
       <div v-show="showSearch" class="mb-[10px]">
         <el-card shadow="hover">
           <el-form v-show="showSearch" ref="queryFormRef" :model="queryParams" :inline="true">
@@ -28,12 +29,14 @@
     <el-card shadow="hover">
       <template #header>
         <el-row :gutter="10" class="mb8">
+          <el-button type="warning" plain icon="Download" @click="handleExport">
+            导出
+          </el-button>
           <right-toolbar v-model:show-search="showSearch" @query-table="handleQuery"></right-toolbar>
         </el-row>
       </template>
-
       <el-table v-loading="loading" border :data="taskList" @selection-change="handleSelectionChange">
-        <el-table-column type="selection" width="55" align="center" />
+        <el-table-column type="selection" width="55" align="center"/>
         <el-table-column align="center" prop="contractNumber" label="合同编号"></el-table-column>
         <el-table-column align="center" prop="productName" label="产品名称"></el-table-column>
         <el-table-column :show-overflow-tooltip="true" prop="schemeName" align="center"
@@ -79,23 +82,24 @@
       />
     </el-card>
     <!-- 申请人 -->
-    <UserSelect ref="userSelectRef" :multiple="true" :data="selectUserIds" @confirm-call-back="userSelectCallBack"></UserSelect>
+    <UserSelect ref="userSelectRef" :multiple="true" :data="selectUserIds"
+                @confirm-call-back="userSelectCallBack"></UserSelect>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { pageByTaskFinish } from '@/api/workflow/task';
-import { TaskQuery, FlowTaskVO } from '@/api/workflow/task/types';
+import {pageByTaskFinish} from '@/api/workflow/task';
+import {TaskQuery, FlowTaskVO} from '@/api/workflow/task/types';
 import workflowCommon from '@/api/workflow/workflowCommon';
-import { RouterJumpVo } from '@/api/workflow/workflowCommon/types';
+import {RouterJumpVo} from '@/api/workflow/workflowCommon/types';
 //审批记录组件
 const queryFormRef = ref<ElFormInstance>();
-const { proxy } = getCurrentInstance() as ComponentInternalInstance;
-const { wf_business_status } = toRefs<any>(proxy?.useDict('wf_business_status'));
-const { wf_task_status } = toRefs<any>(proxy?.useDict('wf_task_status'));
+const {proxy} = getCurrentInstance() as ComponentInternalInstance;
+const {wf_business_status} = toRefs<any>(proxy?.useDict('wf_business_status'));
+const {wf_task_status} = toRefs<any>(proxy?.useDict('wf_task_status'));
 import UserSelect from '@/components/UserSelect';
-import { ref } from 'vue';
-import { UserVO } from '@/api/system/user/types';
+import {ref} from 'vue';
+import {UserVO} from '@/api/system/user/types';
 
 const userSelectRef = ref<InstanceType<typeof UserSelect>>();
 // 遮罩层
@@ -176,6 +180,18 @@ const userSelectCallBack = (data: UserVO[]) => {
     queryParams.value.createByIds = selectUserIds.value;
   }
 };
+
+/** 导出按钮操作 */
+const handleExport = () => {
+  proxy?.download(
+    '/workflow/task/listByTaskFinish',
+    {
+      ...queryParams.value
+    },
+    `我的已办_${new Date().getTime()}.xlsx`
+  );
+};
+
 onMounted(() => {
   getFinishList();
 });

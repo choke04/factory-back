@@ -65,11 +65,11 @@
                 ></el-option>
               </el-select>
             </el-form-item>
-            <el-form-item label="生产状态" prop="productionStatus">
-              <el-select v-model="queryParams.productionStatus" placeholder="请选择生产状态" clearable>
-                <el-option v-for="dict in production_status" :key="dict.value" :label="dict.label" :value="dict.value"/>
-              </el-select>
-            </el-form-item>
+<!--            <el-form-item label="生产状态" prop="productionStatus">-->
+<!--              <el-select v-model="queryParams.productionStatus" placeholder="请选择生产状态" clearable>-->
+<!--                <el-option v-for="dict in production_status" :key="dict.value" :label="dict.label" :value="dict.value"/>-->
+<!--              </el-select>-->
+<!--            </el-form-item>-->
             <el-form-item>
               <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
               <el-button icon="Refresh" @click="resetQuery">重置</el-button>
@@ -159,11 +159,7 @@
           </template>
         </el-table-column>
         <el-table-column label="生产类型" align="center" prop="productionTypeName"/>
-        <el-table-column label="生产状态" align="center" prop="productionStatus">
-          <template #default="scope">
-            <dict-tag :options="production_status" :value="scope.row.productionStatus"/>
-          </template>
-        </el-table-column>
+        <el-table-column label="生产状态" align="center" prop="productionStatus"/>
         <el-table-column label="备注" align="center" prop="remark"/>
         <!-- <el-table-column label="附件_url" align="center" prop="attachmentUrl" /> -->
         <el-table-column label="操作" align="center" width="150">
