@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import java.io.Serial;
@@ -38,6 +39,11 @@ public class JkAgentInfo extends BaseEntity {
      * 申请数量
      */
     private Integer applicantNum;
+
+    /**
+     * 单件重量
+     */
+    private BigDecimal applicantWeight;
 
     /**
      * 申请凭证

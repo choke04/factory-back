@@ -12,6 +12,7 @@
         SELECT *
         FROM (SELECT DISTINCT jai.applicant_id,
                               jai.applicant_num,
+                              jai.applicant_weight,
                               jai.applicant_oss_id,
                               jai.history_scheme_id,
                               jh.scheme_name,
@@ -60,6 +61,7 @@
             select
                 jai.applicant_id,
                 jai.applicant_num,
+                jai.applicant_weight,
                 jai.applicant_oss_id,
                 jai.history_scheme_id,
                 jh.scheme_name,
@@ -134,5 +136,61 @@
                and d.del_flag = '0'
             ) t
         ${ew.getCustomSqlSegment}
+    </select>
+    <select id="getFinishTaskList" resultType="com.equipment.workflow.domain.vo.FlowHisTaskExportVo">
+        select *
+        from (select jai.applicant_id,
+                     jai.applicant_num,
+                     jai.applicant_weight,
+                     jai.applicant_oss_id,
+                     jai.history_scheme_id,
+                     jh.scheme_name,
+                     jo.contract_number,
+                     jo.order_id,
+                     jo.product_name,
+                     a.id,
+                     a.node_code,
+                     a.node_name,
+                     a.cooperate_type,
+                     a.approver,
+                     su1.nick_name as approve_name,
+                     a.collaborator,
+                     a.node_type,
+                     a.target_node_code,
+                     a.target_node_name,
+                     a.definition_id,
+                     a.instance_id,
+                     a.flow_status flow_task_status,
+                     a.message,
+                     a.ext,
+                     a.create_time,
+                     a.update_time,
+                     a.tenant_id,
+                     a.form_custom,
+                     a.form_path,
+                     b.flow_status,
+                     b.business_id,
+                     b.create_by,
+                     su0.nick_name as create_by_name,
+                     c.flow_name,
+                     c.flow_code,
+                     c.category,
+                     c.version
+              from flow_his_task a
+                       left join flow_instance b on a.instance_id = b.id
+                       left join flow_definition c on a.definition_id = c.id
+                       LEFT JOIN jk_agent_info jai ON jai.applicant_id = b.business_id :: BIGINT
+                       LEFT JOIN sys_user su0 ON su0.user_id = b.create_by:: BIGINT
+                       LEFT JOIN sys_user su1 ON su1.user_id = a.approver:: BIGINT
+                    LEFT JOIN jk_history_order_info jh
+              ON jh.history_id = jai.history_scheme_id
+                  LEFT JOIN jk_order jo ON jh.order_id = jo.order_id
+              where a.del_flag ='0'
+                and b.del_flag = '0'
+                and c.del_flag = '0'
+                and a.node_type in ('1'
+                  , '3'
+                  , '4')) t
+            ${ew.getCustomSqlSegment}
     </select>
 </mapper>

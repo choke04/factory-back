@@ -12,6 +12,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.equipment.domain.vo.JkHistoryOrderInfoVo;
 import com.equipment.service.IJkHistoryOrderInfoService;
 import com.equipment.workflow.common.enums.HandlerEnum;
+import com.equipment.workflow.domain.vo.FlowHisTaskExportVo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import com.equipment.common.core.domain.dto.StartProcessReturnDTO;
@@ -371,6 +372,21 @@ public class FlwTaskServiceImpl implements IFlwTaskService {
         queryWrapper.orderByDesc("t.create_time").orderByDesc("t.update_time");
         Page<FlowHisTaskVo> page = flwTaskMapper.getListFinishTask(pageQuery.build(), queryWrapper);
         return TableDataInfo.build(page);
+    }
+    /**
+     * 查询当前用户的已办任务
+     *
+     * @param flowTaskBo 参数
+     */
+    @Override
+    public List<FlowHisTaskExportVo> listByTaskFinish(FlowTaskBo flowTaskBo) {
+        QueryWrapper<FlowTaskBo> queryWrapper = buildQueryWrapper(flowTaskBo);
+        queryWrapper.eq("t.node_type", NodeType.BETWEEN.getKey());
+        queryWrapper.in("t.approver", LoginHelper.getUserIdStr());
+        queryWrapper.apply(StringUtils.isNotEmpty(flowTaskBo.getContractNumber()) ,"contract_number like '%"+flowTaskBo.getContractNumber()+"%'");
+        queryWrapper.apply(StringUtils.isNotEmpty(flowTaskBo.getProductName()),"product_name like '%"+flowTaskBo.getProductName()+"%'");
+        queryWrapper.orderByDesc("t.create_time").orderByDesc("t.update_time");
+        return flwTaskMapper.getFinishTaskList(queryWrapper);
     }
 
     /**

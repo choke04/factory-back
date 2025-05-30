@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Constants;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.equipment.workflow.domain.vo.FlowHisTaskExportVo;
 import org.apache.ibatis.annotations.Param;
 import com.equipment.workflow.domain.bo.FlowTaskBo;
 import com.equipment.workflow.domain.vo.FlowHisTaskVo;
@@ -45,6 +46,7 @@ public interface FlwTaskMapper {
      * @return 结果
      */
     Page<FlowHisTaskVo> getListFinishTask(@Param("page") Page<FlowTaskVo> page, @Param(Constants.WRAPPER) Wrapper<FlowTaskBo> queryWrapper);
+    List<FlowHisTaskExportVo> getFinishTaskList(@Param(Constants.WRAPPER) Wrapper<FlowTaskBo> queryWrapper);
 
     /**
      * 查询当前用户的抄送

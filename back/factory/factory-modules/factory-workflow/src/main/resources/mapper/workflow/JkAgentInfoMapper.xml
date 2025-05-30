@@ -8,6 +8,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         SELECT jai.applicant_id,
                jai.history_scheme_id,
                jai.applicant_num,
+               jai.applicant_weight,
                jai.applicant_oss_id,
                jai.applicant_oss_url,
                jai.applicant_time,
@@ -25,6 +26,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                product_name,
                applicant_id,
                applicant_num,
+               applicant_weight,
                applicant_oss_id,
                history_scheme_id,
                scheme_name,
@@ -51,6 +53,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                category
         FROM (SELECT jai.applicant_id,
                      jai.applicant_num,
+                     jai.applicant_weight,
                      jai.applicant_oss_id,
                      jai.history_scheme_id,
                      jai.audit_oss_id,

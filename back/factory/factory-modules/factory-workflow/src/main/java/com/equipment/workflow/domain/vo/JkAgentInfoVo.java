@@ -1,6 +1,8 @@
 package com.equipment.workflow.domain.vo;
 
 import com.equipment.common.translation.constant.TransConstant;
+
+import java.math.BigDecimal;
 import java.util.Date;
 import com.equipment.common.translation.annotation.Translation;
 import com.equipment.workflow.domain.JkAgentInfo;
@@ -44,6 +46,18 @@ public class JkAgentInfoVo implements Serializable {
      */
     @ExcelProperty(value = "申请数量")
     private Integer applicantNum;
+
+    /**
+     * 单件重量
+     */
+    @ExcelProperty(value = "单件重量")
+    private BigDecimal applicantWeight;
+
+    /**
+     * 总重量
+     */
+    @ExcelProperty(value = "总重量")
+    private BigDecimal applicantTotalWeight;
 
     /**
      * 申请凭证

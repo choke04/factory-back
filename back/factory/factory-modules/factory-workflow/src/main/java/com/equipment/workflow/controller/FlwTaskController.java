@@ -1,5 +1,9 @@
 package com.equipment.workflow.controller;
 
+import com.equipment.common.excel.utils.ExcelUtil;
+import com.equipment.domain.vo.JkOrderVo;
+import com.equipment.workflow.domain.vo.FlowHisTaskExportVo;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import com.equipment.common.core.domain.R;
 import com.equipment.common.core.domain.dto.StartProcessReturnDTO;
@@ -22,6 +26,8 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+
+import static kotlin.reflect.jvm.internal.impl.builtins.StandardNames.FqNames.list;
 
 /**
  * 任务管理 控制层
@@ -83,6 +89,18 @@ public class FlwTaskController extends BaseController {
     @GetMapping("/pageByTaskFinish")
     public TableDataInfo<FlowHisTaskVo> pageByTaskFinish(FlowTaskBo flowTaskBo, PageQuery pageQuery) {
         return flwTaskService.pageByTaskFinish(flowTaskBo, pageQuery);
+    }
+
+    /**
+     * 查询当前用户的已办任务
+     *
+     * @param flowTaskBo 参数
+     */
+
+    @PostMapping("/listByTaskFinish")
+    public void listByTaskFinish(FlowTaskBo flowTaskBo, HttpServletResponse response) {
+        List<FlowHisTaskExportVo> flowHisTaskVos = flwTaskService.listByTaskFinish(flowTaskBo);
+        ExcelUtil.exportExcel(flowHisTaskVos, "俊凯-我的已办", FlowHisTaskExportVo.class, response);
     }
 
     /**

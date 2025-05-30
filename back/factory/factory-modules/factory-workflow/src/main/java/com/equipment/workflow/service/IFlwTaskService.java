@@ -4,6 +4,7 @@ import com.equipment.common.core.domain.dto.StartProcessReturnDTO;
 import com.equipment.common.core.domain.dto.UserDTO;
 import com.equipment.common.mybatis.core.page.PageQuery;
 import com.equipment.common.mybatis.core.page.TableDataInfo;
+import com.equipment.workflow.domain.vo.FlowHisTaskExportVo;
 import org.dromara.warm.flow.core.entity.Node;
 import org.dromara.warm.flow.orm.entity.FlowHisTask;
 import org.dromara.warm.flow.orm.entity.FlowNode;
@@ -55,6 +56,7 @@ public interface IFlwTaskService {
      * @return 结果
      */
     TableDataInfo<FlowHisTaskVo> pageByTaskFinish(FlowTaskBo flowTaskBo, PageQuery pageQuery);
+    List<FlowHisTaskExportVo> listByTaskFinish(FlowTaskBo flowTaskBo);
 
     /**
      * 查询待办任务

@@ -1,5 +1,7 @@
 package com.equipment.workflow.domain.vo;
 
+import com.alibaba.excel.annotation.ExcelProperty;
+import com.equipment.common.excel.annotation.ExcelDictFormat;
 import lombok.Data;
 import com.equipment.common.core.utils.DateUtils;
 import com.equipment.common.translation.annotation.Translation;
@@ -33,14 +35,17 @@ public class FlowHisTaskVo implements Serializable {
     /**
      * 订单合同编号
      */
+    @ExcelProperty(value = "合同编号", index = 0)
     private String contractNumber;
     /**
      * 订单名称
      */
+    @ExcelProperty(value = "产品名称", index = 1)
     private String productName;
     /**
      * 申请数量
      */
+    @ExcelProperty(value = "申请数量", index = 3)
     private Integer applicantNum;
     /**
      * 申请附件
@@ -54,6 +59,7 @@ public class FlowHisTaskVo implements Serializable {
     /**
      * 任务名称
      */
+    @ExcelProperty(value = "任务名称", index = 2)
     private String schemeName;
     /**
      * 任务id
@@ -66,6 +72,7 @@ public class FlowHisTaskVo implements Serializable {
     /**
      * 创建时间
      */
+    @ExcelProperty(value = "创建时间" , index = 9)
     private Date createTime;
 
     /**
@@ -152,6 +159,7 @@ public class FlowHisTaskVo implements Serializable {
      * 审批者
      */
     @Translation(type = TransConstant.USER_ID_TO_NICKNAME, mapper = "approver")
+    @ExcelProperty(value = "审批人" , index = 5)
     private String approveName;
 
     /**
@@ -172,11 +180,15 @@ public class FlowHisTaskVo implements Serializable {
     /**
      * 流程状态
      */
+    @ExcelProperty(value = "流程状态" , index = 6)
+    @ExcelDictFormat(readConverterExp = "waiting=待审核,finish=已完成")
     private String flowStatus;
 
     /**
      * 任务状态
      */
+    @ExcelProperty(value = "任务状态" , index = 7)
+    @ExcelDictFormat(readConverterExp = "pass=通过,cancel=撤销")
     private String flowTaskStatus;
 
     /**
@@ -187,6 +199,7 @@ public class FlowHisTaskVo implements Serializable {
     /**
      * 审批意见
      */
+    @ExcelProperty(value = "审批意见" , index = 8)
     private String message;
 
     /**
@@ -203,6 +216,7 @@ public class FlowHisTaskVo implements Serializable {
      * 申请人
      */
     @Translation(type = TransConstant.USER_ID_TO_NICKNAME, mapper = "createBy")
+    @ExcelProperty(value = "申请人" , index = 4)
     private String createByName;
 
     /**
