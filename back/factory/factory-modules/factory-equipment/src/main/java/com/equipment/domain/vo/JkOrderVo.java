@@ -52,6 +52,12 @@ public class JkOrderVo implements Serializable {
     private Long quantity;
 
     /**
+     * 单个重量
+     */
+    @ExcelProperty(value = "单个重量")
+    private Long weight;
+
+    /**
      * 发货数量
      */
     @ExcelProperty(value = "发货数量")
@@ -63,13 +69,9 @@ public class JkOrderVo implements Serializable {
     @ExcelProperty(value = "经办人")
 
     private String handlerName;
+
     private String handlerId;
 
-    /**
-     * 备注
-     */
-    @ExcelProperty(value = "备注")
-    private String remark;
 
     /**
      * 原材料
@@ -98,7 +100,6 @@ public class JkOrderVo implements Serializable {
     /**
      * 附件id
      */
-    @ExcelProperty(value = "附件id")
     private String attachment;
 
     /**
@@ -124,7 +125,7 @@ public class JkOrderVo implements Serializable {
     /**
      * 订单类型：1自制；2外协
      */
-    @ExcelProperty(value = "订单类型：1自制；2外协", converter = ExcelDictConvert.class)
+    @ExcelProperty(value = "订单类型", converter = ExcelDictConvert.class)
     @ExcelDictFormat(dictType = "order_type")
     private Long orderType;
 
@@ -143,8 +144,14 @@ public class JkOrderVo implements Serializable {
     /**
      * 附件_url
      */
-    @ExcelProperty(value = "附件_url")
+    @ExcelProperty(value = "附件")
     private String attachmentUrl;
+
+    /**
+     * 备注
+     */
+    @ExcelProperty(value = "备注")
+    private String remark;
 
     /**
      * 开票金额

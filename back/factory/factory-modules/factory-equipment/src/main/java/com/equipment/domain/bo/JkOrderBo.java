@@ -44,6 +44,7 @@ public class JkOrderBo extends BaseEntity {
      */
     @NotNull(message = "数量不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long quantity;
+
     private Long shipmentsNumber;
 
     /**
@@ -127,6 +128,11 @@ public class JkOrderBo extends BaseEntity {
      * 附件_url
      */
     private String attachmentUrl;
+
+    /**
+     * 单个重量
+     */
+    private Long weight;
 
 
 }

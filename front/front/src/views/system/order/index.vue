@@ -678,7 +678,7 @@ const handleDelete = async (row?: OrderVO) => {
 const handleExport = () => {
   proxy?.download('system/order/export', {
     ...queryParams.value
-  }, `order_${new Date().getTime()}.xlsx`)
+  }, `导出订单_${new Date().getTime()}.xlsx`)
 }
 onMounted(() => {
   getList();
@@ -764,7 +764,7 @@ const handleImport = () => {
 
 /** 下载模板操作 */
 const importTemplate = () => {
-  proxy?.download('system/order/importTemplate', {}, `order_template_${new Date().getTime()}.xlsx`);
+  proxy?.download('system/order/importTemplate', {}, `订单模板_${new Date().getTime()}.xlsx`);
 };
 
 

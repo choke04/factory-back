@@ -2,13 +2,13 @@ package com.equipment.domain.vo;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.format.DateTimeFormat;
 import com.equipment.common.excel.annotation.ExcelDictFormat;
 import com.equipment.common.excel.convert.ExcelDictConvert;
 import com.equipment.domain.JkOrder;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
-import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
@@ -44,15 +44,16 @@ public class JkOrderImportVo implements Serializable {
     private Long quantity;
 
     /**
-     * 发货数量
+     * 单个重量
      */
-    @ExcelProperty(value = "发货数量")
-    private Long shipmentsNumber;
+    @ExcelProperty(value = "单个重量")
+    private Long weight;
+
 
     /**
      * 经办人
      */
-    @ExcelProperty(value = "经办人")
+
     private String handlerName;
 
     /**
@@ -70,6 +71,7 @@ public class JkOrderImportVo implements Serializable {
     /**
      * 交货时间
      */
+    @DateTimeFormat("yyyy-mm-dd")
     @ExcelProperty(value = "交货时间")
     private Date deliveryTime;
 

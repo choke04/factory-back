@@ -1,5 +1,6 @@
 package com.equipment.domain;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import com.equipment.common.mybatis.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
@@ -130,5 +131,10 @@ public class JkOrder extends BaseEntity {
      * 付款截止时间
      */
     private Date payMoneyTime;
+
+    /**
+     * 单个重量
+     */
+    private Long weight;
 
 }

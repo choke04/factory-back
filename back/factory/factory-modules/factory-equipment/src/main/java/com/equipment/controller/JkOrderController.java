@@ -94,7 +94,23 @@ public class JkOrderController extends BaseController {
         List<JkOrderImportVo> result = ExcelUtil.importExcel(file.getInputStream(), JkOrderImportVo.class);
         int count = 0;
         for (JkOrderImportVo vo : result) {
-            JkOrderBo bo = MapstructUtils.convert(vo, JkOrderBo.class);
+            JkOrderBo bo = new JkOrderBo();
+            bo.setContractNumber(vo.getContractNumber());
+            bo.setProductName(vo.getProductName());
+            if(vo.getOrderType()!=null) {
+                bo.setOrderType(vo.getOrderType());
+            }else {
+                bo.setOrderType(1L);
+            }
+            bo.setRemark(vo.getRemark());
+            bo.setOrderStatus(1L);
+            bo.setContractAmount(vo.getContractAmount());
+            bo.setDeliveryTime(vo.getDeliveryTime());
+            bo.setEncode(vo.getEncode());
+            bo.setRawMaterials(vo.getRawMaterials());
+            bo.setWeight(vo.getWeight());
+            bo.setQuantity(vo.getQuantity());
+
             if(jkOrderService.insertByBo(bo)){
                 count++;
             }
