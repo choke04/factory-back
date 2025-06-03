@@ -1,1 +1,0 @@
-<view class="{{['card', 'data-v-15aaba1a', e]}}" bindtap="{{f}}"><image class="img data-v-15aaba1a" src="{{a}}"/><view class="right data-v-15aaba1a"><view class="title data-v-15aaba1a">{{b}}</view><view class="subTitle data-v-15aaba1a">{{c}}</view><view class="price data-v-15aaba1a">￥ {{d}}</view></view></view>

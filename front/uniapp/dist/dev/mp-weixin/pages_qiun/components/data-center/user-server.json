@@ -1,7 +1,0 @@
-{
-  "component": true,
-  "usingComponents": {
-    "progress-bar": "../progress-bar/progress-bar",
-    "qiun-data-charts": "../../../components/qiun-data-charts/components/qiun-data-charts/qiun-data-charts"
-  }
-}

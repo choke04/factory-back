@@ -1,1 +1,0 @@
-"use strict";const t=require("../../utils/request.js");function u(e){return t.request({url:"/xcj/equip/listall",method:"get",params:e})}function i(e){return t.request({url:`/xcj/equip/${e}`,method:"get"})}exports.equipInfo=i;exports.equipList=u;

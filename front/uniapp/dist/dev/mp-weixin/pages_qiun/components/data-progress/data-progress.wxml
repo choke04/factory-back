@@ -1,1 +1,0 @@
-<view class="column"><view wx:for="{{a}}" wx:for-item="item" wx:key="f" class="{{['row', 'font-small', 'progress', d]}}"><text class="title">{{item.a}}</text><view class="body"><view class="number">{{item.b}}{{item.c}} [{{item.d}}%]</view><progress percent="{{item.e}}" backgroundColor="#C9C9C9" border-radius="{{b}}" color="{{c}}" stroke-width="16"/></view></view></view>

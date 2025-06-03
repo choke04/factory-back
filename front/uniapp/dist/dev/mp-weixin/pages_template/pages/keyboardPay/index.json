@@ -1,9 +1,0 @@
-{
-  "navigationBarTitleText": "keyboardPay 自定义键盘支付",
-  "usingComponents": {
-    "u-icon": "../../../node-modules/uview-plus/components/u-icon/u-icon",
-    "u-button": "../../../node-modules/uview-plus/components/u-button/u-button",
-    "u-message-input": "../../../node-modules/uview-plus/components/u-message-input/u-message-input",
-    "u-keyboard": "../../../node-modules/uview-plus/components/u-keyboard/u-keyboard"
-  }
-}

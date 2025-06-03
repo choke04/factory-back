@@ -1,8 +1,0 @@
-{
-  "navigationBarTitleText": "模板",
-  "usingComponents": {
-    "u-cell": "../node-modules/uview-plus/components/u-cell/u-cell",
-    "u-cell-group": "../node-modules/uview-plus/components/u-cell-group/u-cell-group",
-    "u-gap": "../node-modules/uview-plus/components/u-gap/u-gap"
-  }
-}

@@ -1,1 +1,0 @@
-"use strict";const n=require("../../../../common/vendor.js"),e={name:"loading6",data(){return{}}};function o(c,r,a,s,p,i){return{}}const t=n._export_sfc(e,[["render",o],["__scopeId","data-v-9d6b1bbb"],["__file","H:/project/equipment/uniapp/src/components/qiun-data-charts/components/qiun-loading/loading5.vue"]]);wx.createComponent(t);
