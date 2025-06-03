@@ -1,139 +1,269 @@
 <template>
-  <view class="work-container">
-    <!-- 轮播图 -->
-    <uni-swiper-dot class="uni-swiper-dot-box" :info="data" :current="current" field="content">
-      <swiper class="swiper-box">
-        <swiper-item v-for="(item, index) in data" :key="index">
-          <view class="swiper-item" @click="clickBannerItem(item)">
-            <image :src="item.image" mode="aspectFill" :draggable="false" />
+  <view class="container">
+    <view class="wrap">
+      <swiper-item class="swiper-item" v-for="(orderlist, index) in orderList" :key="index">
+        <scroll-view scroll-y style="height: 100%; width: 100%;" @scrolltolower="reachBottom"
+                     v-if="orderlist.length !== 0">
+          <view class="page-box">
+            <view class="order" v-for="(item, index) in orderList" :key="index">
+              <view class="top">
+                <view class="left">
+                  <view class="store" v-if="false">订单编号：{{ item?.orderId || '未知' }}</view>
+                  <view class="store">合同编号：{{ item?.contractNumber || '未知' }}</view>
+                </view>
+              </view>
+              <view class="item">
+                <view class="left" style="padding-left: 10px">商品名称：{{ item?.productName || '未知' }}</view>
+                <view class="right">
+                  <view class="number">x{{ item.quantity }}</view>
+                </view>
+              </view>
+              <view class="bottom">
+                <view class="more">
+                  <u-icon name="more-dot-fill" color="rgb(203,203,203)"></u-icon>
+                </view>
+                <view class="exchange btn">提交审核</view>
+                <view class="evaluate btn">去发货</view>
+              </view>
+            </view>
+            <u-loadmore :status="loadStatus[index]" bgColor="#f2f2f2"></u-loadmore>
           </view>
-        </swiper-item>
-      </swiper>
-    </uni-swiper-dot>
-    <!-- 宫格组件 -->
-    <uni-section title="应用中心" type="line"></uni-section>
-    <view class="grid-body">
-      <uni-list :border="true">
-        <uni-list-chat v-for="item in EquipList" :title="item.eqName" :avatar="item.eqMapUrl" :note="item.eqMemo" link  @click="handleEquip(item)"></uni-list-chat>
-
-      </uni-list>
+        </scroll-view>
+        <scroll-view scroll-y style="height: 100%; width: 100%;" v-else>
+          <view class="page-box">
+            <view class="centre">
+              <view class="explain">
+                您还没有相关的订单
+              </view>
+            </view>
+          </view>
+        </scroll-view>
+      </swiper-item>
     </view>
-	</view>
+  </view>
 </template>
 
-<script  setup>
+<script>
+import {getMyOrderList} from "@/api/myOrder/myOrder";
 
-import {ref} from "vue";
-import modal from "@/plugins/modal";
-import {equipList} from "@/api/xcj/equip";
-
-
-// 租户列表
-const EquipList = ref({});
-const current=ref(0);
-
-const data= ref([{
-    image: '/static/images/banner/banner01.jpg'
+export default {
+  data() {
+    return {
+      orderList: [], // 用于存储订单列表
+      loadStatus: ['loadmore'], // 用于存储加载状态
+      current: 0, // 当前加载的页码
+    };
   },
-  {
-    image: '/static/images/banner/banner02.jpg'
+  onLoad() {
+    this.getOrderList(this.current);
   },
-  {
-    image: '/static/images/banner/banner03.jpg'
+  methods: {
+    // 触底懒加载
+    reachBottom() {
+      this.loadStatus.splice(this.current, 1, "loading")
+      setTimeout(() => {
+        this.getOrderList(this.current);
+      }, 1200);
+    },
+    // 页面数据
+    getOrderList(current) {
+      getMyOrderList(current).then(response => {
+        // 检查响应状态码是否为200
+        if (response.code === 200) {
+          console.log(response)
+          this.orderList = response.rows; // 将订单列表赋值给orderList
+          this.total = response.total; // 如果需要，也可以获取总记录数
+          console.log('订单列表已更新', this.orderList);
+        } else {
+          console.error('获取订单列表失败', response.msg);
+        }
+      }).catch(error => {
+        console.error('请求订单列表时发生错误', error);
+      });
+      this.loadStatus.splice(this.current, 1, "loadmore")
+    },
+    animationfinish({detail: {current}}) {
+      this.swiperCurrent = current;
+      this.current = current;
+    }
   }
-]);
-
-function changeGrid(e) {
-  modal.showToast({
-    title: '模块建设中',
-    mask: false,
-    icon:'loading',
-    duration: 1000
-  });
-}
-function  getEquipment(){
-   equipList().then(res => {
-     EquipList.value = res.data;
-     // console.log(EquipList.value)
-   })
-}
-function handleEquip(item) {
-  // console.log(item);
-  uni.navigateTo({
-    url: '/pages/common/detail?id=' + item.id,
-  });
-}
-getEquipment();
+};
 </script>
 
 <style>
+/* #ifndef H5 */
 page {
-  display: flex;
-  flex-direction: column;
+  height: 100%;
+  background-color: #f2f2f2;
+}
+
+/* #endif */
+</style>
+
+<style lang="scss" scoped>
+.order {
+  width: 710rpx;
+  background-color: #ffffff;
+  margin: 20rpx auto;
+  border-radius: 20rpx;
   box-sizing: border-box;
-  background-color: #fff;
-  min-height: 100%;
-  height: auto;
+  padding: 20rpx;
+  font-size: 28rpx;
+
+  .top {
+    display: flex;
+    justify-content: space-between;
+
+    .left {
+      display: flex;
+      align-items: center;
+
+      .store {
+        margin: 0 10rpx;
+        font-size: 32rpx;
+        font-weight: bold;
+      }
+    }
+
+    .right {
+      display: flex;
+      text-align: right;
+      margin: 0 10rpx;
+      font-size: 32rpx;
+      font-weight: bold;
+
+    }
+
+    .dark {
+      color: $u-warning-dark;
+    }
+  }
+
+  .item {
+    display: flex;
+    margin: 20rpx 0 0;
+
+    .left {
+      margin-right: 20rpx;
+
+      image {
+        width: 200rpx;
+        height: 200rpx;
+        border-radius: 10rpx;
+      }
+    }
+
+    .content {
+      .title {
+        font-size: 28rpx;
+        line-height: 50rpx;
+      }
+
+      .type {
+        margin: 10rpx 0;
+        font-size: 24rpx;
+        color: $u-tips-color;
+      }
+
+      .delivery-time {
+        color: #e5d001;
+        font-size: 24rpx;
+      }
+    }
+
+    .right {
+      margin-left: 10rpx;
+      padding-top: 20rpx;
+      text-align: right;
+
+      .decimal {
+        font-size: 24rpx;
+      }
+
+      .number {
+        color: $u-tips-color;
+        font-size: 24rpx;
+        text-align: right;
+      }
+    }
+  }
+
+  .total {
+    margin-top: 20rpx;
+    text-align: right;
+    font-size: 24rpx;
+
+    .total-price {
+      font-size: 32rpx;
+    }
+  }
+
+  .bottom {
+    display: flex;
+    margin-top: 40rpx;
+    padding: 0 10rpx;
+    justify-content: flex-end; /* 靠右排列 */
+    align-items: center; /* 垂直居中 */
+    gap: 10px; /* 按钮之间的间距 */
+
+    .btn {
+      line-height: 52rpx;
+      width: 160rpx;
+      border-radius: 26rpx;
+      border: 2rpx solid $u-border-color;
+      font-size: 26rpx;
+      text-align: center;
+      color: $u-info-dark;
+    }
+
+    .evaluate {
+      color: $u-warning-dark;
+      border-color: $u-warning-dark;
+    }
+  }
 }
 
-view {
-  font-size: 14px;
-  line-height: inherit;
-}
-
-.text {
+.centre {
   text-align: center;
-  font-size: 26rpx;
-  margin-top: 10rpx;
+  margin: 200rpx auto;
+  font-size: 32rpx;
+
+  image {
+    width: 164rpx;
+    height: 164rpx;
+    border-radius: 50%;
+    margin-bottom: 20rpx;
+  }
+
+  .tips {
+    font-size: 24rpx;
+    color: #999999;
+    margin-top: 20rpx;
+  }
+
+  .btn {
+    margin: 80rpx auto;
+    width: 200rpx;
+    border-radius: 32rpx;
+    line-height: 64rpx;
+    color: #ffffff;
+    font-size: 26rpx;
+    background: linear-gradient(270deg, rgba(249, 116, 90, 1) 0%, rgba(255, 158, 1, 1) 100%);
+  }
 }
 
-.grid-item-box {
-  flex: 1;
-  /* #ifndef APP-NVUE */
+.wrap {
   display: flex;
-  /* #endif */
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 15px 0;
-}
-
-.uni-margin-wrap {
-  width: 690rpx;
+  height: calc(100vh - var(--window-top));
   width: 100%;
-;
-}
-.swiper {
-  height: 300rpx;
 }
 
 .swiper-box {
-  height: 150px;
+  flex: 1;
 }
 
 .swiper-item {
-  /* #ifndef APP-NVUE */
-  display: flex;
-  /* #endif */
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  color: #fff;
-  height: 300rpx;
-  line-height: 300rpx;
-}
-
-@media screen and (min-width: 500px) {
-  .uni-swiper-dot-box {
-    width: 400px;
-    /* #ifndef APP-NVUE */
-    margin: 0 auto;
-    /* #endif */
-    margin-top: 8px;
-  }
-
-  .image {
-    width: 100%;
-  }
+  height: 100%;
 }
 </style>
