@@ -33,6 +33,10 @@ export interface OrderVO {
    * 发货数量
    */
   shipmentsNumber: number;
+  /*
+  * 单个重量
+  * */
+  weight: number;
 
   /**
    * 经办人
@@ -132,6 +136,10 @@ export interface OrderForm extends BaseEntity {
    * 数量
    */
   quantity?: number;
+  /*
+  * 单个重量
+  * */
+  weight?: number;
 
   /**
    * 付款金额
@@ -237,6 +245,10 @@ export interface OrderQuery extends PageQuery {
    * 数量
    */
   quantity?: number;
+  /*
+  * 单个重量
+  * */
+  weight?: number;
   /**
    * 付款金额
    */

@@ -128,6 +128,7 @@
         <el-table-column label="合同编号" align="center" prop="contractNumber"/>
         <el-table-column label="商品名称" align="center" prop="productName"/>
         <el-table-column label="数量" align="center" prop="quantity"/>
+        <el-table-column label="重量" align="center" prop="weight"/>
         <el-table-column label="合同金额" align="center" prop="contractAmount" width="100"/>
         <el-table-column label="经办人" align="center" prop="handlerName"/>
         <el-table-column label="交货时间" align="center" prop="deliveryTime" width="100">
@@ -202,6 +203,9 @@
         </el-form-item>
         <el-form-item label="数量" prop="quantity">
           <el-input v-model="form.quantity" placeholder="请输入数量" type="number" />
+        </el-form-item>
+        <el-form-item label="单个重量" prop="weight">
+          <el-input v-model="form.weight" placeholder="请输入单个重量" type="number" />
         </el-form-item>
         <el-form-item label="经办人" prop="handlerId">
           <el-badge :value="userSelectCount2" :max="10" class="item" v-model="form.handlerId">
@@ -533,6 +537,9 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
     productionType: [
       {required: true, message: "产品类型不能为空", trigger: "blur"}
     ],
+    weight: [
+      {required: true, message: "重量不能为空", trigger: "blur"}
+    ],
   }
 });
 
@@ -610,10 +617,18 @@ const handleUpdate = async (row?: OrderVO) => {
   reset();
   const _orderId = row?.orderId || ids.value[0]
   const res = await getOrder(_orderId);
-  userSelectCount2.value = res.data.handlerId.split(',').length;
-  userSelectCount3.value = res.data.reviewerId.split(',').length;
-  selectUserIds2.value = res.data.handlerId.split(',');
-  selectUserIds3.value = res.data.reviewerId.split(',');
+  if(res.data.handlerId){
+    userSelectCount2.value = res.data.handlerId.split(',').length;
+  }
+  if(res.data.reviewerId){
+    userSelectCount3.value = res.data.reviewerId.split(',').length;
+  }
+  if(res.data.handlerId){
+    selectUserIds2.value = res.data.handlerId.split(',');
+  }
+  if(res.data.reviewerId){
+    selectUserIds3.value = res.data.reviewerId.split(',');
+  }
   Object.assign(form.value, res.data);
   dialog.visible = true;
   dialog.title = "修改订单";
