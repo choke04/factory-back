@@ -18,6 +18,10 @@ export interface OrderVO {
    * 数量
    */
   quantity: number;
+  /**
+   * 单个重量
+   */
+  weight: number;
 
   /**
    * 经办人

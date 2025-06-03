@@ -51,6 +51,10 @@ export interface HistoryOrderInfoVO {
    */
   quantity: number;
   /**
+   * 单个重量
+   */
+  weight: number;
+  /**
    * 流程状态
    */
   isEnable: string;

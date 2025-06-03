@@ -321,6 +321,7 @@ onMounted(() => {
     if (routeParams.value.schemeName !== '') {
       form.value.historySchemeId = routeParams.value.historyId
       form.value.historySchemeName = routeParams.value.schemeName
+      form.value.applicantWeight = routeParams.value.weight
     }
     loading.value = false;
     if (routeParams.value.type === 'update' || routeParams.value.type === 'view' || routeParams.value.type === 'approval') {

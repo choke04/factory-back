@@ -17,6 +17,7 @@
         <el-table-column label="合同编号" align="center" prop="contractNumber"/>
         <el-table-column label="商品名称" align="center" prop="productName"/>
         <el-table-column label="数量" align="center" prop="quantity"/>
+        <el-table-column label="单个重量" align="center" prop="weight"/>
         <el-table-column label="合同金额" align="center" prop="contractAmount" width="100"/>
         <el-table-column label="交货时间" align="center" prop="deliveryTime" width="100">
           <template #default="scope">
@@ -35,8 +36,9 @@
         <el-table-column label="操作" align="center" width="150">
           <template #default="scope">
             <el-tooltip content="查看" placement="top">
-              <el-button link type="primary"  @click="handleView(scope.row)"
-                         v-hasPermi="['system:historyOrderInfo:list']">{{ '查看' }}</el-button>
+              <el-button link type="primary" @click="handleView(scope.row)"
+                         v-hasPermi="['system:historyOrderInfo:list']">{{ '查看' }}
+              </el-button>
             </el-tooltip>
           </template>
         </el-table-column>
@@ -61,6 +63,7 @@ const orderList = ref<OrderVO[]>([]);
 const loading = ref(true);
 const showSearch = ref(true);
 const ids = ref<Array<string | number>>([]);
+const weights = ref<Array<string | number>>([]);
 const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
@@ -82,6 +85,7 @@ const getList = async () => {
 /** 多选框选中数据 */
 const handleSelectionChange = (selection: OrderVO[]) => {
   ids.value = selection.map(item => item.orderId);
+  weights.value = selection.map(item => item.weight);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
 }
@@ -91,9 +95,13 @@ const handleSelectionChange = (selection: OrderVO[]) => {
  */
 const handleView = async (row?: HistoryOrderInfoVO) => {
   const _orderId = row?.orderId || ids.value[0]
+  const _weight = row?.weight || weights.value[0]
   await router.push({
     path: '/order/myHistoryOrderInfo',
-    query: {orderId: _orderId}
+    query: {
+      orderId: _orderId,
+      weight: _weight
+    }
   });
 }
 

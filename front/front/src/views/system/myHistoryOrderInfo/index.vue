@@ -54,7 +54,7 @@ const ids = ref<Array<string | number>>([]);
 const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
-
+let weight = ref(0);
 const queryFormRef = ref<ElFormInstance>();
 const historyOrderInfoFormRef = ref<ElFormInstance>();
 
@@ -100,12 +100,14 @@ const getList = async () => {
 const handleSubmit = async (row?: HistoryOrderInfoVO) => {
   const _historyId = row?.historyId || ids.value[0]
   const _schemeName = row?.schemeName || ids.value[0]
+  const _weight = weight
   await proxy.$tab.closePage(proxy.$route);
   await proxy.$router.push({
     path: `/system/agentEdit/index`,
     query: {
       historyId: _historyId,
       schemeName: _schemeName,
+      weight: _weight,
       type: 'add'
     }
   });
@@ -125,6 +127,7 @@ onMounted(() => {
   // 如果需要，可以直接将查询参数赋值给 queryParams
   if (route.query.orderId) {
     queryParams.value.orderId = route.query.orderId;
+    weight = route.query.weight;
   }
   getList();
 });
