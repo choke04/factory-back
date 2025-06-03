@@ -39,6 +39,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                raw_materials,
                product_name,
                quantity,
+               weight,
                delivery_time,
                contract_amount,
                review_status,
@@ -55,6 +56,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                      jo.contract_amount,
                      jo.review_status,
                      jo.production_type,
+                     jo.weight,
                      jp.product_name AS production_type_name
               FROM jk_order jo
                        LEFT JOIN (SELECT order_id
