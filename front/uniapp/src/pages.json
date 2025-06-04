@@ -92,7 +92,7 @@
         {
           "path": "setting/index",
           "style": {
-            "navigationBarTitleText": "应用设置"
+            "navigationBarTitleText": "签名设置"
           }
         },
         {
