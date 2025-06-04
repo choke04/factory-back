@@ -390,6 +390,7 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
                 .set(SysUser::getPhonenumber, user.getPhonenumber())
                 .set(SysUser::getEmail, user.getEmail())
                 .set(SysUser::getSex, user.getSex())
+                .set(SysUser::getSignature, user.getSignature())
                 .eq(SysUser::getUserId, user.getUserId()));
     }
 

@@ -103,6 +103,12 @@ public class SysUser extends TenantEntity {
      */
     private String remark;
 
+    /**
+     *  签名地址
+     * */
+    private String signature;
+
+
 
     public SysUser(Long userId) {
         this.userId = userId;

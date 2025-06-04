@@ -139,4 +139,9 @@ public class SysUserVo implements Serializable {
      */
     private Long roleId;
 
+    /**
+     *  签名地址
+     * */
+    private String signature;
+
 }

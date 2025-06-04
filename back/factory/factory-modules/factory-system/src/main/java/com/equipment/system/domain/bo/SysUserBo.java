@@ -88,6 +88,12 @@ public class SysUserBo extends BaseEntity {
     private String remark;
 
     /**
+     *  签名地址
+     * */
+    private String signature;
+
+
+    /**
      * 角色组
      */
     @Size(min = 1, message = "用户角色不能为空")

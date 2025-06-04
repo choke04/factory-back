@@ -50,4 +50,9 @@ public class SysUserProfileBo extends BaseEntity {
      */
     private String sex;
 
+    /**
+     *  签名地址
+     * */
+    private String signature;
+
 }
