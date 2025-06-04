@@ -18,6 +18,20 @@
       }
     },
     {
+      "path": "pages/submitAuditList",
+      "style": {
+        "navigationBarTitleText": "流程中心",
+        "navigationStyle": "scheme"
+      }
+    },
+    {
+      "path": "pages/application",
+      "style": {
+        "navigationBarTitleText": "审核申请",
+        "navigationStyle": "application"
+      }
+    },
+    {
       "path": "pages/login",
       "style": {
         "navigationBarTitleText": "登录"
@@ -54,11 +68,10 @@
       }
     },
     {
-    	"path" : "pages/common/detail",
-    	"style" : 
-    	{
-    		"navigationBarTitleText" : ""
-    	}
+      "path": "pages/common/detail",
+      "style": {
+        "navigationBarTitleText": ""
+      }
     }
   ],
   "subPackages": [
@@ -258,12 +271,12 @@
         "selectedIconPath": "static/images/tabbar/home_.png",
         "text": "应用中心"
       },
-     {
-       "pagePath": "pages/work",
-       "iconPath": "static/images/tabbar/work.png",
-       "selectedIconPath": "static/images/tabbar/work_.png",
-       "text": "工作台"
-     },
+      {
+        "pagePath": "pages/work",
+        "iconPath": "static/images/tabbar/work.png",
+        "selectedIconPath": "static/images/tabbar/work_.png",
+        "text": "工作台"
+      },
       {
         "pagePath": "pages/template",
         "iconPath": "static/images/tabbar/work.png",

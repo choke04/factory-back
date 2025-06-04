@@ -19,10 +19,7 @@
                 </view>
               </view>
               <view class="bottom">
-                <view class="more">
-                  <u-icon name="more-dot-fill" color="rgb(203,203,203)"></u-icon>
-                </view>
-                <view class="exchange btn">提交审核</view>
+                <view class="exchange btn" @click="submitAuditList(item.orderId,item.weight)">提交审核</view>
                 <view class="evaluate btn">去发货</view>
               </view>
             </view>
@@ -45,8 +42,18 @@
 
 <script>
 import {getMyOrderList} from "@/api/myOrder/myOrder";
+import modal from "@/plugins/modal";
+import index from "vuex";
 
 export default {
+  computed: {
+    index() {
+      return index
+    },
+    modal() {
+      return modal
+    }
+  },
   data() {
     return {
       orderList: [], // 用于存储订单列表
@@ -82,9 +89,23 @@ export default {
       });
       this.loadStatus.splice(this.current, 1, "loadmore")
     },
-    animationfinish({detail: {current}}) {
-      this.swiperCurrent = current;
-      this.current = current;
+    submitAuditList(orderId,weight) {
+      // console.log(orderId)
+      // 跳转到下一个页面，并传递orderId参数
+      uni.setStorageSync('storedData', JSON.stringify({ orderId: orderId, weight: weight }));
+      uni.navigateTo({
+        url: '/pages/submitAuditList', // 替换为你的目标页面路径
+        events: {
+          // 如果需要在目标页面接收事件，可以在这里定义
+        },
+        success: function (res) {
+          // 通过eventChannel发送数据
+          res.eventChannel.emit('orderIdData', {orderId: orderId,weight: weight});
+        }.bind(this),
+        fail: function (err) {
+          console.log('跳转失败', err);
+        }
+      });
     }
   }
 };
