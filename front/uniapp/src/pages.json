@@ -13,19 +13,19 @@
     {
       "path": "pages/index",
       "style": {
-        "navigationBarTitleText": "应用中心",
+        "navigationBarTitleText": "我的订单",
         "navigationStyle": "custom"
       }
     },
     {
-      "path": "pages/submitAuditList",
+      "path": "pages/myOrder/submitAuditList",
       "style": {
         "navigationBarTitleText": "流程中心",
         "navigationStyle": "scheme"
       }
     },
     {
-      "path": "pages/application",
+      "path": "pages/myOrder/application",
       "style": {
         "navigationBarTitleText": "审核申请",
         "navigationStyle": "application"
@@ -40,13 +40,13 @@
     {
       "path": "pages/work",
       "style": {
-        "navigationBarTitleText": "工作台"
+        "navigationBarTitleText": "我发起的"
       }
     },
     {
       "path": "pages/template",
       "style": {
-        "navigationBarTitleText": "模板"
+        "navigationBarTitleText": "我的待办"
       }
     },
     {
@@ -123,102 +123,6 @@
       ]
     },
     {
-      "root": "pages_template/pages",
-      "pages": [
-        {
-          "path": "wxCenter/index",
-          "style": {
-            "navigationBarTitleText": "wxCenter 仿微信个人中心",
-            "navigationStyle": "custom"
-          }
-        },
-        {
-          "path": "keyboardPay/index",
-          "style": {
-            "navigationBarTitleText": "keyboardPay 自定义键盘支付"
-          }
-        },
-        {
-          "path": "mallMenu/index2",
-          "style": {
-            "navigationBarTitleText": "mallMenu-商城分类"
-          }
-        },
-        {
-          "path": "mallMenu/index1",
-          "style": {
-            "navigationBarTitleText": "mallMenu-商城分类"
-          }
-        },
-        {
-          "path": "coupon/index",
-          "style": {
-            "navigationBarTitleText": "coupon-优惠券"
-          }
-        },
-        {
-          "path": "login/index1",
-          "style": {
-            "navigationBarTitleText": "美团登录"
-          }
-        },
-        {
-          "path": "login/index2",
-          "style": {
-            "navigationBarTitleText": "水滴登录"
-          }
-        },
-        {
-          "path": "citySelect/index",
-          "style": {
-            "navigationBarTitleText": "城市选择"
-          }
-        },
-        {
-          "path": "submitBar/index",
-          "style": {
-            "navigationBarTitleText": "提交订单栏"
-          }
-        },
-        {
-          "path": "comment/index",
-          "style": {
-            "navigationBarTitleText": "评论"
-          }
-        },
-        {
-          "path": "comment/reply",
-          "style": {
-            "navigationBarTitleText": "评论详情"
-          }
-        },
-        {
-          "path": "order/index",
-          "style": {
-            "navigationBarTitleText": "订单"
-          }
-        },
-        {
-          "path": "login/code",
-          "style": {
-            "navigationBarTitleText": "登录获取验证码"
-          }
-        },
-        {
-          "path": "address/index",
-          "style": {
-            "navigationBarTitleText": "用户地址"
-          }
-        },
-        {
-          "path": "address/addSite",
-          "style": {
-            "navigationBarTitleText": "添加用户地址"
-          }
-        }
-      ]
-    },
-    {
       "root": "pages_qiun/pages",
       "pages": [
         {
@@ -267,21 +171,21 @@
     "list": [
       {
         "pagePath": "pages/index",
-        "iconPath": "static/images/tabbar/home.png",
-        "selectedIconPath": "static/images/tabbar/home_.png",
-        "text": "应用中心"
+        "iconPath": "static/images/tabbar/work.png",
+        "selectedIconPath": "static/images/tabbar/work_.png",
+        "text": "我的订单"
       },
       {
         "pagePath": "pages/work",
         "iconPath": "static/images/tabbar/work.png",
         "selectedIconPath": "static/images/tabbar/work_.png",
-        "text": "工作台"
+        "text": "我发起的"
       },
       {
         "pagePath": "pages/template",
         "iconPath": "static/images/tabbar/work.png",
         "selectedIconPath": "static/images/tabbar/work_.png",
-        "text": "模板"
+        "text": "我的待办"
       },
       {
         "pagePath": "pages/mine",

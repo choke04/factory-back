@@ -94,7 +94,7 @@ export default {
       // 跳转到下一个页面，并传递orderId参数
       uni.setStorageSync('storedData', JSON.stringify({ orderId: orderId, weight: weight }));
       uni.navigateTo({
-        url: '/pages/submitAuditList', // 替换为你的目标页面路径
+        url: '/pages/myOrder/submitAuditList', // 替换为你的目标页面路径
         events: {
           // 如果需要在目标页面接收事件，可以在这里定义
         },
