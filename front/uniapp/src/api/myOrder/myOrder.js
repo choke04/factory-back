@@ -21,7 +21,7 @@ export function getMyOrderList(current) {
  * @param query
  * @returns {*}
  */
-export function getMySchemeList(current,orderId) {
+export function getMySchemeList(current, orderId) {
     return request({
         url: '/system/historyOrderInfo/myScheme',
         method: 'get',
@@ -32,14 +32,3 @@ export function getMySchemeList(current,orderId) {
         }
     });
 };
-//
-// /**
-//  * 查询俊凯-订单详细
-//  * @param orderId
-//  */
-// export const getmyOrder = (orderId: string | number): AxiosPromise<OrderVO> => {
-//   return request({
-//     url: '/system/order/' + orderId,
-//     method: 'get'
-//   });
-// };

@@ -13,15 +13,15 @@
       </view> -->
       <view class="input-item flex align-center">
         <view class="iconfont icon-user icon"></view>
-        <input v-model="loginForm.username" class="input" type="text" placeholder="请输入账号" maxlength="30"/>
+        <input v-model="loginForm.username" class="input" type="text" placeholder="请输入账号" maxlength="30" />
       </view>
       <view class="input-item flex align-center">
         <view class="iconfont icon-password icon"></view>
-        <input v-model="loginForm.password" type="password" class="input" placeholder="请输入密码" maxlength="20"/>
+        <input v-model="loginForm.password" type="password" class="input" placeholder="请输入密码" maxlength="20" />
       </view>
       <view class="input-item flex align-center" style="width: 60%;margin: 0px;" v-if="captchaEnabled">
         <view class="iconfont icon-code icon"></view>
-        <input v-model="loginForm.code" type="number" class="input" placeholder="请输入验证码" maxlength="4"/>
+        <input v-model="loginForm.code" type="number" class="input" placeholder="请输入验证码" maxlength="4" />
         <view class="login-code">
           <image :src="codeUrl" @click="getCode" class="login-code-img"></image>
         </view>
@@ -41,8 +41,8 @@
 
 <script setup>
 import modal from '@/plugins/modal'
-import {getCodeImg, getTenantList} from '@/api/login'
-import {ref} from "vue";
+import { getCodeImg, getTenantList } from '@/api/login'
+import { ref } from "vue";
 import config from '@/config.js'
 import store from '@/store'
 
@@ -83,8 +83,8 @@ function getTenant() {
       tenantList.value = data.voList;
       if (tenantList.value != null && tenantList.value.length !== 0) {
         loginForm.value.tenantId = tenantList.value[0].tenantId;
-        tenantList.value.map(function (row){
-          range.value.push({value: row.tenantId, text: row.companyName})
+        tenantList.value.map(function (row) {
+          range.value.push({ value: row.tenantId, text: row.companyName })
         });
       }
     }
@@ -169,9 +169,11 @@ page {
       margin-left: 10px;
     }
   }
+
   .uni-select {
     width: 100%;
   }
+
   .login-form-content {
     text-align: center;
     margin: 20px auto;

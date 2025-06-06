@@ -112,7 +112,6 @@ export default {
       this.loadStatus.splice(this.current, 1, "loadmore")
     },
     submitAudit(historyId,schemeName) {
-		console.log("dianle")
       // 假设orderId是当前页面的data中的一个变量
       const weight = this.weight;
       const type = this.type;
@@ -131,6 +130,7 @@ export default {
         success: function (res) {
           // 通过eventChannel发送数据
           res.eventChannel.emit('orderIdData', {
+            businessId: '',
             historySchemeId: historyId,
             schemeName: schemeName,
             weight: weight,

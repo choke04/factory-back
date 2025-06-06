@@ -79,7 +79,7 @@ export function getCodeImg() {
 }
 
 // 获取租户列表
-export function getTenantList(){
+export function getTenantList() {
   return request({
     url: '/auth/tenant/list',
     headers: {
