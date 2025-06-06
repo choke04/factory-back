@@ -79,6 +79,9 @@ public class JkAgentInfoController extends BaseController {
     @RepeatSubmit()
     @PostMapping()
     public R<JkAgentInfoVo> add(@Validated(AddGroup.class) @RequestBody JkAgentInfoBo bo) {
+        //审核数量必须大于0
+        if (bo.getApplicantNum() <= 0)
+            throw new RuntimeException("审核数量必须大于0");
         return R.ok(jkAgentInfoService.insertByBo(bo));
     }
 

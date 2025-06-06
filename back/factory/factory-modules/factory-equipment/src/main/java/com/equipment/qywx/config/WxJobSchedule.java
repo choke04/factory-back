@@ -18,7 +18,7 @@ public class WxJobSchedule {
     @Autowired
     private ISysDeptService sysDeptService;
 
-    @Scheduled(cron = "0 0 * * * ?")
+//    @Scheduled(cron = "0 0 * * * ?")
     public void job() {
         System.out.println("定时任务执行");
         /*
