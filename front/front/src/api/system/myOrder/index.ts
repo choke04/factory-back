@@ -15,14 +15,3 @@ export const myOrderList = (query?: OrderQuery): AxiosPromise<OrderVO[]> => {
     params: query
   });
 };
-//
-// /**
-//  * 查询俊凯-订单详细
-//  * @param orderId
-//  */
-// export const getmyOrder = (orderId: string | number): AxiosPromise<OrderVO> => {
-//   return request({
-//     url: '/system/order/' + orderId,
-//     method: 'get'
-//   });
-// };
