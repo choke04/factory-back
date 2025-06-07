@@ -111,3 +111,29 @@ export function currentTaskAllUser(taskId) {
     method: 'get'
   });
 };
+
+/**
+ * 查询待办列表
+ * @param query
+ * @returns {*}
+ */
+export function pageByTaskWait(query){
+  return request({
+    url: '/workflow/task/pageByTaskWait',
+    method: 'get',
+    params: query
+  });
+};
+
+/**
+ * 查询已办列表
+ * @param query
+ * @returns {*}
+ */
+export function pageByTaskFinish(query){
+  return request({
+    url: '/workflow/task/pageByTaskFinish',
+    method: 'get',
+    params: query
+  });
+};

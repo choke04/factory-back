@@ -1,9 +1,8 @@
 <template>
   <view class="container">
-    <BsHeader :title="title" @back="handleBack" custom-back />
+    <BsHeader custom-back />
 
-    <u-picker :show="pickerShow" ref="uPicker" :columns="pickerRange" keyName="label" @confirm="confirm"
-      @cancel="cancel" @change="changeHandler"></u-picker>
+    <u-picker ref="uPicker" keyName="label"></u-picker>
     <view class="px-1 list-card">
       <LeeLoading color="#fff" :show="pageLoading"></LeeLoading>
       <view class="list">
@@ -67,6 +66,7 @@
 
 <script>
 import { listMyApplicantInfo } from "@/api/myApplicant/myApplicant";
+import { deleteByInstanceIds, cancelProcessApply } from "@/api/workflow/instance/index";
 import modal from "@/plugins/modal";
 import index from "vuex";
 
@@ -82,6 +82,8 @@ export default {
   data() {
     return {
       listData: [], // 用于存储我发起的任务列表
+      pageLoading: true, // 页面加载状态
+      loadMore: 'more', // 加载更多状态
       loadStatus: ['loadmore'], // 用于存储加载状态
       current: 0, // 当前加载的页码
       RouterJumpVo: {
@@ -96,8 +98,41 @@ export default {
   onLoad() {
     this.getOrderList(this.current);
   },
+  onShow() {
+    // 每次页面显示时调用
+    this.refreshPage();
+  },
+  // 触底加载
+  onReachBottom() {
+    if (this.loadingType !== 0) { // loadingType!=0;直接返回
+      return false
+    }
+    this.loadingType = 1
+    this.loadMore = 'loading'; // 显示加载动画
+    this.queryParams.pageNum++;
+    listMyApplicantInfo(this.current).then(response => {
+      if (response.code == 200) {
+        if (this.listData.length == response.total) { // 没有数据
+          this.loadingType = 2
+          this.loadMore = 'noMore'; // 关闭加载动画
+          return false
+        }
+        let resData = response.rows || [];
+        for (var i = 0; i < resData.length; i++) {
+          this.listData = this.listData.concat(resData[i]) // 将数据拼接在一起
+        }
+        this.loadingType = 0 // 将loadingType归0重置
+        this.loadMore = 'noMore'; // 关闭加载动画
+      }
+    })
+  },
   methods: {
-
+    refreshPage() {
+      // 刷新页面的逻辑
+      console.log('页面已刷新');
+      // 例如，重新获取数据
+      this.getOrderList(this.current);
+    },
     handleOpen(item, type) {
       //跳转到application.vue页面
       uni.setStorageSync('applicationData', JSON.stringify({
@@ -129,16 +164,85 @@ export default {
       uni.navigateBack();
     },
     handleDelete(item) {
-      console.log(`删除项目:`, item);
+      this.loading = true;
+      uni.showModal({
+        title: '确认操作', // 对话框标题
+        content: '是否确认删除？', // 对话框内容
+        showCancel: true, // 是否显示取消按钮
+        success: async (res) => {
+          if (res.confirm) {
+            console.log('用户点击了“确定”按钮');
+            //删除单项数据
+            deleteByInstanceIds(item.id).then(res => {
+              if (res.code === 200) {
+                uni.showToast({
+                  title: '删除成功',
+                  icon: 'success',
+                  duration: 2000
+                });
+                console.log(`删除项目:`, item);
+                this.getOrderList(this.current);
+              } else {
+                uni.showToast({
+                  title: '删除失败',
+                  icon: 'fail',
+                  duration: 2000
+                });
+              }
+            })
+          } else if (res.cancel) {
+            console.log('用户点击了“取消”按钮');
+            this.loading = false;
+          }
+        },
+        complete: () => {
+          this.loading = false;
+        }
+      });
     },
     handleCancelProcessApply(businessId) {
-      console.log(`撤销流程申请，业务ID: ${businessId}`);
+      this.loading = true;
+      uni.showModal({
+        title: '确认操作', // 对话框标题
+        content: '是否确认撤销当前单据？', // 对话框内容
+        showCancel: true, // 是否显示取消按钮
+        success: async (res) => {
+          if (res.confirm) {
+            console.log('用户点击了“确定”按钮');
+            //撤销当前单据
+            let data = {
+              businessId: businessId,
+              message: '申请人撤销流程！'
+            }
+            cancelProcessApply(data).then(res => {
+              if (res.code === 200) {
+                uni.showToast({
+                  title: '撤销成功',
+                  icon: 'success',
+                  duration: 2000
+                });
+                this.loading = false;
+                this.getOrderList(this.current);
+              } else {
+                uni.showToast({
+                  title: '撤销失败',
+                  icon: 'fail',
+                  duration: 2000
+                });
+              }
+            })
+          } else if (res.cancel) {
+            console.log('用户点击了“取消”按钮');
+            this.loading = false;
+          }
+        },
+        complete: () => {
+          this.loading = false;
+        }
+      });
     },
     handleOuterClick(item) {
-      console.log(`外部点击，项目:`, item);
-    },
-    handleDownClick(item) {
-      console.log(`内部点击，项目:`, item);
+      this.handleOpen(item, 'view');
     },
 
 
@@ -157,6 +261,11 @@ export default {
           console.log(response)
           this.listData = response.rows; // 将订单列表赋值给orderList
           this.total = response.total; // 如果需要，也可以获取总记录数
+          this.pageLoading = false;
+          uni.stopPullDownRefresh() //结束下拉刷新
+          if (this.listData.length == response.total) { // 没有数据
+            this.loadMore = 'noMore'; // 关闭加载动画
+          }
         } else {
           console.error('获取订单列表失败', response.msg);
         }

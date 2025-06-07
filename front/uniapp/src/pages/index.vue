@@ -3,7 +3,7 @@
     <view class="wrap">
       <swiper-item class="swiper-item" v-for="(orderlist, index) in orderList" :key="index">
         <scroll-view scroll-y style="height: 100%; width: 100%;" @scrolltolower="reachBottom"
-                     v-if="orderlist.length !== 0">
+          v-if="orderlist.length !== 0">
           <view class="page-box">
             <view class="order" v-for="(item, index) in orderList" :key="index">
               <view class="top">
@@ -19,7 +19,7 @@
                 </view>
               </view>
               <view class="bottom">
-                <view class="exchange btn" @click="submitAuditList(item.orderId,item.weight)">提交审核</view>
+                <view class="exchange btn" @click="submitAuditList(item.orderId, item.weight)">提交审核</view>
                 <view class="evaluate btn">去发货</view>
               </view>
             </view>
@@ -41,7 +41,7 @@
 </template>
 
 <script>
-import {getMyOrderList} from "@/api/myOrder/myOrder";
+import { getMyOrderList } from "@/api/myOrder/myOrder";
 import modal from "@/plugins/modal";
 import index from "vuex";
 
@@ -89,7 +89,7 @@ export default {
       });
       this.loadStatus.splice(this.current, 1, "loadmore")
     },
-    submitAuditList(orderId,weight) {
+    submitAuditList(orderId, weight) {
       // console.log(orderId)
       // 跳转到下一个页面，并传递orderId参数
       uni.setStorageSync('storedData', JSON.stringify({ orderId: orderId, weight: weight }));
@@ -100,7 +100,7 @@ export default {
         },
         success: function (res) {
           // 通过eventChannel发送数据
-          res.eventChannel.emit('orderIdData', {orderId: orderId,weight: weight});
+          res.eventChannel.emit('orderIdData', { orderId: orderId, weight: weight });
         }.bind(this),
         fail: function (err) {
           console.log('跳转失败', err);
@@ -223,9 +223,12 @@ page {
     display: flex;
     margin-top: 40rpx;
     padding: 0 10rpx;
-    justify-content: flex-end; /* 靠右排列 */
-    align-items: center; /* 垂直居中 */
-    gap: 10px; /* 按钮之间的间距 */
+    justify-content: flex-end;
+    /* 靠右排列 */
+    align-items: center;
+    /* 垂直居中 */
+    gap: 10px;
+    /* 按钮之间的间距 */
 
     .btn {
       line-height: 52rpx;

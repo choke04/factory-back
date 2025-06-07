@@ -1,7 +1,5 @@
 <template>
   <view>
-
-
     <uni-forms ref="form" :model="user" labelWidth="80px">
         <jushi-signature :settings="settings" base64 @change="signatureChange"></jushi-signature>
         <view class="" style="margin-top: 20rpx;">
@@ -43,8 +41,6 @@ export default {
         this.user = response.data.user
       })
     },
-
-
     signatureChange(e) {
       this.user.signature = e;
       //将签名同步至系统

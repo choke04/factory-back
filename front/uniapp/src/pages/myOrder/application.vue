@@ -9,7 +9,16 @@
 					<uni-easyinput type="digit" v-model="application.applicantNum" placeholder="请输入申请数量" />
 				</uni-forms-item>
 				<uni-forms-item name="applicantWeight" label="单件重量" required>
-					<uni-easyinput type="digit" v-model="application.applicantWeight" placeholder="请确认单件重量" />
+					<view class="input-with-suffix">
+						<uni-easyinput type="digit" v-model="application.applicantWeight" disabled />
+						<text class="suffix">&nbsp;&nbsp;千克</text>
+					</view>
+				</uni-forms-item>
+				<uni-forms-item name="totalWeight" label="总重量：" required>
+					<view class="input-with-suffix">
+						<uni-easyinput type="digit" v-model="totalWeight" disabled />
+						<text class="suffix">&nbsp;&nbsp;千克</text>
+					</view>
 				</uni-forms-item>
 				<uni-forms-item name="historySchemeId" v-show="false">
 					<uni-easyinput type="text" v-model="application.historySchemeId" />
@@ -34,10 +43,8 @@
 			</uni-forms>
 
 			<view class="button-container">
-				<button type="primary" v-if="submitButton" @click="submit('submit')"
-					:loading="buttonLoading">提交</button>
-				<button type="primary" v-if="approvalButton" @click="approvalVerifyOpen()"
-					:loading="buttonLoading">审批</button>
+				<button type="primary" v-if="submitButton" @click="submit('submit')">提交</button>
+				<button type="primary" v-if="approvalButton" @click="approvalVerifyOpen()">审批</button>
 				<button type="default" @click="goBack()" style="float: right">返回</button>
 			</view>
 		</view>
@@ -47,7 +54,7 @@
 
 <script>
 import {
-	addAgentInfo,updateAgentInfo, getAgentInfo
+	addAgentInfo, updateAgentInfo, getAgentInfo
 } from "@/api/system/agentInfo/index";
 import {
 	startWorkFlow,
@@ -68,6 +75,28 @@ export default {
 		},
 		modal() {
 			return modal
+		},
+		// 计算总重量
+		totalWeight() {
+			// 确保输入值为数字，避免非数字输入导致计算错误
+			const num = parseFloat(this.application.applicantNum) || 0;
+			const weight = parseFloat(this.application.applicantWeight) || 0;
+			return num * weight;
+		},
+		submitButton() {
+			if (this.type === 'add' ||
+				(this.type === 'update' && this.auditStatus && (this.auditStatus === 'draft' || this.auditStatus === 'cancel' || this.auditStatus === 'back'))) {
+				return true; // 初始化提交按钮显示状态
+			} else {
+				return false;
+			}
+		},
+		approvalButton() {
+			if (this.type === 'approval' && this.auditStatus && this.auditStatus === 'waiting') {
+				return true; // 初始化审批按钮显示状态
+			} else {
+				return false
+			}
 		}
 	},
 	data() {
@@ -100,8 +129,6 @@ export default {
 			auditStatus: '',
 			loading: false,
 			buttonLoading: false, // 按钮加载状态
-			submitButton: false, // 提交按钮是否显示
-			approvalButton: false, // 审批按钮是否显示
 			//图片上传
 			fileList: [],
 			imageUrls: [],
@@ -138,6 +165,7 @@ export default {
 		const eventChannel = this.getOpenerEventChannel();
 		console.log(eventChannel, "eventChannel")
 		eventChannel.on('orderIdData', (data) => {
+			this.formCS.taskId = data.taskId;
 			this.application.applicantId = data.businessId;
 			this.application.historySchemeId = data.historySchemeId;
 			this.application.schemeName = data.schemeName;
@@ -154,39 +182,34 @@ export default {
 					historySchemeId,
 					schemeName,
 					type,
-					weight
+					weight,
+					taskId
 				} = JSON.parse(storedData);
+				this.formCS.taskId = taskId;
 				this.application.applicantId = businessId;
 				this.application.historySchemeId = historySchemeId;
 				this.application.schemeName = schemeName;
 				this.application.applicantWeight = weight;
 				this.type = type;
-				console.log("这次收到的类型是：", this.type)
 			}
 		}
 
 		//等待getInfo执行完成之后在执行
 		if (this.type === 'update' || this.type === 'view' || this.type === 'approval') {
 			this.getInfo();
-		} else {
-
-			if (
-				this.type === 'add' ||
-				(this.type === 'update' &&
-					this.auditStatus &&
-					(this.auditStatus === 'draft' || this.auditStatus === 'cancel' || this.auditStatus === 'back'))
-			) {
-				this.submitButton = true; // 初始化提交按钮显示状态
-			}
-			if (this.type === 'approval' && this.auditStatus && this.auditStatus === 'waiting') {
-				this.approvalButton = true; // 初始化审批按钮显示状态
-			}
-			console.log("这次收到的类型是：", this.auditStatus)
-			console.log("这次的提交按钮状态是：", this.submitButton)
-			console.log("这次的审批按钮状态是：", this.approvalButton)
 		}
 	},
 	methods: {
+
+		/**
+		 * 审批操作
+		 */
+		approvalVerifyOpen() {
+			// 打开审批弹窗
+			uni.navigateTo({
+				url: '/pages/myOrder/verify?taskId=' + this.formCS.taskId
+			});
+		},
 		/** 获取详情 */
 		async getInfo() {
 			// 模拟异步获取信息
@@ -212,21 +235,6 @@ export default {
 				this.fileList.push({
 					url: this.application.applicantOssUrl, // 假设返回的 URL 是 response.data.url
 				});
-				if (
-					this.type === 'add' ||
-					(this.type === 'update' &&
-						this.auditStatus &&
-						(this.auditStatus === 'draft' || this.auditStatus === 'cancel' || this.auditStatus === 'back'))
-				) {
-					this.submitButton = true; // 初始化提交按钮显示状态
-				}
-				if (this.type === 'approval' && this.auditStatus && this.auditStatus === 'waiting') {
-					this.approvalButton = true; // 初始化审批按钮显示状态
-				}
-				console.log("这次收到的类型是：", this.auditStatus)
-				console.log("这次的提交按钮状态是：", this.submitButton)
-				console.log("这次的审批按钮状态是：", this.approvalButton)
-				this.buttonLoading = false;
 			});
 		},
 		// 选择图片
@@ -421,7 +429,6 @@ const handleStartWorkFlow = async (data, submitFormData, flowCode) => {
 		};
 		submitFormData.variables = taskVariables;
 		const response = await startWorkFlow(submitFormData);
-		console.log(response, "wuivdhv")
 		const returnData = response.data; // 获取返回的数据
 		await handleCompleteTask(returnData, taskVariables);
 	} catch (error) {
@@ -551,5 +558,17 @@ button[type="default"] {
 .upload-button button {
 	margin-left: 0px;
 	/* 调整按钮与标签的间距 */
+}
+
+.input-with-suffix {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+}
+
+.suffix {
+	margin-left: 4px;
+	color: #666;
+	font-size: 14px;
 }
 </style>

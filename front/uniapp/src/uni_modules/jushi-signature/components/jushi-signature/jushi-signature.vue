@@ -222,7 +222,7 @@
 		top: 40%;
 		left: 15%;
 		color: #eeeeee;
-		font-size: 130rpx;
+		font-size: 100rpx;
 		transform: rotate(-20deg);
 	}
 </style>

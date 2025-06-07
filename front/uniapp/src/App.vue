@@ -1,4 +1,5 @@
 <script>
+import config from '@/config'
 export default {
 	onLaunch: function () {
 		console.log('App Launch')

@@ -32,6 +32,13 @@
       }
     },
     {
+      "path": "pages/myOrder/verify",
+      "style": {
+        "navigationBarTitleText": "审核",
+        "navigationStyle": "verify"
+      }
+    },
+    {
       "path": "pages/login",
       "style": {
         "navigationBarTitleText": "登录"
