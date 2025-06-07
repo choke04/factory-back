@@ -246,6 +246,8 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
             // 办理意见
             String message = Convert.toStr(params.get("message"));
             jkAgentInfo.setAuditReason(message);
+            String signature = Convert.toStr(params.get("signature"));
+            jkAgentInfo.setAuditSignature(signature);
         }
         //判断是否为最后一流程即入库审核是则还需执行入库操作
         if (processEvent.getStatus() == TaskStatusEnum.PASS.getStatus()) {

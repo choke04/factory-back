@@ -60,4 +60,8 @@ public class JkAgentBo extends BaseEntity {
      */
     private Long orderId;
 
+    /**
+     * 签名
+     */
+    private String auditSignature;
 }

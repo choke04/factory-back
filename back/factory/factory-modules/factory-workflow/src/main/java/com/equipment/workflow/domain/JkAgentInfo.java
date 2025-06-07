@@ -111,4 +111,9 @@ public class JkAgentInfo extends BaseEntity {
      */
     private Long orderId;
 
+    /**
+     * 签名
+     */
+    private String auditSignature;
+
 }
