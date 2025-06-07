@@ -47,9 +47,9 @@ spring:
         master:
           type: ${spring.datasource.type}
           driverClassName: org.postgresql.Driver
-          url: jdbc:postgresql://www.sqyrxxkj.com:15432/equipment?useUnicode=true&characterEncoding=utf8&useSSL=true&autoReconnect=true&reWriteBatchedInserts=true
+          url: jdbc:postgresql://175.27.240.51:5432/equipment?useUnicode=true&characterEncoding=utf8&useSSL=true&autoReconnect=true&reWriteBatchedInserts=true
           username: postgres
-          password: Xzl2511340738
+          password: Jk@2025#FX
       hikari:
         # 最大连接池数量
         maxPoolSize: 20

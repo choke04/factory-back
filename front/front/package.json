@@ -33,6 +33,7 @@
     "didi": "9.0.2",
     "echarts": "^5.5.0",
     "element-plus": "2.8.8",
+    "esbuild": "^0.25.5",
     "file-saver": "2.0.5",
     "fuse.js": "7.0.0",
     "highlight.js": "11.9.0",
