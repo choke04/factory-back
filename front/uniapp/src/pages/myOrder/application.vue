@@ -103,7 +103,7 @@ export default {
 		return {
 			application: {
 				applicantId: null,
-				applicantNum: 1,
+				applicantNum: null,
 				historySchemeId: null, // 用于存储historySchemeId
 				applicantWeight: 0, // 用于存储weight
 				schemeName: null,
@@ -124,6 +124,7 @@ export default {
 				messageType: ['1'],
 				flowCopyList: [],
 			},
+      loadMore: 'more',
 			flowCode: '',
 			type: '',
 			auditStatus: '',
@@ -211,15 +212,6 @@ export default {
 			});
 		},
 		/** 获取详情 */
-		async getInfo() {
-			// 模拟异步获取信息
-			return new Promise((resolve) => {
-				setTimeout(() => {
-					this.auditStatus = 'draft'; // 示例审核状态
-					resolve();
-				}, 1000);
-			});
-		},
 		async getInfo() {
 			this.buttonLoading = true;
 			nextTick(async () => {

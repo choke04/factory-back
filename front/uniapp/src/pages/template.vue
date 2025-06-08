@@ -104,8 +104,8 @@ export default {
     this.loadMore = 'loading'; // 显示加载动画
     this.queryParams.pageNum++;
     this.getWaitingList(this.queryParams).then(response => {
-      if (response.code == 200) {
-        if (this.listData.length == response.total) { // 没有数据
+      if (response.code === 200) {
+        if (this.listData.length === response.total) { // 没有数据
           this.loadingType = 2
           this.loadMore = 'noMore'; // 关闭加载动画
           return false
@@ -242,6 +242,7 @@ export default {
     // 触底懒加载
     reachBottom() {
       this.loadStatus.splice(this.current, 1, "loading")
+      this.loadMore = 'loading'; // 显示加载动画
       setTimeout(() => {
         this.pageByTaskWait(this.queryParams);
       }, 1200);
@@ -253,6 +254,9 @@ export default {
         this.listData = resp.rows;
         this.total = resp.total;
         this.loading = false;
+        if (this.listData.length === resp.total) { // 没有数据
+          this.loadMore = 'noMore'; // 关闭加载动画
+        }
       });
     },
   }
@@ -340,6 +344,8 @@ export default {
         overflow: hidden;
         /* 防止子元素超出list的边界 */
         background: #fff;
+        /*下边框*/
+        box-shadow: 0 0 1px rgba(0, 0, 0, 0.1);
         padding: 20rpx 0;
       }
 

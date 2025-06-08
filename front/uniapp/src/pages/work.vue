@@ -377,6 +377,8 @@ export default {
         overflow: hidden;
         /* 防止子元素超出list的边界 */
         background: #fff;
+        /*下边框*/
+        box-shadow: 0 0 1px rgba(0, 0, 0, 0.1);
         padding: 20rpx 0;
       }
 

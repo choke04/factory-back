@@ -1,12 +1,15 @@
 <script>
 import config from '@/config'
+import {
+  getToken
+} from '@/utils/auth'
 export default {
 	onLaunch: function () {
 		console.log('App Launch')
 		this.initApp()
 	},
 	onShow: function () {
-		console.log('App Show')
+    this.checkLogin()
 	},
 	onHide: function () {
 		console.log('App Hide')

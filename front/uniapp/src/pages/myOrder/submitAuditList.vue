@@ -1,40 +1,48 @@
 <template>
   <view class="container">
-    <view class="wrap">
-      <swiper-item class="swiper-item" v-for="(schemelist, index) in schemeList" :key="index">
-        <scroll-view scroll-y style="height: 100%; width: 100%;" @scrolltolower="reachBottom"
-                     v-if="schemelist.length !== 0">
-          <view class="page-box">
-            <view class="order" v-for="(item, index) in schemeList" :key="index">
-              <view class="top">
-                <view class="left">
-                  <view class="store" v-show="false">{{ item.historyId}}</view>
-                  <view class="store">所属流程：{{ item.schemeName}}</view>
-                  <view class="store">审核人：{{ item?.auditorName || '未知' }}</view>
-                </view>
+    <BsHeader custom-back/>
+    <u-picker ref="uPicker" keyName="label"></u-picker>
+    <view class="px-1 list-card">
+      <LeeLoading color="#fff" :show="pageLoading"></LeeLoading>
+      <view class="list">
+        <u-line color="#e5e5e5" style="padding: 10rpx;"></u-line>
+        <view class="" v-if="schemeList && schemeList.length > 0">
+          <view class="mt-3 list-item" v-for="(item, index) in schemeList" :key="index">
+            <view class="content-item">
+              <view class="texts flex">
+                <text class="text-grey1">所属流程：</text>
+                <text class="ml-2">{{ item.schemeName }}</text>
               </view>
-              <view class="item">
-                <view class="right" style="display: flex;">
-                  <view class="number">已审核{{ item?.applicantAllNum || '0' }}</view>
-                </view>
+              <view class="texts flex">
+                <text class="text-grey1">审核人：</text>
+                <text class="ml-2">{{ item.auditorName }}</text>
               </view>
-              <view class="bottom">
-                <view class="exchange btn" @click="submitAudit(item.historyId,item.schemeName)">申请</view>
+              <view class="texts flex">
+                <text class="text-grey1">已审核：</text>
+                <text class="ml-2" v-if="item.applicantAllNum">{{ item.applicantAllNum }} 件</text>
+                <text class="ml-2" v-if="!item.applicantAllNum">--</text>
               </view>
-            </view>
-            <u-loadmore :status="loadStatus[index]" bgColor="#f2f2f2"></u-loadmore>
-          </view>
-        </scroll-view>
-        <scroll-view scroll-y style="height: 100%; width: 100%;" v-else>
-          <view class="page-box">
-            <view class="centre">
-              <view class="explain">
-                您还没有相关的订单
+              <view class="texts flex">
+                <text class="text-grey1">订单数量：</text>
+                <text class="ml-2">{{ item.quantity }}</text>
               </view>
             </view>
+            <view class="slot-box u-flex-justify">
+              <view class="button-group">
+                <button type="primary" size="small" icon="Edit" @click="submitAudit(item.historyId,item.schemeName)"
+                        class="button" v-if="item.applicantAllNum<=item.quantity">
+                  申请
+                </button>
+              </view>
+            </view>
           </view>
-        </scroll-view>
-      </swiper-item>
+        </view>
+        <view v-else class="noData">
+          暂无数据
+        </view>
+      </view>
+      <!-- 加载更多 -->
+      <uni-load-more v-if="schemeList && schemeList.length > 0" :status="loadMore"></uni-load-more>
     </view>
   </view>
 </template>
@@ -62,7 +70,8 @@ export default {
       orderId: null, // 用于存储orderId
       weight: null, // 用于存储weight
       schemeName: null,
-      type: 'add'
+      type: 'add',
+      loadMore: 'more',
     };
   },
   onLoad() {
@@ -90,6 +99,7 @@ export default {
     // 触底懒加载
     reachBottom() {
       this.loadStatus.splice(this.current, 1, "loading")
+      this.loadMore = 'loading'; // 显示加载动画
       setTimeout(() => {
         this.getMySchemeList(this.current, this.orderId);
       }, 1200);
@@ -103,15 +113,14 @@ export default {
           this.schemeList = response.rows; // 将流程列表赋值给orderList
           this.total = response.total; // 如果需要，也可以获取总记录数
           // console.log('流程列表已更新', this.orderList);
-        } else {
-          // console.error('流程订单列表失败', response.msg);
+          if (this.schemeList.length === response.total) { // 没有数据
+            this.loadMore = 'noMore'; // 关闭加载动画
+          }
         }
-      }).catch(error => {
-        // console.error('请求流程列表时发生错误', error);
       });
       this.loadStatus.splice(this.current, 1, "loadmore")
     },
-    submitAudit(historyId,schemeName) {
+    submitAudit(historyId, schemeName) {
       // 假设orderId是当前页面的data中的一个变量
       const weight = this.weight;
       const type = this.type;
@@ -137,189 +146,187 @@ export default {
             type: type
           });
         }.bind(this),
-		fail: function (err) {
-		  console.log('跳转失败', err);
-		}
+        fail: function (err) {
+          console.log('跳转失败', err);
+        }
       });
     }
   }
 };
 </script>
 
-<style>
-/* #ifndef H5 */
-page {
-  height: 100%;
-  background-color: #f2f2f2;
-}
-
-/* #endif */
-</style>
-
 <style lang="scss" scoped>
-.order {
-  width: 710rpx;
-  background-color: #ffffff;
-  margin: 20rpx auto;
-  border-radius: 20rpx;
-  box-sizing: border-box;
-  padding: 20rpx;
-  font-size: 28rpx;
-
-  .top {
-    display: flex;
-    justify-content: space-between;
-
-    .left {
-      display: flex;
-      align-items: center;
-
-      .store {
-        margin: 0 10rpx;
-        font-size: 32rpx;
-        font-weight: bold;
-      }
-    }
-
-    .right {
-      display: flex;
-      text-align: right;
-      margin: 0 10rpx;
-      font-size: 32rpx;
-      font-weight: bold;
-
-    }
-
-    .dark {
-      color: $u-warning-dark;
-    }
-  }
-
-  .item {
-    display: flex;
-    margin: 20rpx 0 0;
-
-    .left {
-      margin-right: 20rpx;
-
-      image {
-        width: 200rpx;
-        height: 200rpx;
-        border-radius: 10rpx;
-      }
-    }
-
-    .content {
-      .title {
-        font-size: 28rpx;
-        line-height: 50rpx;
-      }
-
-      .type {
-        margin: 10rpx 0;
-        font-size: 24rpx;
-        color: $u-tips-color;
-      }
-
-      .delivery-time {
-        color: #e5d001;
-        font-size: 24rpx;
-      }
-    }
-
-    .right {
-      margin-left: 10rpx;
-      padding-top: 20rpx;
-      text-align: right;
-
-      .decimal {
-        font-size: 24rpx;
-      }
-
-      .number {
-        color: $u-tips-color;
-        font-size: 24rpx;
-        text-align: right;
-      }
-    }
-  }
-
-  .total {
-    margin-top: 20rpx;
-    text-align: right;
-    font-size: 24rpx;
-
-    .total-price {
-      font-size: 32rpx;
-    }
-  }
-
-  .bottom {
-    display: flex;
-    margin-top: 40rpx;
-    padding: 0 10rpx;
-    justify-content: flex-end; /* 靠右排列 */
-    align-items: center; /* 垂直居中 */
-    gap: 10px; /* 按钮之间的间距 */
-
-    .btn {
-      line-height: 52rpx;
-      width: 160rpx;
-      border-radius: 26rpx;
-      border: 2rpx solid $u-border-color;
-      font-size: 26rpx;
-      text-align: center;
-      color: $u-info-dark;
-    }
-
-    .evaluate {
-      color: $u-warning-dark;
-      border-color: $u-warning-dark;
-    }
-  }
-}
-
-.centre {
-  text-align: center;
-  margin: 200rpx auto;
-  font-size: 32rpx;
-
-  image {
-    width: 164rpx;
-    height: 164rpx;
-    border-radius: 50%;
-    margin-bottom: 20rpx;
-  }
-
-  .tips {
-    font-size: 24rpx;
-    color: #999999;
-    margin-top: 20rpx;
-  }
-
-  .btn {
-    margin: 80rpx auto;
-    width: 200rpx;
-    border-radius: 32rpx;
-    line-height: 64rpx;
-    color: #ffffff;
-    font-size: 26rpx;
-    background: linear-gradient(270deg, rgba(249, 116, 90, 1) 0%, rgba(255, 158, 1, 1) 100%);
-  }
-}
-
-.wrap {
+//按钮样式
+.slot-box {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - var(--window-top));
+  align-items: flex-end;
   width: 100%;
 }
 
-.swiper-box {
-  flex: 1;
+.button-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 0px;
 }
 
-.swiper-item {
-  height: 100%;
+.button {
+  padding: 1px 16px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.button:hover {
+  background-color: #0056b3;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+  cursor: pointer;
+}
+
+.Inspection {
+  font-size: 14px;
+  color: #007bff;
+  cursor: pointer;
+}
+
+.Inspection:hover {
+  text-decoration: underline;
+}
+
+.container {
+  width: 100%;
+  height: 100vh;
+
+  .top_search_wrapper {
+    background-color: #224EC1;
+
+    .search-sty {
+      width: 84%;
+    }
+
+    .screen {
+      color: #fff;
+      font-size: 24rpx;
+      margin-left: 6rpx;
+    }
+
+  }
+
+  .list-card {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+
+    .list {
+      width: 94%;
+
+      .list-item {
+        border-radius: 20rpx;
+        /* 设置border-radius为10px */
+        overflow: hidden;
+        /* 防止子元素超出list的边界 */
+        background: #fff;
+        /*下边框*/
+        box-shadow: 0 0 1px rgba(0, 0, 0, 0.1);
+        padding: 10rpx 0;
+      }
+
+      .slot-box {
+        padding: 5rpx 20rpx;
+
+        .Inspection {
+          background: #224EC1;
+          color: #fff;
+          padding: 4rpx 10rpx;
+          border-radius: 6rpx;
+        }
+
+        .title {
+          font-weight: bold;
+          font-size: 30rpx;
+        }
+
+
+      }
+
+      .content-item {
+        padding: 10rpx 20rpx;
+
+        .texts {
+          font-size: 28rpx;
+          margin-top: 18rpx;
+
+          .text-grey1 {
+            width: 22%;
+          }
+
+          .link {
+            color: blue;
+            text-decoration: underline;
+            cursor: pointer;
+          }
+
+          .ml-2 {
+            flex: 1;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            /* 定义文本的行数 */
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+        }
+      }
+    }
+
+    .noData {
+      padding: 30px 15px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .popup-box {
+      padding: 20rpx;
+      background: #fff;
+      width: 80vw;
+      position: relative;
+      border-radius: 10rpx;
+
+      .close {
+        position: absolute;
+        right: 10rpx;
+        top: 10rpx;
+        color: #fff;
+        background: #e5e5e5;
+        padding: 2rpx 8rpx;
+        text-align: center;
+        border-radius: 50%;
+      }
+
+      .texts {
+        font-size: 28rpx;
+        margin-top: 18rpx;
+
+        .text-grey1 {
+          width: 20%;
+        }
+
+        .ml-2 {
+          width: 70%;
+        }
+      }
+
+    }
+  }
 }
 </style>
