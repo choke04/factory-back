@@ -9,7 +9,7 @@ export default {
 		this.initApp()
 	},
 	onShow: function () {
-    this.checkLogin()
+    console.log('App Show')
 	},
 	onHide: function () {
 		console.log('App Hide')
