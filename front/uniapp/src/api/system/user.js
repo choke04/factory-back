@@ -30,6 +30,14 @@ export function updateUserProfile(data) {
     data: data
   })
 }
+// 修改用户签名
+export function updateUserSignature(data) {
+  return request({
+    url: '/system/user/profile/updateSignature',
+    method: 'put',
+    data: data
+  })
+}
 
 // 用户头像上传
 export function uploadAvatar(data) {

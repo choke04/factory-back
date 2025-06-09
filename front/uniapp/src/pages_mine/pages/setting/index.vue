@@ -13,7 +13,7 @@
 </template>
 
 <script>
-import {getUserProfile, updateUserProfile} from "@/api/system/user";
+import {getUserProfile, updateUserSignature} from "@/api/system/user";
 
 export default {
   data() {
@@ -45,7 +45,7 @@ export default {
       this.user.signature = e;
       //将签名同步至系统
       this.$refs.form.validate().then(res => {
-        updateUserProfile(this.user).then(response => {
+        updateUserSignature(this.user).then(response => {
           uni.showToast({
             title: '修改成功',
             mask: false,
