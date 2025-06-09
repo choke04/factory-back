@@ -136,6 +136,20 @@ export const dynamicRoutes: RouteRecordRaw[] = [
     ]
   },
   {
+    path: '/system/material-data',
+    component: Layout,
+    hidden: true,
+    permissions: ['system:material:list'],
+    children: [
+      {
+        path: 'index/:materialId(\\d+)',
+        component: () => import('@/views/system/material/data.vue'),
+        name: 'Data2',
+        meta: { title: '物料数据', activeMenu: '/system/material', icon: '', noCache: true }
+      }
+    ]
+  },
+  {
     path: '/system/oss-config',
     component: Layout,
     hidden: true,
