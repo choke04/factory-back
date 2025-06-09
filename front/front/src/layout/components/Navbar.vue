@@ -28,20 +28,20 @@
 <!--          </div>-->
 <!--        </el-tooltip>-->
         <!-- 消息 -->
-        <el-tooltip :content="proxy.$t('navbar.message')" effect="dark" placement="bottom">
-          <div>
-            <el-popover placement="bottom" trigger="click" transition="el-zoom-in-top" :width="300" :persistent="false">
-              <template #reference>
-                <el-badge :value="newNotice > 0 ? newNotice : ''" :max="99">
-                  <svg-icon icon-class="message" />
-                </el-badge>
-              </template>
-              <template #default>
-                <notice></notice>
-              </template>
-            </el-popover>
-          </div>
-        </el-tooltip>
+<!--        <el-tooltip :content="proxy.$t('navbar.message')" effect="dark" placement="bottom">-->
+<!--          <div>-->
+<!--            <el-popover placement="bottom" trigger="click" transition="el-zoom-in-top" :width="300" :persistent="false">-->
+<!--              <template #reference>-->
+<!--                <el-badge :value="newNotice > 0 ? newNotice : ''" :max="99">-->
+<!--                  <svg-icon icon-class="message" />-->
+<!--                </el-badge>-->
+<!--              </template>-->
+<!--              <template #default>-->
+<!--                <notice></notice>-->
+<!--              </template>-->
+<!--            </el-popover>-->
+<!--          </div>-->
+<!--        </el-tooltip>-->
         <div style="margin-left: 20px;"></div> <!-- 添加间距 -->
 <!--        <el-tooltip content="Github" effect="dark" placement="bottom">-->
 <!--          <ruo-yi-git id="ruoyi-git" class="right-menu-item hover-effect" />-->
