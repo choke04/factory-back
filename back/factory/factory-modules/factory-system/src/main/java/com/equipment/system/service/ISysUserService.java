@@ -188,6 +188,14 @@ public interface ISysUserService {
     int updateUserProfile(SysUserBo user);
 
     /**
+     * 修改用户签名
+     *
+     * @param user 用户信息
+     * @return 结果
+     */
+    int updateSignature(SysUserBo user);
+
+    /**
      * 修改用户头像
      *
      * @param userId 用户ID

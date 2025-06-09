@@ -393,6 +393,20 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
                 .set(SysUser::getSignature, user.getSignature())
                 .eq(SysUser::getUserId, user.getUserId()));
     }
+    /**
+     * 修改用户签名
+     *
+     * @param user 用户信息
+     * @return 结果
+     */
+    @CacheEvict(cacheNames = CacheNames.SYS_NICKNAME, key = "#user.userId")
+    @Override
+    public int updateSignature(SysUserBo user) {
+        return baseMapper.update(null,
+            new LambdaUpdateWrapper<SysUser>()
+                .set(SysUser::getSignature, user.getSignature())
+                .eq(SysUser::getUserId, user.getUserId()));
+    }
 
     /**
      * 修改用户头像

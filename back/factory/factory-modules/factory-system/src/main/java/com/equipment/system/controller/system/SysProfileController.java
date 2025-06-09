@@ -81,6 +81,26 @@ public class SysProfileController extends BaseController {
     }
 
     /**
+     * 修改用户签名
+     */
+    @RepeatSubmit
+    @Log(title = "个人签名", businessType = BusinessType.UPDATE)
+    @PutMapping("/updateSignature")
+    public R<Void> updateSignature(@Validated @RequestBody SysUserProfileBo profile) {
+        SysUserBo user = BeanUtil.toBean(profile, SysUserBo.class);
+        user.setUserId(LoginHelper.getUserId());
+        String username = LoginHelper.getUsername();
+        if (StringUtils.isEmpty(user.getSignature())) {
+            return R.fail("修改用户'" + username + "'签名失败");
+        }
+        int rows = DataPermissionHelper.ignore(() -> userService.updateSignature(user));
+        if (rows > 0) {
+            return R.ok();
+        }
+        return R.fail("修改个人签名异常，请联系管理员");
+    }
+
+    /**
      * 重置密码
      *
      * @param bo 新旧密码

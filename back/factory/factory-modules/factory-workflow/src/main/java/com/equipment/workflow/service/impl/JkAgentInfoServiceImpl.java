@@ -32,6 +32,8 @@ import com.equipment.mapper.JkOrderMapper;
 import com.equipment.mapper.JkProductWarehouseMapper;
 import com.equipment.service.IJkHistoryOrderInfoService;
 import com.equipment.service.IJkOrderService;
+import com.equipment.system.domain.SysUser;
+import com.equipment.system.mapper.SysUserMapper;
 import com.equipment.workflow.common.ConditionalOnEnable;
 import com.equipment.workflow.common.enums.TaskStatusEnum;
 import com.equipment.workflow.domain.bo.JkAgentBo;
@@ -70,6 +72,7 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
     private final IJkHistoryOrderInfoService jkHistoryOrderInfoService;
     private final IJkOrderService jkOrderService;
     private final JkProductWarehouseMapper jkProductWarehouseMapper;
+    private final SysUserMapper sysUserMapper;
 
     /**
      * 查询生产审核数据
@@ -215,8 +218,8 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
         LambdaQueryWrapper<JkAgentInfo> queryWrapper = buildQueryWrapper(jkAgentInfoBo);
         queryWrapper.eq(JkAgentInfo::getCreateBy, LoginHelper.getUserIdStr());
         queryWrapper.eq(JkAgentInfo::getDelFlag, '0');
-        queryWrapper.apply(StringUtils.isNotEmpty(jkAgentInfoBo.getContractNumber()) ,"contract_number like '%"+jkAgentInfoBo.getContractNumber()+"%'");
-        queryWrapper.apply(StringUtils.isNotEmpty(jkAgentInfoBo.getProductName()),"product_name like '%"+jkAgentInfoBo.getProductName()+"%'");
+        queryWrapper.apply(StringUtils.isNotEmpty(jkAgentInfoBo.getContractNumber()), "contract_number like '%" + jkAgentInfoBo.getContractNumber() + "%'");
+        queryWrapper.apply(StringUtils.isNotEmpty(jkAgentInfoBo.getProductName()), "product_name like '%" + jkAgentInfoBo.getProductName() + "%'");
         queryWrapper.apply("category IN ('1924820975069233154')");
         Page<JkMyAgentInfoVo> jkMyAgentInfoVoPage = baseMapper.selectMyDocument(pageQuery.build(), queryWrapper);
         return TableDataInfo.build(jkMyAgentInfoVoPage);
@@ -247,13 +250,17 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
             String message = Convert.toStr(params.get("message"));
             jkAgentInfo.setAuditReason(message);
             String signature = Convert.toStr(params.get("signature"));
-            jkAgentInfo.setAuditSignature(signature);
+            if (StringUtils.isNotEmpty(signature)) {
+                jkAgentInfo.setAuditSignature(signature);
+                ///根据办理人id更新用户签名
+                sysUserMapper.update(new LambdaUpdateWrapper<SysUser>().eq(SysUser::getUserId, Convert.toLong(handler)).set(SysUser::getSignature, signature));
+            }
         }
         //判断是否为最后一流程即入库审核是则还需执行入库操作
         if (processEvent.getStatus() == TaskStatusEnum.PASS.getStatus()) {
             //根据jkAgentInfo中的historySchemeId查询当前流程是否属于入库流程
             JkHistoryOrderInfoVo jkHistoryOrderInfoVo = jkHistoryOrderInfoService.queryById(jkAgentInfo.getHistorySchemeId());
-            if(jkHistoryOrderInfoVo.getSchemeName().matches("入库")) {
+            if (jkHistoryOrderInfoVo.getSchemeName().matches("入库")) {
                 //当前为入库操作且审核通过则查询订单信息
                 JkOrderVo jkOrderVo = jkOrderService.queryById(jkHistoryOrderInfoVo.getOrderId());
                 if (jkOrderVo != null) {
@@ -268,7 +275,7 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
                         jkProductWarehouse.setContractNumber(jkOrderVo.getContractNumber());
                         jkProductWarehouse.setProductName(jkOrderVo.getProductName());
                         jkProductWarehouseMapper.insert(jkProductWarehouse);
-                    }else {
+                    } else {
                         BigDecimal add = new BigDecimal(jkProductWarehouse.getInventoryQuantity()).add(new BigDecimal(jkAgentInfo.getApplicantNum()));
                         //有库存则修改库存数量
                         jkProductWarehouseMapper.update(new LambdaUpdateWrapper<JkProductWarehouse>()
