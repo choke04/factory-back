@@ -1,6 +1,6 @@
 <template>
   <view class="container">
-    <BsHeader custom-back />
+    <BsHeader custom-back/>
     <u-picker ref="uPicker" keyName="label"></u-picker>
     <view class="px-1 list-card">
       <LeeLoading color="#fff" :show="pageLoading"></LeeLoading>
@@ -27,7 +27,15 @@
               </view>
               <view class="texts flex">
                 <text class="text-grey1">流程状态</text>
-                <text class="ml-2">{{ item.flowStatus }}</text>
+                <text class="ml-2">
+                  <text v-if="item.flowStatus === 'waiting'" class="text-waiting">待审核</text>
+                  <text v-else-if="item.flowStatus === 'finish'" class="text-finish">审核通过</text>
+                  <text v-else-if="item.flowStatus === 'back'" class="text-back">退回</text>
+                  <text v-else-if="item.flowStatus === 'invalid'" class="text-invalid">作废</text>
+                  <text v-else-if="item.flowStatus === 'termination'" class="text-termination">终止</text>
+                  <text v-else-if="item.flowStatus === 'cancel'" class="text-cancel">已撤销</text>
+                  <text v-else class="text-muted">未知状态</text>
+                </text>
               </view>
             </view>
             <view class="slot-box u-flex-justify">
@@ -50,8 +58,8 @@
 </template>
 
 <script>
-import { pageByTaskWait, pageByTaskFinish } from "@/api/workflow/task/index";
-import { deleteByInstanceIds, cancelProcessApply } from "@/api/workflow/instance/index";
+import {pageByTaskWait, pageByTaskFinish} from "@/api/workflow/task/index";
+import {deleteByInstanceIds, cancelProcessApply} from "@/api/workflow/instance/index";
 import modal from "@/plugins/modal";
 import index from "vuex";
 
@@ -264,6 +272,40 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+/* 待审核 */
+.text-waiting {
+  color: #f0ad4e; /* 橙色 */
+}
+
+/* 审核通过 */
+.text-finish {
+  color: #5cb85c; /* 绿色 */
+}
+
+/* 退回 */
+.text-back {
+  color: #337ab7; /* 蓝色 */
+}
+
+/* 作废 */
+.text-invalid {
+  color: #d9534f; /* 红色 */
+}
+
+/* 终止 */
+.text-termination {
+  color: #8467d1; /* 紫色 */
+}
+
+/* 已撤销 */
+.text-cancel {
+  color: #5bc0de; /* 青色 */
+}
+
+/* 未知状态 */
+.text-muted {
+  color: #6c757d; /* 灰色 */
+}
 //按钮样式
 .slot-box {
   display: flex;

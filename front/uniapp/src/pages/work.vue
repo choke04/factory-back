@@ -1,6 +1,6 @@
 <template>
   <view class="container">
-    <BsHeader custom-back />
+    <BsHeader custom-back/>
 
     <u-picker ref="uPicker" keyName="label"></u-picker>
     <view class="px-1 list-card">
@@ -28,26 +28,34 @@
               </view>
               <view class="texts flex">
                 <text class="text-grey1">流程状态</text>
-                <text class="ml-2">{{ item.flowStatus }}</text>
+                <text class="ml-2">
+                  <text v-if="item.flowStatus === 'waiting'" class="text-waiting">待审核</text>
+                  <text v-else-if="item.flowStatus === 'finish'" class="text-finish">审核通过</text>
+                  <text v-else-if="item.flowStatus === 'back'" class="text-back">退回</text>
+                  <text v-else-if="item.flowStatus === 'invalid'" class="text-invalid">作废</text>
+                  <text v-else-if="item.flowStatus === 'termination'" class="text-termination">终止</text>
+                  <text v-else-if="item.flowStatus === 'cancel'" class="text-cancel">已撤销</text>
+                  <text v-else class="text-muted">未知状态</text>
+                </text>
               </view>
             </view>
             <view class="slot-box u-flex-justify">
               <view class="button-group">
                 <button type="primary" size="small" @click="handleOpen(item, 'update')"
-                  v-if="item.flowStatus === 'draft' || item.flowStatus === 'cancel' || item.flowStatus === 'back'"
-                  class="button">
+                        v-if="item.flowStatus === 'draft' || item.flowStatus === 'cancel' || item.flowStatus === 'back'"
+                        class="button">
                   编辑
                 </button>
                 <button type="primary" size="small" @click="handleDelete(item)"
-                  v-if="item.flowStatus === 'draft' || item.flowStatus === 'cancel' || item.flowStatus === 'back'"
-                  class="button">
+                        v-if="item.flowStatus === 'draft' || item.flowStatus === 'cancel' || item.flowStatus === 'back'"
+                        class="button">
                   删除
                 </button>
                 <button type="default" size="small" @click="handleOpen(item, 'view')" class="button">
                   查看
                 </button>
                 <button type="warn" size="small" @click="handleCancelProcessApply(item.businessId)"
-                  v-if="item.flowStatus === 'waiting'" class="button">
+                        v-if="item.flowStatus === 'waiting'" class="button">
                   撤销
                 </button>
               </view>
@@ -65,8 +73,8 @@
 </template>
 
 <script>
-import { listMyApplicantInfo } from "@/api/myApplicant/myApplicant";
-import { deleteByInstanceIds, cancelProcessApply } from "@/api/workflow/instance/index";
+import {listMyApplicantInfo} from "@/api/myApplicant/myApplicant";
+import {deleteByInstanceIds, cancelProcessApply} from "@/api/workflow/instance/index";
 import modal from "@/plugins/modal";
 import index from "vuex";
 
@@ -277,7 +285,7 @@ export default {
     submitAuditList(orderId, weight) {
       // console.log(orderId)
       // 跳转到下一个页面，并传递orderId参数
-      uni.setStorageSync('storedData', JSON.stringify({ orderId: orderId, weight: weight }));
+      uni.setStorageSync('storedData', JSON.stringify({orderId: orderId, weight: weight}));
       uni.navigateTo({
         url: '/pages/myOrder/submitAuditList', // 替换为你的目标页面路径
         events: {
@@ -285,7 +293,7 @@ export default {
         },
         success: function (res) {
           // 通过eventChannel发送数据
-          res.eventChannel.emit('orderIdData', { orderId: orderId, weight: weight });
+          res.eventChannel.emit('orderIdData', {orderId: orderId, weight: weight});
         }.bind(this),
         fail: function (err) {
           console.log('跳转失败', err);
@@ -297,6 +305,41 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+/* 待审核 */
+.text-waiting {
+  color: #f0ad4e; /* 橙色 */
+}
+
+/* 审核通过 */
+.text-finish {
+  color: #5cb85c; /* 绿色 */
+}
+
+/* 退回 */
+.text-back {
+  color: #337ab7; /* 蓝色 */
+}
+
+/* 作废 */
+.text-invalid {
+  color: #d9534f; /* 红色 */
+}
+
+/* 终止 */
+.text-termination {
+  color: #8467d1; /* 紫色 */
+}
+
+/* 已撤销 */
+.text-cancel {
+  color: #5bc0de; /* 青色 */
+}
+
+/* 未知状态 */
+.text-muted {
+  color: #6c757d; /* 灰色 */
+}
+
 //按钮样式
 .slot-box {
   display: flex;
