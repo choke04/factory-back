@@ -15,6 +15,7 @@ public interface RegexConstants extends RegexPool {
      * 字典类型必须以字母开头，且只能为（小写字母，数字，下滑线）
      */
     String DICTIONARY_TYPE = "^[a-z][a-z0-9_]*$";
+    String DICTIONARY_TYPE2 = "^[a-zA-Z][a-zA-Z0-9_]*$";
 
     /**
      * 权限标识必须符合以下格式：
