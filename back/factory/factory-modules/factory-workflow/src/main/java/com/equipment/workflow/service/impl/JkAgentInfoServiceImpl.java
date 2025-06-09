@@ -32,8 +32,8 @@ import com.equipment.mapper.JkOrderMapper;
 import com.equipment.mapper.JkProductWarehouseMapper;
 import com.equipment.service.IJkHistoryOrderInfoService;
 import com.equipment.service.IJkOrderService;
-import com.equipment.system.domain.SysUser;
-import com.equipment.system.mapper.SysUserMapper;
+import com.equipment.system.domain.bo.SysUserBo;
+import com.equipment.system.service.ISysUserService;
 import com.equipment.workflow.common.ConditionalOnEnable;
 import com.equipment.workflow.common.enums.TaskStatusEnum;
 import com.equipment.workflow.domain.bo.JkAgentBo;
@@ -72,7 +72,7 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
     private final IJkHistoryOrderInfoService jkHistoryOrderInfoService;
     private final IJkOrderService jkOrderService;
     private final JkProductWarehouseMapper jkProductWarehouseMapper;
-    private final SysUserMapper sysUserMapper;
+    private final ISysUserService sysUserService;
 
     /**
      * 查询生产审核数据
@@ -253,7 +253,10 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
             if (StringUtils.isNotEmpty(signature)) {
                 jkAgentInfo.setAuditSignature(signature);
                 ///根据办理人id更新用户签名
-                sysUserMapper.update(new LambdaUpdateWrapper<SysUser>().eq(SysUser::getUserId, Convert.toLong(handler)).set(SysUser::getSignature, signature));
+                SysUserBo user = new SysUserBo();
+                user.setUserId(Convert.toLong(handler));
+                user.setSignature(signature);
+                sysUserService.updateSignature(user);
             }
         }
         //判断是否为最后一流程即入库审核是则还需执行入库操作
