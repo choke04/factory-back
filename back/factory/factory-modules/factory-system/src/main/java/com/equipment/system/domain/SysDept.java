@@ -97,5 +97,5 @@ public class SysDept extends TenantEntity {
     /**
      * 企微排序
      */
-    private Integer order;
+    private Integer sort;
 }

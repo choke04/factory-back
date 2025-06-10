@@ -43,7 +43,7 @@ public class WxJobSchedule {
             SysDeptBo sysDeptBo = new SysDeptBo();
             sysDeptBo.setDeptName(department.getName());
             sysDeptBo.setParentId(100L);
-            sysDeptBo.setOrder(department.getOrder());
+            sysDeptBo.setSort(department.getOrder());
             sysDeptBo.setQwDeptId(department.getId());
             sysDeptBo.setDeptCategory(department.getNameEn());
             sysDeptBo.setStatus("0");

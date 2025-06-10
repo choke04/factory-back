@@ -112,5 +112,5 @@ public class SysDeptVo implements Serializable {
     /**
      * 企微排序
      */
-    private Integer order;
+    private Integer sort;
 }
