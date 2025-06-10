@@ -63,11 +63,11 @@
         </el-table-column>
         <el-table-column label="备注" align="center" prop="remark" />
         <!--        <el-table-column label="原材料" align="center" prop="rawMaterials"/>-->
-        <el-table-column label="附件" align="center" prop="attachmentUrl" width="100">
-          <template #default="scope">
-            <image-preview :src="scope.row.attachmentUrl" :width="50" :height="50" />
-          </template>
-        </el-table-column>
+<!--        <el-table-column label="附件" align="center" prop="attachmentUrl" width="100">-->
+<!--          <template #default="scope">-->
+<!--            <image-preview :src="scope.row.attachmentUrl" :width="50" :height="50" />-->
+<!--          </template>-->
+<!--        </el-table-column>-->
         <!--        <el-table-column label="审核人" align="center" prop="reviewer"/>-->
         <!--        <el-table-column label="审核状态" align="center" prop="reviewStatus"/>-->
         <el-table-column label="订单状态" align="center" prop="orderStatus">
@@ -137,9 +137,9 @@
         <el-form-item label="合同金额" prop="contractAmount">
           <el-input v-model="form.contractAmount" placeholder="请输入合同金额" readonly />
         </el-form-item>
-        <el-form-item label="附件" prop="attachment">
-          <image-upload v-model="form.attachment" readonly />
-        </el-form-item>
+<!--        <el-form-item label="附件" prop="attachment">-->
+<!--          <image-upload v-model="form.attachment" readonly />-->
+<!--        </el-form-item>-->
         <el-form-item label="订单类型" prop="orderType">
           <el-select v-model="form.orderType" placeholder="请选择订单类型" disabled>
             <el-option v-for="dict in order_type" :key="dict.value" :label="dict.label" :value="parseInt(dict.value)"></el-option>

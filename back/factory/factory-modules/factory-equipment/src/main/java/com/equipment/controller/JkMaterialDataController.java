@@ -87,9 +87,9 @@ public class JkMaterialDataController extends BaseController {
     @Log(title = "物料数据", businessType = BusinessType.INSERT)
     @PostMapping
     public R<Void> add(@Validated @RequestBody JkMaterialDataBo material) {
-        if (!materialDataService.checkMaterialDataUnique(material)) {
-            return R.fail("新增物料数据'" + material.getMaterialValue() + "'失败，物料键值已存在");
-        }
+//        if (!materialDataService.checkMaterialDataUnique(material)) {
+//            return R.fail("新增物料数据'" + material.getMaterialValue() + "'失败，物料键值已存在");
+//        }
         materialDataService.insertMaterialData(material);
         return R.ok();
     }

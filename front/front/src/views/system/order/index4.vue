@@ -87,11 +87,11 @@
             <span>{{ parseTime(scope.row.deliveryTime, '{y}-{m}-{d}') }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="附件" align="center" prop="attachmentUrl" width="100">
-          <template #default="scope">
-            <image-preview :src="scope.row.attachmentUrl" :width="50" :height="50"/>
-          </template>
-        </el-table-column>
+<!--        <el-table-column label="附件" align="center" prop="attachmentUrl" width="100">-->
+<!--          <template #default="scope">-->
+<!--            <image-preview :src="scope.row.attachmentUrl" :width="50" :height="50"/>-->
+<!--          </template>-->
+<!--        </el-table-column>-->
         <el-table-column label="订单状态" align="center" prop="orderStatus">
           <template #default="scope">
             <dict-tag :options="order_status" :value="scope.row.orderStatus"/>
@@ -154,9 +154,9 @@
         <el-form-item label="合同金额" prop="contractAmount">
           <el-input v-model="form.contractAmount" placeholder="请输入合同金额" type="number" readonly/>
         </el-form-item>
-        <el-form-item label="附件" prop="attachment" readonly >
-          <image-upload v-model="form.attachment" readonly disabled/>
-        </el-form-item>
+<!--        <el-form-item label="附件" prop="attachment" readonly >-->
+<!--          <image-upload v-model="form.attachment" readonly disabled/>-->
+<!--        </el-form-item>-->
 <!--        <el-form-item label="生产类型" prop="productionType">-->
 <!--          <el-select v-model="form.productionType" placeholder="请选择生产类型" disabled>-->
 <!--            <el-option-->
