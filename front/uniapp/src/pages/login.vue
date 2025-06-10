@@ -51,8 +51,8 @@ const captchaEnabled = ref(true);
 const tenantEnabled = ref(true);
 const globalConfig = ref(config);
 const loginForm = ref({
-  username: "admin",
-  password: "admin123",
+  username: "",
+  password: "",
   code: "",
   uuid: ''
 });
