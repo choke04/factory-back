@@ -19,7 +19,7 @@ import java.util.Map;
 public class QywxInnerH5Service {
     private static final Logger logger = LoggerFactory.getLogger(QywxInnerH5Service.class);
 
-    @Value("${qywx.h5.agentSecret}")
+//    @Value("${qywx.h5.agentSecret}")
     private String AGENT_SECRET;
 
     //********************************** H5应用 Oauth   *************************//

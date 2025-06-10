@@ -21,8 +21,7 @@ import java.util.Map;
 public class QywxMiniController {
     private static final Logger logger = LoggerFactory.getLogger(QywxMiniController.class);
 
-    @Value("${qywx.mini.corpId}")
-    private String corpId;
+    private String corpId = "ww0842dadc70b3b29b";;
 
     @Autowired
     private QywxInnerMiniService qywxInnerMiniService;
