@@ -30,6 +30,7 @@
                 <text class="text-grey1">流程状态</text>
                 <text class="ml-2">
                   <text v-if="item.flowStatus === 'waiting'" class="text-waiting">待审核</text>
+                  <text v-else-if="item.flowStatus === 'draft'" class="text-draft">草稿</text>
                   <text v-else-if="item.flowStatus === 'finish'" class="text-finish">审核通过</text>
                   <text v-else-if="item.flowStatus === 'back'" class="text-back">退回</text>
                   <text v-else-if="item.flowStatus === 'invalid'" class="text-invalid">作废</text>
@@ -308,6 +309,11 @@ export default {
 /* 待审核 */
 .text-waiting {
   color: #f0ad4e; /* 橙色 */
+}
+
+/* 草稿 */
+.text-draft {
+  color: #CCCCCC; /* 灰色 */
 }
 
 /* 审核通过 */

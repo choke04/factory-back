@@ -400,24 +400,6 @@ export default {
   box-sizing: border-box;
 }
 
-.signature-box {
-  position: relative;
-  width: 300px;
-  height: 100px;
-  border: 1px solid #ccc;
-  margin-bottom: 10px;
-}
-
-.signature-canvas {
-  width: 100%;
-  height: 100%;
-}
-
-.signature-btns {
-  display: flex;
-  justify-content: space-between;
-}
-
 .signature-btns button {
   flex: 1;
   margin: 0 5px;

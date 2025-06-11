@@ -72,6 +72,7 @@ export default {
       schemeName: null,
       type: 'add',
       loadMore: 'more',
+      pageLoading: true,
     };
   },
   onLoad() {
@@ -106,6 +107,7 @@ export default {
     },
     // 页面数据
     getMySchemeList(current, orderId) {
+      this.pageLoading = false;
       getMySchemeList(current, orderId).then(response => {
         // 检查响应状态码是否为200
         if (response.code === 200) {
