@@ -85,7 +85,11 @@ public class JkAgentInfoBo extends BaseEntity {
      */
     private Long orderId;
     /**
-     * 签名
+     * 审核人签名
      */
     private String auditSignature;
+    /**
+     * 申请人签名
+     */
+    private String applicantSignature;
 }

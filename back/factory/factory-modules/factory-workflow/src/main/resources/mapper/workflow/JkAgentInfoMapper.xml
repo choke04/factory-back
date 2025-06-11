@@ -13,6 +13,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                jai.applicant_oss_url,
                jai.applicant_time,
                jai.audit_status,
+               jai.audit_signature,
+               jai.applicant_signature,
                jhoi.scheme_name AS history_scheme_name
         FROM jk_agent_info jai
                  LEFT JOIN jk_history_order_info jhoi ON jhoi.history_id = jai.history_scheme_id
@@ -58,6 +60,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                      jai.history_scheme_id,
                      jai.audit_oss_id,
                      jai.audit_reason,
+                     jai.audit_signature,
+                     jai.applicant_signature,
                      jh.scheme_name,
                      jo.contract_number,
                      jo.order_id,

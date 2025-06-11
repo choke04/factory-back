@@ -104,4 +104,8 @@ public class JkAgentInfoVo implements Serializable {
      * 签名
      */
     private String auditSignature;
+    /**
+     * 申请人签名
+     */
+    private String applicantSignature;
 }

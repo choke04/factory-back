@@ -221,6 +221,7 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
         queryWrapper.apply(StringUtils.isNotEmpty(jkAgentInfoBo.getContractNumber()), "contract_number like '%" + jkAgentInfoBo.getContractNumber() + "%'");
         queryWrapper.apply(StringUtils.isNotEmpty(jkAgentInfoBo.getProductName()), "product_name like '%" + jkAgentInfoBo.getProductName() + "%'");
         queryWrapper.apply("category IN ('1924820975069233154')");
+        queryWrapper.orderByDesc(JkAgentInfo::getApplicantTime);
         Page<JkMyAgentInfoVo> jkMyAgentInfoVoPage = baseMapper.selectMyDocument(pageQuery.build(), queryWrapper);
         return TableDataInfo.build(jkMyAgentInfoVoPage);
     }
