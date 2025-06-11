@@ -55,6 +55,19 @@ public class JkMyAgentInfoVo {
      */
     private String auditReason;
     /**
+     * 签名
+     */
+    private String auditSignature;
+    /**
+     * 申请人签名
+     */
+    private String applicantSignature;
+
+    /**
+     * 申请时间
+     */
+    private Date applicantTime;
+    /**
      * 任务名称
      */
     private String schemeName;
