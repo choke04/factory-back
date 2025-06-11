@@ -23,8 +23,10 @@
               </view>
               <view class="texts flex">
                 <text class="text-grey1">附件地址：</text>
-                <text class="link" v-if="item.attachmentUrl" @click="openLink(item.attachmentUrl)">查看附件</text>
-                <text class="ml-2" v-if="!item.attachmentUrl">无附件</text>
+                <text class="link" v-for="(attachmentUrl, index1) in item.attachmentUrlList" :key="index1" v-if="item.attachmentUrlList" @click="openLink(attachmentUrl)">查看附件{{ index1+1 }}
+                  <text v-if="index1 < item.attachmentUrlList.length - 1">、</text>
+                </text>
+                <text class="ml-2" v-if="!item.attachmentUrlList">无附件</text>
               </view>
               <view class="texts flex">
                 <text class="text-grey1">订单数量：</text>
@@ -83,25 +85,54 @@ export default {
   methods: {
     // 打开链接
     openLink(url) {
+      //截取url最后一个.后的数据作为类型名称
+      let typeName = url.substring(url.lastIndexOf('.') + 1);
+      console.log('e =====> 预览', url, 'typeName', typeName);
+      //支持预览的文件类型
+      //微信小程序
+      let fileType = ['doc', 'xls', 'ppt', 'pdf', 'docx', 'xlsx', 'pptx'];
+      if(!fileType.includes(typeName)) {
+        return uni.showToast({
+          title: '不支持预览当前文件类型',
+          icon: 'none'
+        })
+      }
+      uni.showLoading({
+        title: '加载中',
+        mask: true
+      })
+      //下载文件资源到本地
       uni.downloadFile({
         url: url,
         success: function (res) {
-          if (res.statusCode === 200) {
-            let filePath = res.tempFilePath;
-            uni.openDocument({
-              filePath: filePath,
-              showMenu: true,
-              success: function (res) {
-                console.log('文档打开成功');
-              },
-              fail: function (err) {
-                console.log('文档打开失败', err);
-              }
-            });
+          console.log('downloadFile ==> ', res)
+          uni.hideLoading();
+          var filePath = res.tempFilePath;
+          if (!fileType.includes(typeName)) {
+            return false;
           }
+          uni.showLoading({
+            title: '正在打开',
+            mask: true
+          })
+          // 新开页面打开文档，支持格式：doc, xls, ppt, pdf, docx, xlsx, pptx。
+          uni.openDocument({
+            filePath: filePath,
+            fileType: typeName,// 文件类型，指定文件类型打开文件，有效值 doc, xls, ppt, pdf, docx, xlsx, pptx
+            // showMenu: true, // 允许出现分享功能
+            success: res => {
+              uni.hideLoading();
+              console.log('打开文档成功', res);
+            },
+            fail: openError => {
+              uni.hideLoading();
+              console.log('fail:' + JSON.stringify(openError));
+            }
+          });
         },
         fail: function (err) {
-          console.log('文件下载失败', err);
+          uni.hideLoading();
+          console.log('fail:' + JSON.stringify(err));
         }
       });
     },
@@ -125,6 +156,12 @@ export default {
           if (this.orderList.length === response.total) { // 没有数据
             this.loadMore = 'noMore'; // 关闭加载动画
           }
+          //如果orderList中的attachmentUrl是逗号拼接的数据，将其转换为数组
+          this.orderList.forEach(item => {
+            if (item.attachmentUrl) {
+              item.attachmentUrlList = item.attachmentUrl.split(','); // 将attachmentUrl转换为数组
+            }
+          });
         } else {
           console.error('获取订单列表失败', response.msg);
         }
