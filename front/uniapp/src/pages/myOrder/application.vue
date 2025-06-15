@@ -413,6 +413,13 @@ export default {
           });
           return;
         }
+        if (!this.application.applicantSignature){
+          await uni.showToast({
+            title: '请签名',
+            icon: 'none'
+          });
+          return;
+        }
         // 准备提交的数据
         const submitData = {
           ...this.application
