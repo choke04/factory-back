@@ -41,7 +41,7 @@ public class SysUserProfileBo extends BaseEntity {
     /**
      * 手机号码
      */
-    @Pattern(regexp = RegexConstants.MOBILE, message = "手机号格式不正确")
+//    @Pattern(regexp = RegexConstants.MOBILE, message = "手机号格式不正确")
     @Sensitive(strategy = SensitiveStrategy.PHONE)
     private String phonenumber;
 
