@@ -133,7 +133,9 @@
         <el-table-column label="经办人" align="center" prop="handlerName"/>
         <el-table-column label="交货时间" align="center" prop="deliveryTime" width="100">
           <template #default="scope">
-            <span>{{ parseTime(scope.row.deliveryTime, '{y}-{m}-{d}') }}</span>
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ parseTime(scope.row.deliveryTime, '{y}-{m}-{d}') }}
+            </span>
           </template>
         </el-table-column>
 
@@ -803,7 +805,37 @@ const handleFileSuccess = (response: any, file: UploadFile) => {
 function submitFileForm() {
   uploadRef.value?.submit();
 }
+const getDeliveryTimeColor = (row?: OrderVO)=> {
+  //如果订单没发货则显示
+  if(![7,8,11].includes(row.orderStatus)){
+    const currentDate = new Date();
+    const deliveryDate = new Date(row.deliveryTime);
+    if (deliveryDate < currentDate) {
+      return 'red'; // 超过当前时间显示红色
+    }
+
+    const timeDifference = deliveryDate.getTime() - currentDate.getTime();
+    const daysDifference = timeDifference / (1000 * 3600 * 24);
+
+    if (daysDifference <= 7 && daysDifference >= 0) {
+      return 'orange'; // 7天内显示黄色
+    }
+  }
+  return ''; // 默认没有额外样式
+}
 
 </script>
+<style scoped>
+.red {
+  color: red;
+}
+.yellow {
+  color: yellow;
+}
+.orange {
+  color: orange;
+}
+</style>
+
 
 
