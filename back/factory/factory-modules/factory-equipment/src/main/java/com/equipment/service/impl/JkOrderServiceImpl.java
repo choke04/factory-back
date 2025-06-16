@@ -118,7 +118,8 @@ public class JkOrderServiceImpl implements IJkOrderService {
         LambdaQueryWrapper<JkOrder> lqw = Wrappers.lambdaQuery();
         //是否排序
         if(orderAsc){
-            lqw.orderByAsc(JkOrder::getOrderId);
+//            lqw.orderByAsc(JkOrder::getOrderId);
+            lqw.orderByDesc(JkOrder::getDeliveryTime);
         }
         lqw.like(StringUtils.isNotBlank(bo.getContractNumber()), JkOrder::getContractNumber, bo.getContractNumber());
         lqw.like(StringUtils.isNotBlank(bo.getProductName()), JkOrder::getProductName, bo.getProductName());
