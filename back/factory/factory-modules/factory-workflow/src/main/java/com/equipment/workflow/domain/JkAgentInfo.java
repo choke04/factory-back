@@ -1,5 +1,6 @@
 package com.equipment.workflow.domain;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import com.equipment.common.mybatis.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
@@ -120,4 +121,18 @@ public class JkAgentInfo extends BaseEntity {
      */
     private String applicantSignature;
 
+    /**
+     * 物料编码
+     * */
+    private String encode;
+
+    /**
+     * 单价
+     * */
+    private BigDecimal price;
+
+    /**
+     * 总价
+     * */
+    private BigDecimal prices;
 }

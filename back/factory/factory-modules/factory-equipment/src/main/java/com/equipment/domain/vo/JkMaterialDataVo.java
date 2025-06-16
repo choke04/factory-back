@@ -8,6 +8,7 @@ import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 
@@ -46,7 +47,7 @@ public class JkMaterialDataVo implements Serializable {
      * 物料键值
      */
     @ExcelProperty(value = "物料键值")
-    private String materialValue;
+    private BigDecimal materialValue;
 
     /**
      * 物料类型

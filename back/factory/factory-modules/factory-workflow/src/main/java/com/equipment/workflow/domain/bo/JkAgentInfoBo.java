@@ -92,4 +92,18 @@ public class JkAgentInfoBo extends BaseEntity {
      * 申请人签名
      */
     private String applicantSignature;
+
+    /**
+     * 物料编码
+     * */
+    private String encode;
+
+    /**
+     * 单价
+     * */
+    private BigDecimal price;
+    /**
+     * 总价
+     * */
+    private BigDecimal prices;
 }

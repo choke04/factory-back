@@ -8,6 +8,8 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.math.BigDecimal;
+
 /**
  * 物料数据业务对象 sys_material_data
  *
@@ -41,7 +43,7 @@ public class JkMaterialDataBo extends BaseEntity {
      */
     @NotBlank(message = "物料键值不能为空")
     @Size(min = 0, max = 100, message = "物料键值长度不能超过{max}个字符")
-    private String materialValue;
+    private BigDecimal materialValue;
 
     /**
      * 物料类型

@@ -39,9 +39,10 @@
         <el-table-column type="selection" width="55" align="center"/>
         <el-table-column align="center" prop="contractNumber" label="合同编号"></el-table-column>
         <el-table-column align="center" prop="productName" label="产品名称"></el-table-column>
-        <el-table-column :show-overflow-tooltip="true" prop="schemeName" align="center"
-                         label="任务名称"></el-table-column>
+        <el-table-column :show-overflow-tooltip="true" prop="schemeName" align="center" label="流程"></el-table-column>
         <el-table-column align="center" prop="applicantNum" label="申请数量"></el-table-column>
+        <el-table-column align="center" prop="price" label="单价"></el-table-column>
+        <el-table-column align="center" prop="prices" label="总价"></el-table-column>
         <el-table-column label="申请凭证" align="center" prop="applicantOssUrl" width="100">
           <template #default="scope">
             <image-preview :src="scope.row.applicantOssUrl" :width="50" :height="50"/>
@@ -67,7 +68,7 @@
         </el-table-column>
         <el-table-column align="center" prop="message" label="原因"></el-table-column>
         <el-table-column align="center" prop="createTime" label="创建时间" width="160"></el-table-column>
-        <el-table-column label="操作" align="center" width="200">
+        <el-table-column label="操作" align="center" width="100">
           <template #default="scope">
             <el-button type="primary" size="small" icon="View" @click="handleView(scope.row)">查看</el-button>
           </template>

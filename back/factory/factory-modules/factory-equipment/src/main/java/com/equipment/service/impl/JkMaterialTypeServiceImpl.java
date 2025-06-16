@@ -11,7 +11,6 @@ import com.equipment.common.core.constant.CacheNames;
 import com.equipment.common.core.domain.dto.MaterialDataDTO;
 import com.equipment.common.core.domain.dto.MaterialTypeDTO;
 import com.equipment.common.core.exception.ServiceException;
-import com.equipment.common.core.service.DictService;
 import com.equipment.common.core.utils.MapstructUtils;
 import com.equipment.common.core.utils.SpringUtils;
 import com.equipment.common.core.utils.StreamUtils;
@@ -33,6 +32,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -221,7 +221,7 @@ public class JkMaterialTypeServiceImpl implements IJkMaterialTypeService {
      */
     public String getMaterialLabel(String materialType, String materialValue, String separator) {
         List<JkMaterialDataVo> datas = SpringUtils.getAopProxy(this).selectMaterialDataByType(materialType);
-        Map<String, String> map = StreamUtils.toMap(datas, JkMaterialDataVo::getMaterialValue, JkMaterialDataVo::getMaterialLabel);
+        Map<BigDecimal, String> map = StreamUtils.toMap(datas, JkMaterialDataVo::getMaterialValue, JkMaterialDataVo::getMaterialLabel);
         if (StringUtils.containsAny(materialValue, separator)) {
             return Arrays.stream(materialValue.split(separator))
                 .map(v -> map.getOrDefault(v, StringUtils.EMPTY))
@@ -229,44 +229,6 @@ public class JkMaterialTypeServiceImpl implements IJkMaterialTypeService {
         } else {
             return map.getOrDefault(materialValue, StringUtils.EMPTY);
         }
-    }
-
-    /**
-     * 根据物料类型和物料标签获取物料值
-     *
-     * @param materialType  物料类型
-     * @param materialLabel 物料标签
-     * @param separator 分隔符
-     * @return 物料值
-     */
-
-    public String getMaterialValue(String materialType, String materialLabel, String separator) {
-        List<JkMaterialDataVo> datas = SpringUtils.getAopProxy(this).selectMaterialDataByType(materialType);
-        Map<String, String> map = StreamUtils.toMap(datas, JkMaterialDataVo::getMaterialLabel, JkMaterialDataVo::getMaterialValue);
-        if (StringUtils.containsAny(materialLabel, separator)) {
-            return Arrays.stream(materialLabel.split(separator))
-                .map(l -> map.getOrDefault(l, StringUtils.EMPTY))
-                .collect(Collectors.joining(separator));
-        } else {
-            return map.getOrDefault(materialLabel, StringUtils.EMPTY);
-        }
-    }
-
-    /**
-     * 获取物料下所有的物料值与标签
-     *
-     * @param materialType 物料类型
-     * @return materialValue为key，materialLabel为值组成的Map
-     */
-
-    public Map<String, String> getAllMaterialByMaterialType(String materialType) {
-        List<JkMaterialDataVo> list = SpringUtils.getAopProxy(this).selectMaterialDataByType(materialType);
-        // 保证顺序
-        LinkedHashMap<String, String> map = new LinkedHashMap<>();
-        for (JkMaterialDataVo vo : list) {
-            map.put(vo.getMaterialValue(), vo.getMaterialLabel());
-        }
-        return map;
     }
 
     /**

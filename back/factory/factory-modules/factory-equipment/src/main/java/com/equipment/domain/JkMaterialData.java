@@ -7,6 +7,8 @@ import com.equipment.common.tenant.core.TenantEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.math.BigDecimal;
+
 /**
  * 物料数据表 sys_material_data
  *
@@ -37,7 +39,7 @@ public class JkMaterialData extends TenantEntity {
     /**
      * 物料键值
      */
-    private String materialValue;
+    private BigDecimal materialValue;
 
     /**
      * 物料类型

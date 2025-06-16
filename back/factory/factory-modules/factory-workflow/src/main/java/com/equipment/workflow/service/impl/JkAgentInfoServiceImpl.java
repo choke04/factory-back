@@ -24,13 +24,16 @@ import com.equipment.config.Params;
 import com.equipment.domain.JkOrder;
 import com.equipment.domain.JkProductWarehouse;
 import com.equipment.domain.bo.JkHistoryOrderInfoBo;
+import com.equipment.domain.bo.JkMaterialDataBo;
 import com.equipment.domain.bo.JkOrderBo;
 import com.equipment.domain.bo.JkProductWarehouseBo;
 import com.equipment.domain.vo.JkHistoryOrderInfoVo;
+import com.equipment.domain.vo.JkMaterialDataVo;
 import com.equipment.domain.vo.JkOrderVo;
 import com.equipment.mapper.JkOrderMapper;
 import com.equipment.mapper.JkProductWarehouseMapper;
 import com.equipment.service.IJkHistoryOrderInfoService;
+import com.equipment.service.IJkMaterialDataService;
 import com.equipment.service.IJkOrderService;
 import com.equipment.system.domain.bo.SysUserBo;
 import com.equipment.system.service.ISysUserService;
@@ -67,12 +70,12 @@ import java.util.Collection;
 public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
 
     private final JkAgentInfoMapper baseMapper;
-    private final FlwCategoryMapper flwCategoryMapper;
     private final WorkflowService workflowService;
     private final IJkHistoryOrderInfoService jkHistoryOrderInfoService;
     private final IJkOrderService jkOrderService;
     private final JkProductWarehouseMapper jkProductWarehouseMapper;
     private final ISysUserService sysUserService;
+    private final IJkMaterialDataService materialDataService;
 
     /**
      * 查询生产审核数据
@@ -140,6 +143,20 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
         JkHistoryOrderInfoVo jkHistoryOrderInfoVo = jkHistoryOrderInfoService.queryById(bo.getHistorySchemeId());
         //设置订单id
         bo.setOrderId(jkHistoryOrderInfoVo.getOrderId());
+
+        //设置物料编码
+        JkOrderVo jkOrderVo = jkOrderService.queryById(jkHistoryOrderInfoVo.getOrderId());
+        bo.setEncode(jkOrderVo.getEncode());
+        //设置单价
+        JkMaterialDataBo jkMaterialDataBo = new JkMaterialDataBo();
+        jkMaterialDataBo.setMaterialType(jkOrderVo.getEncode());
+        jkMaterialDataBo.setMaterialLabel(jkHistoryOrderInfoVo.getSchemeName());
+        List<JkMaterialDataVo> jkMaterialDataVoList = materialDataService.selectMaterialDataList(jkMaterialDataBo);
+        if(!jkMaterialDataVoList.isEmpty()){
+            bo.setPrice(jkMaterialDataVoList.get(0).getMaterialValue());
+            bo.setPrices(bo.getPrice().divide(BigDecimal.valueOf(bo.getApplicantNum())).setScale(2,BigDecimal.ROUND_HALF_UP));
+        }
+
         //将bo转换为实体类
         JkAgentInfo add = MapstructUtils.convert(bo, JkAgentInfo.class);
         //保存前校验实体类

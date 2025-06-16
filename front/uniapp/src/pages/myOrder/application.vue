@@ -8,18 +8,30 @@
         <uni-forms-item name="applicantNum" label="申请数量" required>
           <uni-easyinput type="digit" v-model="application.applicantNum" placeholder="请输入申请数量"/>
         </uni-forms-item>
-        <uni-forms-item name="applicantWeight" label="单件重量" required>
+<!--        <uni-forms-item name="applicantWeight" label="单件重量" required>-->
+<!--          <view class="input-with-suffix">-->
+<!--            <uni-easyinput type="digit" v-model="application.applicantWeight" disabled/>-->
+<!--            <text class="suffix">&nbsp;&nbsp;千克</text>-->
+<!--          </view>-->
+<!--        </uni-forms-item>-->
+<!--        <uni-forms-item name="totalWeight" label="总重量：" required>-->
+<!--          <view class="input-with-suffix">-->
+<!--            <uni-easyinput type="digit" v-model="totalWeight" disabled/>-->
+<!--            <text class="suffix">&nbsp;&nbsp;千克</text>-->
+<!--          </view>-->
+<!--        </uni-forms-item>-->
+        <uni-forms-item name="price" label="单件计费" required>
           <view class="input-with-suffix">
-            <uni-easyinput type="digit" v-model="application.applicantWeight" disabled/>
-            <text class="suffix">&nbsp;&nbsp;千克</text>
+            <uni-easyinput type="digit" v-model="application.price" disabled/>
+            <text class="suffix">&nbsp;&nbsp;元</text>
           </view>
         </uni-forms-item>
-        <uni-forms-item name="totalWeight" label="总重量：" required>
-          <view class="input-with-suffix">
-            <uni-easyinput type="digit" v-model="totalWeight" disabled/>
-            <text class="suffix">&nbsp;&nbsp;千克</text>
-          </view>
-        </uni-forms-item>
+<!--        <uni-forms-item name="prices" label="总金额：" required>-->
+<!--          <view class="input-with-suffix">-->
+<!--            <uni-easyinput type="digit" v-model="prices" disabled/>-->
+<!--            <text class="suffix">&nbsp;&nbsp;元</text>-->
+<!--          </view>-->
+<!--        </uni-forms-item>-->
         <uni-forms-item name="historySchemeId" v-show="false">
           <uni-easyinput type="text" v-model="application.historySchemeId"/>
         </uni-forms-item>
@@ -104,6 +116,13 @@ export default {
       const weight = parseFloat(this.application.applicantWeight) || 0;
       return num * weight;
     },
+    //计算金额
+    // prices() {
+    //   // 确保输入值为数字，避免非数字输入导致计算错误
+    //   const num = parseFloat(this.application.applicantNum) || 0;
+    //   const price = parseFloat(this.application.price) || 0;
+    //   return num * price;
+    // },
     submitButton() {
       if (this.type === 'add' ||
           (this.type === 'update' && this.auditStatus && (this.auditStatus === 'draft' || this.auditStatus === 'cancel' || this.auditStatus === 'back'))) {
@@ -127,6 +146,9 @@ export default {
         applicantNum: null,
         historySchemeId: null, // 用于存储historySchemeId
         applicantWeight: 0, // 用于存储weight
+        price: 0,
+        prices: 0,
+        encode: null,
         schemeName: null,
         applicantOssId: null,
         applicantOssUrl: null,
@@ -167,12 +189,12 @@ export default {
             errorMessage: '申请数量不能为空',
           }]
         },
-        applicantWeight: {
-          rules: [{
-            required: true,
-            errorMessage: '单件重量不能为空'
-          }]
-        },
+        // applicantWeight: {
+        //   rules: [{
+        //     required: true,
+        //     errorMessage: '单件重量不能为空'
+        //   }]
+        // },
         schemeName: {
           rules: [{
             required: true,
@@ -203,6 +225,9 @@ export default {
       this.application.historySchemeId = data.historySchemeId;
       this.application.schemeName = data.schemeName;
       this.application.applicantWeight = data.weight;
+      this.application.encode = data.encode;
+      this.application.price = data.price;
+      this.application.prices = data.prices;
       this.type = data.type;
       console.log("这次收到的类型是：", this.type)
     });
@@ -216,6 +241,9 @@ export default {
           schemeName,
           type,
           weight,
+          price,
+          prices,
+          encode,
           taskId
         } = JSON.parse(storedData);
         this.formCS.taskId = taskId;
@@ -223,6 +251,9 @@ export default {
         this.application.historySchemeId = historySchemeId;
         this.application.schemeName = schemeName;
         this.application.applicantWeight = weight;
+        this.application.price = price;
+        this.application.prices = prices;
+        this.application.encode = encode;
         this.type = type;
       }
     }
@@ -280,6 +311,9 @@ export default {
         this.application.historySchemeId = res.data.historySchemeId;
         this.application.schemeName = res.data.historySchemeName;
         this.application.applicantWeight = res.data.applicantWeight;
+        this.application.price = res.data.price;
+        this.application.prices = res.data.prices;
+        this.application.encode = res.data.encode;
         this.application.applicantNum = res.data.applicantNum;
         this.application.applicantOssId = res.data.applicantOssId;
         this.application.applicantOssUrl = res.data.applicantOssUrl;

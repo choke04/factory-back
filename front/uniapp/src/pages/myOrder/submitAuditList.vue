@@ -69,6 +69,7 @@ export default {
       historyId: null, // 用于存储historyId
       orderId: null, // 用于存储orderId
       weight: null, // 用于存储weight
+      price: null,
       schemeName: null,
       type: 'add',
       loadMore: 'more',
@@ -81,15 +82,17 @@ export default {
       // console.log('接收到的orderId:', data.orderId, 'weight:', data.weight);
       this.orderId = data.orderId;
       this.weight = data.weight;
+      this.price = data.price;
     });
     // 如果页面刷新，从localStorage中读取参数
     if (!this.orderId) {
       const storedData = uni.getStorageSync('storedData');
       console.log("storedData", storedData)
       if (storedData) {
-        const {orderId, weight} = JSON.parse(storedData);
+        const {orderId, weight,price} = JSON.parse(storedData);
         this.orderId = orderId;
         this.weight = weight;
+        this.price = price;
         this.getMySchemeList(this.current, this.orderId);
       }
     } else {
@@ -125,11 +128,13 @@ export default {
     submitAudit(historyId, schemeName) {
       // 假设orderId是当前页面的data中的一个变量
       const weight = this.weight;
+      const price = this.price;
       const type = this.type;
       uni.setStorageSync('applicationData', JSON.stringify({
         historySchemeId: historyId,
         schemeName: schemeName,
         weight: weight,
+        price: price,
         type: type
       }));
       // 跳转到下一个页面，并传递orderId参数
@@ -145,6 +150,7 @@ export default {
             historySchemeId: historyId,
             schemeName: schemeName,
             weight: weight,
+            price: price,
             type: type
           });
         }.bind(this),
