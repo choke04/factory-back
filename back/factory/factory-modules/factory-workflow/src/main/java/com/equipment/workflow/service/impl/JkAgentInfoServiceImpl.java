@@ -117,7 +117,6 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
     private LambdaQueryWrapper<JkAgentInfo> buildQueryWrapper(JkAgentInfoBo bo) {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<JkAgentInfo> lqw = Wrappers.lambdaQuery();
-        lqw.orderByAsc(JkAgentInfo::getApplicantId);
         lqw.eq(bo.getHistorySchemeId() != null, JkAgentInfo::getHistorySchemeId, bo.getHistorySchemeId());
         lqw.eq(bo.getApplicantNum() != null, JkAgentInfo::getApplicantNum, bo.getApplicantNum());
         lqw.eq(bo.getApplicantOssId() != null, JkAgentInfo::getApplicantOssId, bo.getApplicantOssId());
