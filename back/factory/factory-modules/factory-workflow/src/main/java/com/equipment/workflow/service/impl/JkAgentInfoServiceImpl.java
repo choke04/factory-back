@@ -154,7 +154,7 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
         List<JkMaterialDataVo> jkMaterialDataVoList = materialDataService.selectMaterialDataList(jkMaterialDataBo);
         if(!jkMaterialDataVoList.isEmpty()){
             bo.setPrice(jkMaterialDataVoList.get(0).getMaterialValue());
-            bo.setPrices(bo.getPrice().divide(BigDecimal.valueOf(bo.getApplicantNum())).setScale(2,BigDecimal.ROUND_HALF_UP));
+            bo.setPrices(bo.getPrice().multiply(BigDecimal.valueOf(bo.getApplicantNum())).setScale(2,BigDecimal.ROUND_HALF_UP));
         }
 
         //将bo转换为实体类
