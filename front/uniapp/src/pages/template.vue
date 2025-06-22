@@ -79,6 +79,7 @@ export default {
       pageLoading: true, // 页面加载状态
       loadMore: 'more', // 加载更多状态
       loadStatus: ['loadmore'], // 用于存储加载状态
+      loadingType: 0,
       loading: false, // 是否正在加载
       current: 0, // 当前加载的页码
       RouterJumpVo: {

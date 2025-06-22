@@ -86,14 +86,17 @@ export default {
       this.getMySchemeList(this.current, this.orderId);
     }
   },
+  // 触底懒加载
+  onReachBottom() {
+    this.loadStatus.splice(this.current, 1, "loading")
+    this.loadMore = 'loading'; // 显示加载动画
+    this.current++; // 页码加1
+    setTimeout(() => {
+      this.getMySchemeList(this.current, this.orderId);
+    }, 1200);
+  },
   methods: {
-    // 触底懒加载
-    reachBottom() {
-      this.loadStatus.splice(this.current, 1, "loading")
-      setTimeout(() => {
-        this.getMySchemeList(this.current, this.orderId);
-      }, 1200);
-    },
+
     // 页面数据
     getMySchemeList(current, orderId) {
       console.log("调用使用" + orderId)

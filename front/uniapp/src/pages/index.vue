@@ -21,13 +21,13 @@
                 <text class="text-grey1">产品名称：</text>
                 <text class="ml-2">{{ item.productName }}</text>
               </view>
-              <view class="texts flex">
-                <text class="text-grey1">附件地址：</text>
-                <text class="link" v-for="(attachmentUrl, index1) in item.attachmentUrlList" :key="index1" v-if="item.attachmentUrlList" @click="openLink(attachmentUrl)">查看附件{{ index1+1 }}
-                  <text v-if="index1 < item.attachmentUrlList.length - 1">、</text>
-                </text>
-                <text class="ml-2" v-if="!item.attachmentUrlList">无附件</text>
-              </view>
+<!--              <view class="texts flex">-->
+<!--                <text class="text-grey1">附件地址：</text>-->
+<!--                <text class="link" v-for="(attachmentUrl, index1) in item.attachmentUrlList" :key="index1" v-if="item.attachmentUrlList" @click="openLink(attachmentUrl)">查看附件{{ index1+1 }}-->
+<!--                  <text v-if="index1 < item.attachmentUrlList.length - 1">、</text>-->
+<!--                </text>-->
+<!--                <text class="ml-2" v-if="!item.attachmentUrlList">无附件</text>-->
+<!--              </view>-->
               <view class="texts flex">
                 <text class="text-grey1">订单数量：</text>
                 <text class="ml-2">{{ item.quantity }}</text>
@@ -77,10 +77,23 @@ export default {
       loadStatus: ['loadmore'], // 用于存储加载状态
       current: 0, // 当前加载的页码
       loadMore: 'more',
+      loadingType: 0,
     };
   },
   onLoad() {
     this.getOrderList(this.current);
+  },
+  // 触底懒加载
+  onReachBottom() {
+    if (this.loadingType !== 0) { // loadingType!=0;直接返回
+      return false
+    }
+    this.loadStatus.splice(this.current, 1, "loading")
+    this.loadMore = 'loading'; // 显示加载动画
+    this.current++; // 页码加1
+    setTimeout(() => {
+      this.getOrderList(this.current);
+    }, 1200);
   },
   methods: {
     // 打开链接
@@ -136,14 +149,6 @@ export default {
         }
       });
     },
-    // 触底懒加载
-    reachBottom() {
-      this.loadStatus.splice(this.current, 1, "loading")
-      this.loadMore = 'loading'; // 显示加载动画
-      setTimeout(() => {
-        this.getOrderList(this.current);
-      }, 1200);
-    },
     // 页面数据
     getOrderList(current) {
       getMyOrderList(current).then(response => {
@@ -154,7 +159,11 @@ export default {
           this.total = response.total; // 如果需要，也可以获取总记录数
           console.log('订单列表已更新', this.orderList);
           if (this.orderList.length === response.total) { // 没有数据
+            this.loadingType = 2
             this.loadMore = 'noMore'; // 关闭加载动画
+          }else {
+            this.loadingType = 0 // 将loadingType归0重置
+            this.loadMore = 'more'; // 还有更多数据
           }
           //如果orderList中的attachmentUrl是逗号拼接的数据，将其转换为数组
           this.orderList.forEach(item => {

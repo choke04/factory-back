@@ -74,6 +74,7 @@ export default {
       type: 'add',
       loadMore: 'more',
       pageLoading: true,
+      loadingType: 0,
     };
   },
   onLoad() {
@@ -99,31 +100,45 @@ export default {
       this.getMySchemeList(this.current, this.orderId);
     }
   },
+  // 触底懒加载
+  onReachBottom() {
+    if (this.loadingType !== 0) { // loadingType!=0;直接返回
+      return false
+    }
+    this.loadStatus.splice(this.current, 1, "loading")
+    this.loadMore = 'loading'; // 显示加载动画
+    this.current++; // 页码加1
+    setTimeout(() => {
+      this.getMySchemeList(this.current, this.orderId);
+    }, 1200);
+  },
   methods: {
-    // 触底懒加载
-    reachBottom() {
-      this.loadStatus.splice(this.current, 1, "loading")
-      this.loadMore = 'loading'; // 显示加载动画
-      setTimeout(() => {
-        this.getMySchemeList(this.current, this.orderId);
-      }, 1200);
-    },
+
     // 页面数据
     getMySchemeList(current, orderId) {
       this.pageLoading = false;
       getMySchemeList(current, orderId).then(response => {
         // 检查响应状态码是否为200
         if (response.code === 200) {
-          console.log(response)
-          this.schemeList = response.rows; // 将流程列表赋值给orderList
-          this.total = response.total; // 如果需要，也可以获取总记录数
-          // console.log('流程列表已更新', this.orderList);
-          if (this.schemeList.length === response.total) { // 没有数据
-            this.loadMore = 'noMore'; // 关闭加载动画
+          console.log(response);
+          if (current === 0) {
+            this.schemeList = response.rows; // 如果是第一页，直接赋值
+          } else {
+            this.schemeList = this.schemeList.concat(response.rows); // 如果不是第一页，追加数据
           }
+          this.total = response.total; // 如果需要，也可以获取总记录数
+          console.log('流程列表已更新', this.schemeList.length);
+          console.log('流程列表已更新total', response.total);
+          if (this.schemeList.length == response.total) { // 没有更多数据
+            this.loadingType = 2
+            this.loadMore = 'noMore'; // 关闭加载动画
+          } else {
+            this.loadingType = 0 // 将loadingType归0重置
+            this.loadMore = 'more'; // 还有更多数据
+          }
+          this.loadStatus.splice(this.current, 1, "loadmore")
         }
       });
-      this.loadStatus.splice(this.current, 1, "loadmore")
     },
     submitAudit(historyId, schemeName) {
       // 假设orderId是当前页面的data中的一个变量

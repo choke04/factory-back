@@ -94,6 +94,7 @@ export default {
       pageLoading: true, // 页面加载状态
       loadMore: 'more', // 加载更多状态
       loadStatus: ['loadmore'], // 用于存储加载状态
+      loadingType: 0,
       current: 0, // 当前加载的页码
       RouterJumpVo: {
         businessId: null,
@@ -120,8 +121,8 @@ export default {
     this.loadMore = 'loading'; // 显示加载动画
     this.queryParams.pageNum++;
     listMyApplicantInfo(this.current).then(response => {
-      if (response.code == 200) {
-        if (this.listData.length == response.total) { // 没有数据
+      if (response.code === 200) {
+        if (this.listData.length === response.total) { // 没有数据
           this.loadingType = 2
           this.loadMore = 'noMore'; // 关闭加载动画
           return false
