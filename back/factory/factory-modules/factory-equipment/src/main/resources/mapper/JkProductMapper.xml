@@ -17,6 +17,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                            jps.sort
                     FROM jk_product jp
                              LEFT JOIN jk_product_scheme jps ON jp.product_id = jps.product_id
+                    WHERE jps.del_flag = '0'
+                       OR jps.del_flag IS NULL
                     ORDER BY product_id,
                              sort) A
               GROUP BY A.product_id,
