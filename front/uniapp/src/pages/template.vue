@@ -100,10 +100,6 @@ export default {
   onLoad() {
     this.getWaitingList(this.queryParams);
   },
-  onShow() {
-    // 每次页面显示时调用
-    this.refreshPage();
-  },
   // 触底加载
   onReachBottom() {
     if (this.loadingType !== 0) { // loadingType!=0;直接返回
@@ -112,21 +108,21 @@ export default {
     this.loadingType = 1
     this.loadMore = 'loading'; // 显示加载动画
     this.queryParams.pageNum++;
-    this.getWaitingList(this.queryParams).then(response => {
-      if (response.code === 200) {
-        if (this.listData.length === response.total) { // 没有数据
+    pageByTaskWait(this.queryParams).then((resp) => {
+      if (resp.code === 200) {
+        let resData = resp.rows || [];
+        for (let i = 0; i < resData.length; i++) {
+          this.listData = this.listData.concat(resData[i]) // 将数据拼接在一起
+        }
+        if (this.listData.length === resp.total) { // 没有数据
           this.loadingType = 2
           this.loadMore = 'noMore'; // 关闭加载动画
           return false
         }
-        let resData = response.rows || [];
-        for (var i = 0; i < resData.length; i++) {
-          this.listData = this.listData.concat(resData[i]) // 将数据拼接在一起
-        }
         this.loadingType = 0 // 将loadingType归0重置
         this.loadMore = 'noMore'; // 关闭加载动画
       }
-    })
+    });
   },
   methods: {
     refreshPage() {
@@ -246,16 +242,6 @@ export default {
     handleOuterClick(item) {
       this.handleOpen(item, 'view');
     },
-
-
-    // 触底懒加载
-    reachBottom() {
-      this.loadStatus.splice(this.current, 1, "loading")
-      this.loadMore = 'loading'; // 显示加载动画
-      setTimeout(() => {
-        this.pageByTaskWait(this.queryParams);
-      }, 1200);
-    },
     //分页
     getWaitingList() {
       this.loading = true;
@@ -263,9 +249,6 @@ export default {
         this.listData = resp.rows;
         this.total = resp.total;
         this.loading = false;
-        if (this.listData.length === resp.total) { // 没有数据
-          this.loadMore = 'noMore'; // 关闭加载动画
-        }
       });
     },
   }
@@ -307,6 +290,7 @@ export default {
 .text-muted {
   color: #6c757d; /* 灰色 */
 }
+
 //按钮样式
 .slot-box {
   display: flex;

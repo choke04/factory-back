@@ -29,7 +29,7 @@
             </view>
             <view class="slot-box u-flex-justify">
               <view class="button-group">
-                <button type="primary" size="small" icon="Edit" @click="submitAudit(item.historyId,item.schemeName)"
+                <button type="primary" size="small" icon="Edit" @click="submitAudit(item.historyId,item.schemeName,item.materialPrice)"
                         class="button" v-if="item.applicantAllNum<=item.quantity">
                   申请
                 </button>
@@ -127,8 +127,6 @@ export default {
             this.schemeList = this.schemeList.concat(response.rows); // 如果不是第一页，追加数据
           }
           this.total = response.total; // 如果需要，也可以获取总记录数
-          console.log('流程列表已更新', this.schemeList.length);
-          console.log('流程列表已更新total', response.total);
           if (this.schemeList.length == response.total) { // 没有更多数据
             this.loadingType = 2
             this.loadMore = 'noMore'; // 关闭加载动画
@@ -140,10 +138,11 @@ export default {
         }
       });
     },
-    submitAudit(historyId, schemeName) {
+    submitAudit(historyId, schemeName,materialPrice) {
       // 假设orderId是当前页面的data中的一个变量
       const weight = this.weight;
-      const price = this.price;
+      const price = materialPrice;
+      console.log(price)
       const type = this.type;
       uni.setStorageSync('applicationData', JSON.stringify({
         historySchemeId: historyId,

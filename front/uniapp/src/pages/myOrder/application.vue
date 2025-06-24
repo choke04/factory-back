@@ -8,30 +8,19 @@
         <uni-forms-item name="applicantNum" label="申请数量" required>
           <uni-easyinput type="digit" v-model="application.applicantNum" placeholder="请输入申请数量"/>
         </uni-forms-item>
-<!--        <uni-forms-item name="applicantWeight" label="单件重量" required>-->
-<!--          <view class="input-with-suffix">-->
-<!--            <uni-easyinput type="digit" v-model="application.applicantWeight" disabled/>-->
-<!--            <text class="suffix">&nbsp;&nbsp;千克</text>-->
-<!--          </view>-->
-<!--        </uni-forms-item>-->
-<!--        <uni-forms-item name="totalWeight" label="总重量：" required>-->
-<!--          <view class="input-with-suffix">-->
-<!--            <uni-easyinput type="digit" v-model="totalWeight" disabled/>-->
-<!--            <text class="suffix">&nbsp;&nbsp;千克</text>-->
-<!--          </view>-->
-<!--        </uni-forms-item>-->
+
         <uni-forms-item name="price" label="单件计费" required>
           <view class="input-with-suffix">
             <uni-easyinput type="digit" v-model="application.price" disabled/>
             <text class="suffix">&nbsp;&nbsp;元</text>
           </view>
         </uni-forms-item>
-<!--        <uni-forms-item name="prices" label="总金额：" required>-->
-<!--          <view class="input-with-suffix">-->
-<!--            <uni-easyinput type="digit" v-model="prices" disabled/>-->
-<!--            <text class="suffix">&nbsp;&nbsp;元</text>-->
-<!--          </view>-->
-<!--        </uni-forms-item>-->
+        <uni-forms-item name="prices" label="总金额：" required>
+          <view class="input-with-suffix">
+            <uni-easyinput type="digit" v-model="prices" disabled/>
+            <text class="suffix">&nbsp;&nbsp;元</text>
+          </view>
+        </uni-forms-item>
         <uni-forms-item name="historySchemeId" v-show="false">
           <uni-easyinput type="text" v-model="application.historySchemeId"/>
         </uni-forms-item>
@@ -109,20 +98,13 @@ export default {
     modal() {
       return modal
     },
-    // 计算总重量
-    totalWeight() {
+    //计算金额
+    prices() {
       // 确保输入值为数字，避免非数字输入导致计算错误
       const num = parseFloat(this.application.applicantNum) || 0;
-      const weight = parseFloat(this.application.applicantWeight) || 0;
-      return num * weight;
+      const price = parseFloat(this.application.price) || 0;
+      return num * price;
     },
-    //计算金额
-    // prices() {
-    //   // 确保输入值为数字，避免非数字输入导致计算错误
-    //   const num = parseFloat(this.application.applicantNum) || 0;
-    //   const price = parseFloat(this.application.price) || 0;
-    //   return num * price;
-    // },
     submitButton() {
       if (this.type === 'add' ||
           (this.type === 'update' && this.auditStatus && (this.auditStatus === 'draft' || this.auditStatus === 'cancel' || this.auditStatus === 'back'))) {

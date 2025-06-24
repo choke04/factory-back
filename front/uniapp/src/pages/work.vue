@@ -119,7 +119,7 @@ export default {
     }
     this.loadingType = 1
     this.loadMore = 'loading'; // 显示加载动画
-    this.queryParams.pageNum++;
+    this.current++;
     listMyApplicantInfo(this.current).then(response => {
       if (response.code === 200) {
         if (this.listData.length === response.total) { // 没有数据
