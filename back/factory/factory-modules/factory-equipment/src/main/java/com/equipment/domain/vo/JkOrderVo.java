@@ -161,6 +161,15 @@ public class JkOrderVo implements Serializable {
      * 付款截止时间
      */
     private Date payMoneyTime;
+    /**
+     * 单价
+     */
+    private BigDecimal unitPrice;
+
+    /**
+     * 发货单价
+     */
+    private BigDecimal shipmentsPrice;
 
 
 }

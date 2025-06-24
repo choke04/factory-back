@@ -43,16 +43,20 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                sort,
                scheme_name,
                applicant_all_num,
-               quantity
+               quantity,
+               material_value as material_price
         FROM (SELECT jh.history_id,
                      jh.order_id,
                      jh.scheme_auditor,
-                     su.nick_name as auditor_name,
+                     su.nick_name AS auditor_name,
                      jh.scheme_applicant,
                      jh.sort,
                      jh.scheme_name,
                      ja.applicant_all_num,
-                     jo.quantity
+                     jo.quantity,
+                     jmd.material_label,
+                     jmd.material_type,
+                     jmd.material_value
               FROM jk_history_order_info jh
                        LEFT JOIN (SELECT history_scheme_id, SUM(applicant_num) AS applicant_all_num, audit_status
                                   FROM jk_agent_info
@@ -60,7 +64,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                     AND del_flag = '0'
                                   GROUP BY history_scheme_id, audit_status) ja ON jh.history_id = ja.history_scheme_id
                        LEFT JOIN jk_order jo ON jh.order_id = jo.order_id
-                       LEFT JOIN sys_user su on su.user_id = jh.scheme_auditor
+                       LEFT JOIN jk_material_data jmd ON jo.encode = jmd.material_type
+                  AND jh.scheme_name = jmd.material_label
+                       LEFT JOIN sys_user su ON su.user_id = jh.scheme_auditor
               WHERE jh.order_id = #{orderId}
                 AND jh.del_flag = '0'
                 AND jh.is_enable = '1'

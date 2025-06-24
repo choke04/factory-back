@@ -15,7 +15,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                jai.audit_status,
                jai.audit_signature,
                jai.applicant_signature,
-               jhoi.scheme_name AS history_scheme_name
+               jhoi.scheme_name AS history_scheme_name,
+               jai.price,
+               jai.prices
         FROM jk_agent_info jai
                  LEFT JOIN jk_history_order_info jhoi ON jhoi.history_id = jai.history_scheme_id
         WHERE applicant_id = #{ applicantId}

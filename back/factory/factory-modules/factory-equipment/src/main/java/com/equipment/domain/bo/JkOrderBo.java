@@ -134,5 +134,15 @@ public class JkOrderBo extends BaseEntity {
      */
     private Long weight;
 
+    /**
+     * 单价
+     */
+    private BigDecimal unitPrice;
+
+    /**
+     * 发货单价
+     */
+    private BigDecimal shipmentsPrice;
+
 
 }

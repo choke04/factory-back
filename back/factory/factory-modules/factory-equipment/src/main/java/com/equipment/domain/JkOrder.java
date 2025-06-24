@@ -136,5 +136,13 @@ public class JkOrder extends BaseEntity {
      * 单个重量
      */
     private Long weight;
+    /**
+     * 单价
+     */
+    private BigDecimal unitPrice;
 
+    /**
+     * 发货单价
+     */
+    private BigDecimal shipmentsPrice;
 }
