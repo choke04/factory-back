@@ -166,7 +166,7 @@ export default {
         if (response.code === 200) {
           let resData = response.rows || [];
           for (let i = 0; i < resData.length; i++) {
-            this.listData = this.listData.concat(resData[i]) // 将数据拼接在一起
+            this.orderList = this.orderList.concat(resData[i]) // 将数据拼接在一起
           }
           this.total = response.total; // 如果需要，也可以获取总记录数
           // console.log('订单列表已更新', this.orderList);

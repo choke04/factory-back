@@ -113,6 +113,7 @@ export default {
     this.loadingType = 1
     this.loadMore = 'loading'; // 显示加载动画
     this.current++;
+    this.loading = true;
     listMyApplicantInfo(this.current).then(response => {
       if (response.code === 200) {
         let resData = response.rows || [];
@@ -126,8 +127,16 @@ export default {
         }
         this.loadingType = 0 // 将loadingType归0重置
         this.loadMore = 'noMore'; // 关闭加载动画
+        this.loading = false;
       }
     })
+  },
+  // 下拉刷新
+  onPullDownRefresh() {
+    console.log("xialashuaxin")
+    this.current = 1; // 重置页码
+    this.listData = []; // 清空数据
+    this.getOrderList(this.current); // 重新获取数据
   },
   methods: {
     handleOpen(item, type) {
@@ -251,8 +260,10 @@ export default {
           this.total = response.total; // 如果需要，也可以获取总记录数
           this.pageLoading = false;
           uni.stopPullDownRefresh() //结束下拉刷新
-          if (this.listData.length == response.total) { // 没有数据
+          if (this.listData.length === response.total) { // 没有数据
+            this.loadingType = 2
             this.loadMore = 'noMore'; // 关闭加载动画
+            return false
           }
           this.loading = false;
         } else {
