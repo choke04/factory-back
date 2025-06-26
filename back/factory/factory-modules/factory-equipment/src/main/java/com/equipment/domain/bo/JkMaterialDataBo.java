@@ -41,8 +41,6 @@ public class JkMaterialDataBo extends BaseEntity {
     /**
      * 物料键值
      */
-    @NotBlank(message = "物料键值不能为空")
-    @Size(min = 0, max = 100, message = "物料键值长度不能超过{max}个字符")
     private BigDecimal materialValue;
 
     /**

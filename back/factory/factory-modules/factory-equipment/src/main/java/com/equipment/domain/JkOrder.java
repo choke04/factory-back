@@ -77,7 +77,7 @@ public class JkOrder extends BaseEntity {
     private Date deliveryTime;
 
     /**
-     * 合同金额
+     * 单价
      */
     private BigDecimal contractAmount;
 

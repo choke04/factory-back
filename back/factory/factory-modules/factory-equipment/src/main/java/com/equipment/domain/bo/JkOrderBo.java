@@ -83,9 +83,9 @@ public class JkOrderBo extends BaseEntity {
     private Date payMoneyTime;
 
     /**
-     * 合同金额
+     * 单价
      */
-    @NotNull(message = "合同金额不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotNull(message = "单价不能为空", groups = { AddGroup.class, EditGroup.class })
     private BigDecimal contractAmount;
 
     /**

@@ -76,9 +76,9 @@ public class JkOrderImportVo implements Serializable {
     private Date deliveryTime;
 
     /**
-     * 合同金额
+     * 单价
      */
-    @ExcelProperty(value = "合同金额")
+    @ExcelProperty(value = "单价")
     private BigDecimal contractAmount;
 
     /**
