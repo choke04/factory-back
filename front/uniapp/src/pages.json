@@ -13,8 +13,7 @@
     {
       "path": "pages/index",
       "style": {
-        "navigationBarTitleText": "我的订单",
-        "navigationStyle": "custom"
+        "navigationBarTitleText": "我的订单"
       }
     },
     {

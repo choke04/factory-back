@@ -6,6 +6,9 @@ export function listMyApplicantInfo(query) {
 	return request({
 		url: '/system/agentInfo/myDocument',
 		method: 'get',
-		params: query
+		params: {
+			pageSize: 10,
+			pageNum: query
+		}
 	});
 }

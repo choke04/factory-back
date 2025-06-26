@@ -1,9 +1,7 @@
 <template>
   <view class="container">
-    <BsHeader custom-back/>
     <u-picker ref="uPicker" keyName="label"></u-picker>
     <view class="px-1 list-card">
-      <LeeLoading color="#fff" :show="pageLoading"></LeeLoading>
       <view class="list">
         <u-line color="#e5e5e5" style="padding: 10rpx;"></u-line>
         <view class="" v-if="listData && listData.length > 0">
@@ -81,7 +79,6 @@ export default {
       loadStatus: ['loadmore'], // 用于存储加载状态
       loadingType: 0,
       loading: false, // 是否正在加载
-      current: 0, // 当前加载的页码
       RouterJumpVo: {
         businessId: null,
         taskId: null,
@@ -125,12 +122,6 @@ export default {
     });
   },
   methods: {
-    refreshPage() {
-      // 刷新页面的逻辑
-      console.log('页面已刷新');
-      // 例如，重新获取数据
-      this.getWaitingList(this.queryParams);
-    },
     handleOpen(item, type) {
       //跳转到application.vue页面
       uni.setStorageSync('applicationData', JSON.stringify({
@@ -247,12 +238,17 @@ export default {
       this.loading = true;
       pageByTaskWait(this.queryParams).then((resp) => {
         this.listData = resp.rows;
+        if (this.listData.length === resp.total) { // 没有数据
+          this.loadingType = 2
+          this.loadMore = 'noMore'; // 关闭加载动画
+          return false
+        }
         this.total = resp.total;
         this.loading = false;
       });
     },
   }
-};
+}
 </script>
 
 <style lang="scss" scoped>

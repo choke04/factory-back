@@ -1,10 +1,6 @@
 <template>
   <view class="container">
-    <BsHeader custom-back/>
-
-    <u-picker ref="uPicker" keyName="label"></u-picker>
     <view class="px-1 list-card">
-      <LeeLoading color="#fff" :show="pageLoading"></LeeLoading>
       <view class="list">
         <u-line color="#e5e5e5" style="padding: 10rpx;"></u-line>
         <view class="" v-if="listData && listData.length > 0">
@@ -95,7 +91,8 @@ export default {
       loadMore: 'more', // 加载更多状态
       loadStatus: ['loadmore'], // 用于存储加载状态
       loadingType: 0,
-      current: 0, // 当前加载的页码
+      loading: false, // 是否正在加载
+      current: 1, // 当前加载的页码
       RouterJumpVo: {
         businessId: null,
         taskId: null,
@@ -108,10 +105,6 @@ export default {
   onLoad() {
     this.getOrderList(this.current);
   },
-  onShow() {
-    // 每次页面显示时调用
-    this.refreshPage();
-  },
   // 触底加载
   onReachBottom() {
     if (this.loadingType !== 0) { // loadingType!=0;直接返回
@@ -122,14 +115,14 @@ export default {
     this.current++;
     listMyApplicantInfo(this.current).then(response => {
       if (response.code === 200) {
+        let resData = response.rows || [];
+        for (let i = 0; i < resData.length; i++) {
+          this.listData = this.listData.concat(resData[i]) // 将数据拼接在一起
+        }
         if (this.listData.length === response.total) { // 没有数据
           this.loadingType = 2
           this.loadMore = 'noMore'; // 关闭加载动画
           return false
-        }
-        let resData = response.rows || [];
-        for (var i = 0; i < resData.length; i++) {
-          this.listData = this.listData.concat(resData[i]) // 将数据拼接在一起
         }
         this.loadingType = 0 // 将loadingType归0重置
         this.loadMore = 'noMore'; // 关闭加载动画
@@ -137,12 +130,6 @@ export default {
     })
   },
   methods: {
-    refreshPage() {
-      // 刷新页面的逻辑
-      console.log('页面已刷新');
-      // 例如，重新获取数据
-      this.getOrderList(this.current);
-    },
     handleOpen(item, type) {
       //跳转到application.vue页面
       uni.setStorageSync('applicationData', JSON.stringify({
@@ -254,21 +241,12 @@ export default {
     handleOuterClick(item) {
       this.handleOpen(item, 'view');
     },
-
-
-    // 触底懒加载
-    reachBottom() {
-      this.loadStatus.splice(this.current, 1, "loading")
-      setTimeout(() => {
-        this.getOrderList(this.current);
-      }, 1200);
-    },
     // 页面数据
     getOrderList(current) {
+      this.loading = true;
       listMyApplicantInfo(current).then(response => {
         // 检查响应状态码是否为200
         if (response.code === 200) {
-          console.log(response)
           this.listData = response.rows; // 将订单列表赋值给orderList
           this.total = response.total; // 如果需要，也可以获取总记录数
           this.pageLoading = false;
@@ -276,6 +254,7 @@ export default {
           if (this.listData.length == response.total) { // 没有数据
             this.loadMore = 'noMore'; // 关闭加载动画
           }
+          this.loading = false;
         } else {
           console.error('获取订单列表失败', response.msg);
         }

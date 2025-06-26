@@ -62,7 +62,8 @@ export default {
       orderId: null, // 用于存储orderId
       weight: null, // 用于存储weight
       schemeName: null,
-      type: 'add'
+      type: 'add',
+      loading: false, // 是否正在加载
     };
   },
   onLoad() {
@@ -99,7 +100,7 @@ export default {
 
     // 页面数据
     getMySchemeList(current, orderId) {
-      console.log("调用使用" + orderId)
+      this.loading = true;
       getMySchemeList(current, orderId).then(response => {
         // 检查响应状态码是否为200
         if (response.code === 200) {
@@ -107,9 +108,8 @@ export default {
           this.schemeList = response.rows; // 将流程列表赋值给orderList
           this.total = response.total; // 如果需要，也可以获取总记录数
           // console.log('流程列表已更新', this.orderList);
-        } else {
-          // console.error('流程订单列表失败', response.msg);
         }
+        this.loading = false;
       }).catch(error => {
         // console.error('请求流程列表时发生错误', error);
       });

@@ -11,7 +11,7 @@ export function getMyOrderList(current) {
         method: 'get',
         params: {
             pageSize: 10,
-            pageNum: current + 1
+            pageNum: current
         }
     });
 };
@@ -28,7 +28,7 @@ export function getMySchemeList(current, orderId) {
         params: {
             orderId: orderId,
             pageSize: 10,
-            pageNum: current + 1
+            pageNum: current
         }
     });
 };

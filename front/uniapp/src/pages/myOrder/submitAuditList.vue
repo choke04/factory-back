@@ -1,9 +1,7 @@
 <template>
   <view class="container">
-    <BsHeader custom-back/>
     <u-picker ref="uPicker" keyName="label"></u-picker>
     <view class="px-1 list-card">
-      <LeeLoading color="#fff" :show="pageLoading"></LeeLoading>
       <view class="list">
         <u-line color="#e5e5e5" style="padding: 10rpx;"></u-line>
         <view class="" v-if="schemeList && schemeList.length > 0">
@@ -65,7 +63,7 @@ export default {
     return {
       schemeList: [], // 用于存储订单列表
       loadStatus: ['loadmore'], // 用于存储加载状态
-      current: 0, // 当前加载的页码
+      current: 1, // 当前加载的页码
       historyId: null, // 用于存储historyId
       orderId: null, // 用于存储orderId
       weight: null, // 用于存储weight
@@ -73,8 +71,8 @@ export default {
       schemeName: null,
       type: 'add',
       loadMore: 'more',
-      pageLoading: true,
       loadingType: 0,
+      loading: false, // 是否正在加载
     };
   },
   onLoad() {
@@ -116,18 +114,17 @@ export default {
 
     // 页面数据
     getMySchemeList(current, orderId) {
-      this.pageLoading = false;
+      this.loading = true;
       getMySchemeList(current, orderId).then(response => {
         // 检查响应状态码是否为200
         if (response.code === 200) {
-          console.log(response);
           if (current === 0) {
             this.schemeList = response.rows; // 如果是第一页，直接赋值
           } else {
             this.schemeList = this.schemeList.concat(response.rows); // 如果不是第一页，追加数据
           }
           this.total = response.total; // 如果需要，也可以获取总记录数
-          if (this.schemeList.length == response.total) { // 没有更多数据
+          if (this.schemeList.length === response.total) { // 没有更多数据
             this.loadingType = 2
             this.loadMore = 'noMore'; // 关闭加载动画
           } else {
@@ -135,6 +132,7 @@ export default {
             this.loadMore = 'more'; // 还有更多数据
           }
           this.loadStatus.splice(this.current, 1, "loadmore")
+          this.loading = false;
         }
       });
     },

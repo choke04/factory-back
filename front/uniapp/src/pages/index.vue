@@ -1,9 +1,7 @@
 <template>
   <view class="container">
-    <BsHeader custom-back/>
     <u-picker ref="uPicker" keyName="label"></u-picker>
     <view class="px-1 list-card">
-      <LeeLoading color="#fff" :show="pageLoading"></LeeLoading>
       <view class="list">
         <u-line color="#e5e5e5" style="padding: 10rpx;"></u-line>
         <view class="" v-if="orderList && orderList.length > 0">
@@ -52,7 +50,7 @@
         </view>
       </view>
       <!-- 加载更多 -->
-      <uni-load-more v-if="orderList && orderList.length > 0" :status="loadMore"></uni-load-more>
+      <uni-load-more v-if="orderList && orderList.length > 0" :status="loadAndMore"></uni-load-more>
     </view>
   </view>
 </template>
@@ -64,6 +62,9 @@ import index from "vuex";
 
 export default {
   computed: {
+    loadAndMore(){
+      return this.loadMore
+    },
     index() {
       return index
     },
@@ -75,12 +76,20 @@ export default {
     return {
       orderList: [], // 用于存储订单列表
       loadStatus: ['loadmore'], // 用于存储加载状态
-      current: 0, // 当前加载的页码
+      current: 1, // 当前加载的页码
       loadMore: 'more',
       loadingType: 0,
+      pageLoading:true, // 页面加载
+      loading: false, // 是否正在加载
     };
   },
   onLoad() {
+    this.getOrderList(this.current);
+  },
+  // 下拉刷新
+  onPullDownRefresh() {
+    this.current += 1
+    // 重新获取列表数据
     this.getOrderList(this.current);
   },
   // 触底懒加载
@@ -151,13 +160,16 @@ export default {
     },
     // 页面数据
     getOrderList(current) {
+      this.loading = true;
       getMyOrderList(current).then(response => {
         // 检查响应状态码是否为200
         if (response.code === 200) {
-          console.log(response)
-          this.orderList = response.rows; // 将订单列表赋值给orderList
+          let resData = response.rows || [];
+          for (let i = 0; i < resData.length; i++) {
+            this.listData = this.listData.concat(resData[i]) // 将数据拼接在一起
+          }
           this.total = response.total; // 如果需要，也可以获取总记录数
-          console.log('订单列表已更新', this.orderList);
+          // console.log('订单列表已更新', this.orderList);
           if (this.orderList.length === response.total) { // 没有数据
             this.loadingType = 2
             this.loadMore = 'noMore'; // 关闭加载动画
@@ -165,6 +177,7 @@ export default {
             this.loadingType = 0 // 将loadingType归0重置
             this.loadMore = 'more'; // 还有更多数据
           }
+          this.loading = false;
           //如果orderList中的attachmentUrl是逗号拼接的数据，将其转换为数组
           this.orderList.forEach(item => {
             if (item.attachmentUrl) {
