@@ -41,10 +41,6 @@
                 :default-time="[new Date(2000, 1, 1, 0, 0, 0), new Date(2000, 1, 1, 23, 59, 59)]"
               />
             </el-form-item>
-            <el-form-item label="合同金额" prop="contractAmount">
-              <el-input v-model="queryParams.contractAmount" placeholder="请输入合同金额" clearable
-                        @keyup.enter="handleQuery"/>
-            </el-form-item>
             <el-form-item label="订单状态" prop="orderStatus">
               <el-select v-model="queryParams.orderStatus" placeholder="请选择订单状态" clearable>
                 <el-option v-for="dict in order_status" :key="dict.value" :label="dict.label" :value="dict.value"/>
@@ -118,19 +114,62 @@
       </template>
 
       <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange">
-        <el-table-column type="selection" width="55" align="center"/>
+        <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="序号" width="50" type="index" align="center">
           <template #default="scope">
-            <span>{{ (queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1 }}</span>
+            <span :class="getDeliveryTimeColor(scope.row)">{{ (queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1 }}</span>
           </template>
         </el-table-column>
         <!-- <el-table-column label="订单ID" align="center" prop="orderId" v-if="true" /> -->
-        <el-table-column label="合同编号" align="center" prop="contractNumber"/>
-        <el-table-column label="商品名称" align="center" prop="productName"/>
-        <el-table-column label="数量" align="center" prop="quantity"/>
-        <el-table-column label="重量" align="center" prop="weight"/>
-        <el-table-column label="合同金额" align="center" prop="contractAmount" width="100"/>
-        <el-table-column label="经办人" align="center" prop="handlerName"/>
+        <el-table-column label="合同编号" align="center" prop="contractNumber">
+          <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ (scope.row.contractNumber) }}
+            </span>
+          </template>
+        </el-table-column>
+        <el-table-column label="商品名称" align="center" prop="productName">
+          <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ (scope.row.productName) }}
+            </span>
+          </template>
+        </el-table-column>
+        <el-table-column label="数量" align="center" prop="quantity">
+          <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ (scope.row.quantity) }}
+            </span>
+          </template>
+        </el-table-column>
+        <el-table-column label="重量" align="center" prop="weight">
+          <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ (scope.row.quantity) }}
+            </span>
+          </template>
+        </el-table-column>
+        <el-table-column label="单价" align="center" prop="contractAmount" width="100">
+          <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ (scope.row.contractAmount) }}
+            </span>
+          </template>
+        </el-table-column>
+        <el-table-column label="总价" align="center" width="100">
+          <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ (scope.row.contractAmount * scope.row.quantity).toFixed(2) }}
+            </span>
+          </template>
+        </el-table-column>
+        <el-table-column label="经办人" align="center" prop="handlerName">
+        <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ (scope.row.handlerName) }}
+            </span>
+        </template>
+        </el-table-column>
         <el-table-column label="交货时间" align="center" prop="deliveryTime" width="100">
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
@@ -139,18 +178,41 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="原材料" align="center" prop="rawMaterials"/>
-        <el-table-column label="物料编码" align="center" prop="encode"/>
+        <el-table-column label="原材料" align="center" prop="rawMaterials">
+        <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ (scope.row.rawMaterials) }}
+            </span>
+        </template>
+        </el-table-column>
+        <el-table-column label="物料编码" align="center" prop="encode">
+        <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ (scope.row.encode) }}
+            </span>
+        </template>
+        </el-table-column>
         <el-table-column label="附件" align="center" prop="attachmentUrl" width="100">
           <template #default="scope" >
 <!--            <PdfThumbnail :pdf-url="scope.row.attachmentUrl" />-->
             <fileUpload2 v-model="scope.row.attachment"/>
           </template>
-
         </el-table-column>
         <!-- <el-table-column label="附件id" align="center" prop="attachment" /> -->
-        <el-table-column label="审核人" align="center" prop="reviewer"/>
-        <el-table-column label="审核状态" align="center" prop="reviewStatus"/>
+        <el-table-column label="审核人" align="center" prop="reviewer">
+        <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ (scope.row.reviewer) }}
+            </span>
+        </template>
+        </el-table-column>
+        <el-table-column label="审核状态" align="center" prop="reviewStatus">
+        <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ (scope.row.reviewStatus) }}
+            </span>
+        </template>
+        </el-table-column>
         <el-table-column label="订单状态" align="center" prop="orderStatus">
           <template #default="scope">
             <dict-tag :options="order_status" :value="scope.row.orderStatus"/>
@@ -161,9 +223,27 @@
             <dict-tag :options="order_type" :value="scope.row.orderType"/>
           </template>
         </el-table-column>
-        <el-table-column label="生产类型" align="center" prop="productionTypeName"/>
-        <el-table-column label="生产状态" align="center" prop="productionStatus"/>
-        <el-table-column label="备注" align="center" prop="remark"/>
+        <el-table-column label="生产类型" align="center" prop="productionTypeName">
+        <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ (scope.row.productionTypeName) }}
+            </span>
+        </template>
+        </el-table-column>
+        <el-table-column label="生产状态" align="center" prop="productionStatus">
+        <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ (scope.row.productionStatus) }}
+            </span>
+        </template>
+        </el-table-column>
+        <el-table-column label="备注" align="center" prop="remark">
+        <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ (scope.row.remark) }}
+            </span>
+        </template>
+        </el-table-column>
         <!-- <el-table-column label="附件_url" align="center" prop="attachmentUrl" /> -->
         <el-table-column label="操作" align="center" width="150">
           <template #default="scope">
@@ -180,7 +260,7 @@
                          v-hasPermi="['system:order:edit']"></el-button>
             </el-tooltip>
             <el-tooltip content="删除" placement="top">
-              <el-button link v-if="shouldShowButton(scope.row)" type="primary" icon="Delete" @click="handleDelete(scope.row)"
+              <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
                          v-hasPermi="['system:order:remove']"></el-button>
             </el-tooltip>
 <!--            <el-tooltip content="开发票" placement="top">-->
@@ -234,8 +314,8 @@
                           placeholder="请选择交货时间">
           </el-date-picker>
         </el-form-item>
-        <el-form-item label="合同金额" prop="contractAmount">
-          <el-input v-model="form.contractAmount" placeholder="请输入合同金额" type="number" />
+        <el-form-item label="单价" prop="contractAmount">
+          <el-input v-model="form.contractAmount" placeholder="请输入单价" type="number" />
         </el-form-item>
         <el-form-item label="附件" prop="attachment">
           <file-upload v-model="form.attachment"/>
@@ -309,8 +389,8 @@
                           placeholder="请选择交货时间">
           </el-date-picker>
         </el-form-item>
-        <el-form-item label="合同金额" prop="contractAmount">
-          <el-input v-model="form.contractAmount" placeholder="请输入合同金额"/>
+        <el-form-item label="单价" prop="contractAmount">
+          <el-input v-model="form.contractAmount" placeholder="请输入单价"/>
         </el-form-item>
         <el-form-item label="附件" prop="attachment">
           <fileUpload v-model="form.attachment"/>
@@ -531,7 +611,7 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
       {required: true, message: "数量不能为空", trigger: "blur"}
     ],
     contractAmount: [
-      {required: true, message: "合同金额不能为空", trigger: "blur"}
+      {required: true, message: "单价不能为空", trigger: "blur"}
     ],
     orderType: [
       {required: true, message: "订单类型不能为空", trigger: "blur"}

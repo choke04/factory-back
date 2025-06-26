@@ -54,7 +54,7 @@
         <el-table-column label="合同编号" align="center" prop="contractNumber" />
         <el-table-column label="商品名称" align="center" prop="productName" />
         <el-table-column label="数量" align="center" prop="quantity" />
-        <el-table-column label="合同金额" align="center" prop="contractAmount" width="100" type="number" />
+        <el-table-column label="单价" align="center" prop="contractAmount" width="100" type="number" />
         <el-table-column label="经办人" align="center" prop="handlerName" />
         <el-table-column label="交货时间" align="center" prop="deliveryTime" width="100">
           <template #default="scope">
@@ -134,8 +134,8 @@
           >
           </el-date-picker>
         </el-form-item>
-        <el-form-item label="合同金额" prop="contractAmount">
-          <el-input v-model="form.contractAmount" placeholder="请输入合同金额" readonly />
+        <el-form-item label="单价" prop="contractAmount">
+          <el-input v-model="form.contractAmount" placeholder="请输入单价" readonly />
         </el-form-item>
 <!--        <el-form-item label="附件" prop="attachment">-->
 <!--          <image-upload v-model="form.attachment" readonly />-->

@@ -45,7 +45,7 @@ export interface OrderVO {
   deliveryTime: string;
 
   /**
-   * 合同金额
+   * 单价
    */
   contractAmount: number;
 
@@ -139,7 +139,7 @@ export interface OrderForm extends BaseEntity {
   deliveryTime?: string;
 
   /**
-   * 合同金额
+   * 单价
    */
   contractAmount?: number;
 
@@ -219,7 +219,7 @@ export interface OrderQuery extends PageQuery {
   deliveryTime?: string;
 
   /**
-   * 合同金额
+   * 单价
    */
   contractAmount?: number;
 

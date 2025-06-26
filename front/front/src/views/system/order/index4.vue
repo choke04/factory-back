@@ -30,8 +30,8 @@
                 :default-time="[new Date(2000, 1, 1, 0, 0, 0), new Date(2000, 1, 1, 23, 59, 59)]"
               />
             </el-form-item>
-            <el-form-item label="合同金额" prop="contractAmount">
-              <el-input v-model="queryParams.contractAmount" placeholder="请输入合同金额" clearable
+            <el-form-item label="单价" prop="contractAmount">
+              <el-input v-model="queryParams.contractAmount" placeholder="请输入单价" clearable
                         @keyup.enter="handleQuery"/>
             </el-form-item>
             <el-form-item label="订单状态" prop="orderStatus">
@@ -80,7 +80,7 @@
         <el-table-column label="合同编号" align="center" prop="contractNumber"/>
         <el-table-column label="商品名称" align="center" prop="productName"/>
         <el-table-column label="数量" align="center" prop="quantity"/>
-        <el-table-column label="合同金额" align="center" prop="contractAmount" width="100"/>
+        <el-table-column label="单价" align="center" prop="contractAmount" width="100"/>
         <el-table-column label="经办人" align="center" prop="handlerName"/>
         <el-table-column label="交货时间" align="center" prop="deliveryTime" width="100">
           <template #default="scope">
@@ -151,8 +151,8 @@
                           readonly>
           </el-date-picker>
         </el-form-item>
-        <el-form-item label="合同金额" prop="contractAmount">
-          <el-input v-model="form.contractAmount" placeholder="请输入合同金额" type="number" readonly/>
+        <el-form-item label="单价" prop="contractAmount">
+          <el-input v-model="form.contractAmount" placeholder="请输入单价" type="number" readonly/>
         </el-form-item>
 <!--        <el-form-item label="附件" prop="attachment" readonly >-->
 <!--          <image-upload v-model="form.attachment" readonly disabled/>-->
@@ -289,7 +289,7 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
       {required: true, message: "数量不能为空", trigger: "blur"}
     ],
     contractAmount: [
-      {required: true, message: "合同金额不能为空", trigger: "blur"}
+      {required: true, message: "单价不能为空", trigger: "blur"}
     ],
     orderType: [
       {required: true, message: "订单类型不能为空", trigger: "blur"}
