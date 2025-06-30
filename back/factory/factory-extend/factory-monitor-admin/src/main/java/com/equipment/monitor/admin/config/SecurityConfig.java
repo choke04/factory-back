@@ -39,7 +39,8 @@ public class SecurityConfig {
             .authorizeHttpRequests((authorize) ->
                 authorize.requestMatchers(
                         new AntPathRequestMatcher(adminContextPath + "/assets/**"),
-                        new AntPathRequestMatcher(adminContextPath + "/login")
+                        new AntPathRequestMatcher(adminContextPath + "/login"),
+                        new AntPathRequestMatcher(adminContextPath + "/h5")
                     ).permitAll()
                     .anyRequest().authenticated())
             .formLogin((formLogin) ->

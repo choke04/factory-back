@@ -34,15 +34,14 @@ public class H5Controller {
     /**
      * 组装企微回调前端url
      *
-     * @param corpId        企业ID
      * @param oauthCallback 回调url后缀
      * @return
      * @throws UnsupportedEncodingException
      */
     @RequestMapping({"/oauthUrl"})
-    JsonData oauthUrl(@RequestParam("corp_id") String corpId,
-                      @RequestParam("oauth_callback") String oauthCallback) throws UnsupportedEncodingException {
+    JsonData oauthUrl(@RequestParam("oauth_callback") String oauthCallback) throws UnsupportedEncodingException {
 
+        String corpId = "ww0842dadc70b3b29b";
         logger.info("accept corpId->{}", corpId);
         logger.info("accept oauthCallback->{}", oauthCallback);
 
