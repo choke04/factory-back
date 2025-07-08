@@ -143,5 +143,8 @@ public class SysUserVo implements Serializable {
      *  签名地址
      * */
     private String signature;
-
+    /**
+     * 企业微信用户ID
+     */
+    private String openUserid;
 }

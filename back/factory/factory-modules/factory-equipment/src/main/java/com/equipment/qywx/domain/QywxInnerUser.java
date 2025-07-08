@@ -16,11 +16,13 @@ public class QywxInnerUser {
     private String userId;
     private String name;
     private String mobile;
+    private String email;
     private String avatar;
     private String qrCode;
     private Integer status;
     private QywxInnerCompany company;
-    private List<QywxInnerDepartment> departmentList;
+    private List<String> department;
+    private String open_userid;
     private Integer userType;
 
 }

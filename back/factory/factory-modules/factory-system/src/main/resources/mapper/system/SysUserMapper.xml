@@ -10,6 +10,17 @@
     <resultMap type="com.equipment.system.domain.vo.SysUserExportVo" id="SysUserExportResult">
         <id property="userId" column="user_id"/>
     </resultMap>
+    <update id="updateUserInfo">
+        update sys_user
+        set
+        nick_name = #{nickName},
+        <if test="email != null and email != ''">email = #{email},</if>
+        <if test="phonenumber != null and phonenumber != ''">phonenumber = #{phonenumber},</if>
+        <if test="sex != null and sex != ''">sex = #{sex},</if>
+        <if test="signature != null and signature != ''">signature = #{signature},</if>
+        user_name = #{userName}
+        where user_id = #{userId}
+    </update>
 
     <select id="selectPageUserList" resultMap="SysUserResult">
         select

@@ -393,6 +393,19 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
                 .set(SysUser::getSignature, user.getSignature())
                 .eq(SysUser::getUserId, user.getUserId()));
     }
+
+    /**
+     * 修改用户基本信息
+     *
+     * @param user 用户信息
+     * @return 结果
+     */
+    @CacheEvict(cacheNames = CacheNames.SYS_NICKNAME, key = "#user.userId")
+    @Override
+    public int updateUserInfo(SysUserBo user) {
+        return baseMapper.updateUserInfo(user.getNickName(), user.getUserName(), user.getPhonenumber(), user.getEmail(), user.getSex(), user.getSignature(), user.getUserId());
+    }
+
     /**
      * 修改用户签名
      *
@@ -737,9 +750,9 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
 
     /**
      * 将用户Id转成用户名拼接
-     * */
+     */
     @Override
-    public String appendUserName(String userIds){
+    public String appendUserName(String userIds) {
         List<SysUserVo> userVoList = selectUserByIds(
             java.util.Arrays.stream(userIds.split(","))
                 .map(Long::valueOf)
@@ -754,5 +767,10 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
             userNameBuilder.append(userVo.getNickName());
         });
         return userNameBuilder.toString();
+    }
+
+    @Override
+    public SysUserVo selectByOpenUserid(String openUserid) {
+        return baseMapper.selectVoOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getOpenUserid, openUserid));
     }
 }

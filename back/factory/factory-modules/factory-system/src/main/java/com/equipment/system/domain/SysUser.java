@@ -108,6 +108,11 @@ public class SysUser extends TenantEntity {
      * */
     private String signature;
 
+    /**
+     * 企业微信用户ID
+     */
+    private String openUserid;
+
 
 
     public SysUser(Long userId) {

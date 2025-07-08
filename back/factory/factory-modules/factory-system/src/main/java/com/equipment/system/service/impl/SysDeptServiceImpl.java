@@ -9,6 +9,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.equipment.system.domain.vo.SysUserVo;
 import lombok.RequiredArgsConstructor;
 import com.equipment.common.core.constant.CacheNames;
 import com.equipment.common.core.constant.SystemConstants;
@@ -314,7 +315,11 @@ public class SysDeptServiceImpl implements ISysDeptService, DeptService {
         }
         SysDept dept = MapstructUtils.convert(bo, SysDept.class);
         dept.setAncestors(info.getAncestors() + StringUtils.SEPARATOR + dept.getParentId());
-        return baseMapper.insert(dept);
+        int insert = baseMapper.insert(dept);
+        if (insert > 0){
+            bo.setDeptId(dept.getDeptId());
+        }
+        return insert;
     }
 
     /**
@@ -355,6 +360,9 @@ public class SysDeptServiceImpl implements ISysDeptService, DeptService {
             && !StringUtils.equals(SystemConstants.ROOT_DEPT_ANCESTORS, dept.getAncestors())) {
             // 如果该部门是启用状态，则启用该部门的所有上级部门
             updateParentDeptStatusNormal(dept);
+        }
+        if (result > 0){
+            bo.setDeptId(dept.getDeptId());
         }
         return result;
     }
@@ -409,6 +417,11 @@ public class SysDeptServiceImpl implements ISysDeptService, DeptService {
     @Override
     public int deleteDeptById(Long deptId) {
         return baseMapper.deleteById(deptId);
+    }
+
+    @Override
+    public SysDeptVo selectByQwDeptId(Long aLong) {
+        return baseMapper.selectVoOne(new LambdaQueryWrapper<SysDept>().eq(SysDept::getQwDeptId, aLong));
     }
 
 }

@@ -2,15 +2,17 @@ package com.equipment.qywx.domain;
 
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 public class QywxInnerDepartment {
 
-    private Long id;
+    private String id;
     private String corpId;
     private String departmentId;
     private String name;
     private String nameEn;
     private String parentid;
-    private Integer Order;
+    private Integer order;
     private Integer status;
 }

@@ -92,6 +92,11 @@ public class SysUserBo extends BaseEntity {
      * */
     private String signature;
 
+    /**
+     * 头像地址
+     */
+    private String avatar;
+
 
     /**
      * 角色组
@@ -113,7 +118,10 @@ public class SysUserBo extends BaseEntity {
      * 用户ID
      */
     private String userIds;
-
+    /**
+     * 企业微信用户ID
+     */
+    private String openUserid;
     /**
      * 排除不查询的用户(工作流用)
      */

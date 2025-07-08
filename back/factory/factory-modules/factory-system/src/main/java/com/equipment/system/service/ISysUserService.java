@@ -186,6 +186,7 @@ public interface ISysUserService {
      * @return 结果
      */
     int updateUserProfile(SysUserBo user);
+    int updateUserInfo(SysUserBo user);
 
     /**
      * 修改用户签名
@@ -244,4 +245,6 @@ public interface ISysUserService {
      * @return 结果 username , 拼接
      * */
     String appendUserName(String userIds);
+
+    SysUserVo selectByOpenUserid(String openUserid);
 }

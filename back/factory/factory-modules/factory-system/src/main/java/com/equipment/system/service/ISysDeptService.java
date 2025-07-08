@@ -5,6 +5,7 @@ import com.equipment.common.mybatis.core.page.PageQuery;
 import com.equipment.common.mybatis.core.page.TableDataInfo;
 import com.equipment.system.domain.bo.SysDeptBo;
 import com.equipment.system.domain.vo.SysDeptVo;
+import com.equipment.system.domain.vo.SysUserVo;
 
 import java.util.List;
 
@@ -134,4 +135,7 @@ public interface ISysDeptService {
      * @return 结果
      */
     int deleteDeptById(Long deptId);
+
+    SysDeptVo selectByQwDeptId(Long aLong);
+
 }

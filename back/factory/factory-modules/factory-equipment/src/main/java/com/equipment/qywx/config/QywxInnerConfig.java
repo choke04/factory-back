@@ -24,10 +24,11 @@ public class QywxInnerConfig {
     //公司相关
     //https://open.work.weixin.qq.com/api/doc/90000/90135/90196
     public static final String USER_DETAIL_URL = BASE_URL + "user/get?access_token=%s&userid=%s";
+    public static final String OPENID_DETAIL_URL = BASE_URL + "/user/convert_to_openid?access_token=%s";
 
     //获取部门列表
     //https://developer.work.weixin.qq.com/document/path/95350
-    public static final String DEPARTMENT_LIST_URL = BASE_URL + "department/simplelist?access_token=%s&id=%s";
+    public static final String USER_LIST_URL = BASE_URL + "user/simplelist?access_token=%s&department_id=%s";
     public static final String DEPARTMENT_LIST_NAME_URL = BASE_URL + "department/list?access_token=%s&id=%s";
     //获取部门详情
     //https://developer.work.weixin.qq.com/document/path/95407
