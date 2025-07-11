@@ -1,5 +1,6 @@
 package com.equipment.qywx.config;
 
+import cn.dev33.satoken.secure.BCrypt;
 import com.equipment.common.core.utils.StringUtils;
 import com.equipment.qywx.domain.QywxInnerDepartment;
 import com.equipment.qywx.domain.QywxInnerUser;
@@ -16,6 +17,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Service
@@ -49,23 +51,41 @@ public class WxJobSchedule {
          */
         for (QywxInnerDepartment department : departmentList) {
             boolean flag;
+            boolean isHighestDept = false;
             /*
-            3.1新增部门
-            */
+            3.0根据parentid查询当前部门的父部门是否存在
+             */
+            SysDeptVo sysParentDeptVo = sysDeptService.selectByQwDeptId(Long.valueOf(department.getParentid()));
+            /*
+                3.1新增部门
+                */
             SysDeptBo sysDeptBo = new SysDeptBo();
             sysDeptBo.setDeptName(department.getName());
-            sysDeptBo.setParentId(100L);
+            if (sysParentDeptVo == null || sysParentDeptVo.getParentId().equals(100L)) {
+                sysDeptBo.setParentId(100L);
+                isHighestDept = true;
+            }else {
+                sysDeptBo.setParentId(sysParentDeptVo.getDeptId());
+            }
             sysDeptBo.setSort(department.getOrder());
             sysDeptBo.setOrderNum(department.getOrder());
             sysDeptBo.setQwDeptId(Long.valueOf(department.getId()));
             sysDeptBo.setDeptCategory(department.getNameEn());
+            sysDeptBo.setPhone("15888888888");
+            sysDeptBo.setEmail("xxx@qq.com");
+            sysDeptBo.setCreateBy(1L);
+            sysDeptBo.setUpdateBy(1L);
+            sysDeptBo.setCreateDept(103L);
             sysDeptBo.setStatus("0");
             SysDeptVo sysDeptVo = sysDeptService.selectByQwDeptId(Long.valueOf(department.getId()));
             if (sysDeptVo == null) {
                 flag = sysDeptService.insertDept(sysDeptBo) > 0;
             } else {
-                sysDeptBo.setDeptId(sysDeptVo.getDeptId());
-                flag = sysDeptService.updateDept(sysDeptBo) > 0;
+                flag = true;
+                if (!sysDeptVo.getDeptName().equals(department.getName())) {
+                    sysDeptBo.setDeptId(sysDeptVo.getDeptId());
+                    flag = sysDeptService.updateDept(sysDeptBo) > 0;
+                }
             }
             /*
             3.2获取用户列表
@@ -89,15 +109,31 @@ public class WxJobSchedule {
                     if (userDetail == null) {
                         throw new RuntimeException("获取用户详情失败");
                     }
+                    /**
+                     * 判断当前员工在当前部门内是否为领导
+                     */
+                    sysUserBo.setRoleId(1L);
+                    if (Arrays.stream(userDetail.getIs_leader_in_dept()).toList().get(0).equals("1")) {
+                        if (isHighestDept) {
+                            //最高部门领导，设为系统管理员
+                            sysUserBo.setRoleIds(new Long[]{1926647971825917953L});
+                        }else {
+                            //非最高部门领导，设为部门管理员
+                            sysUserBo.setRoleIds(new Long[]{3L});
+                        }
+                    } else {
+                        //普通员工
+                        sysUserBo.setRoleIds(new Long[]{4L});
+                    }
                     sysUserBo.setPhonenumber(StringUtils.isNotEmpty(userDetail.getMobile()) ? userDetail.getMobile() : null);
                     sysUserBo.setEmail(StringUtils.isNotEmpty(userDetail.getEmail()) ? userDetail.getEmail() : null);
                     String userOpenId = qywxInnerMiniService.getUserOpenId(accessToken, user.getUserId());
                     sysUserBo.setOpenUserid(userOpenId);
-                    //默认密码为123456
-                    sysUserBo.setPassword("$2a$10$pxdXy2PwZ9qiYOuumghBJeHbE8qxoQFmJGO15Ygpdr38FwsL2Q/.a");
+                    //默认密码为username@2025
+                    sysUserBo.setPassword(BCrypt.hashpw(user.getUserId()+"@2025"));
                     SysUserVo sysUserVo = sysUserService.selectByOpenUserid(userOpenId);
                     if (sysUserVo == null) {
-                        sysUserService.insertUser(sysUserBo);
+                        sysUserService.insertUserNoPermission(sysUserBo);
                     } else {
                         if (!sysUserVo.getUserName().equals(user.getUserId())) {
                             sysUserBo.setUserId(sysUserVo.getUserId());

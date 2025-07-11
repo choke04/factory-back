@@ -43,7 +43,7 @@ public interface SysRoleMapper extends BaseMapperPlus<SysRole, SysRoleVo> {
         @DataColumn(key = "userName", value = "r.create_by")
     })
     List<SysRoleVo> selectRoleList(@Param(Constants.WRAPPER) Wrapper<SysRole> queryWrapper);
-
+    List<SysRoleVo> selectRoleListNoPermission(@Param(Constants.WRAPPER) Wrapper<SysRole> queryWrapper);
     /**
      * 根据角色ID查询角色信息
      *

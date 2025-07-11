@@ -56,7 +56,7 @@ public class JkOrderController extends BaseController {
     /**
      * 查询俊凯-订单列表
      */
-    @SaCheckPermission("system:order:list")
+//    @SaCheckPermission("system:order:list")
     @GetMapping("/list2")
     public R list2(JkOrderBo bo) {
         return R.ok(jkOrderService.queryPageList2(bo));

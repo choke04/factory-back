@@ -311,6 +311,26 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
     }
 
     /**
+     * 新增保存用户信息
+     *
+     * @param user 用户信息
+     * @return 结果
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int insertUserNoPermission(SysUserBo user) {
+        SysUser sysUser = MapstructUtils.convert(user, SysUser.class);
+        // 新增用户信息
+        int rows = baseMapper.insert(sysUser);
+        user.setUserId(sysUser.getUserId());
+        // 新增用户岗位关联
+        insertUserPost(user, false);
+        // 新增用户与角色管理
+        insertUserRoleNoPermission(user, false);
+        return rows;
+    }
+
+    /**
      * 注册用户信息
      *
      * @param user 用户信息
@@ -462,6 +482,16 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
     }
 
     /**
+     * 新增用户角色信息
+     *
+     * @param user  用户对象
+     * @param clear 清除已存在的关联数据
+     */
+    private void insertUserRoleNoPermission(SysUserBo user, boolean clear) {
+        this.insertUserRoleNoPermission(user.getUserId(), user.getRoleIds(), clear);
+    }
+
+    /**
      * 新增用户岗位信息
      *
      * @param user  用户对象
@@ -503,6 +533,33 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
                 new QueryWrapper<SysRole>().in("r.role_id", roleList));
             if (CollUtil.isEmpty(roles)) {
                 throw new ServiceException("没有权限访问角色的数据");
+            }
+            if (clear) {
+                // 删除用户与角色关联
+                userRoleMapper.delete(new LambdaQueryWrapper<SysUserRole>().eq(SysUserRole::getUserId, userId));
+            }
+            // 新增用户与角色管理
+            List<SysUserRole> list = StreamUtils.toList(roleList, roleId -> {
+                SysUserRole ur = new SysUserRole();
+                ur.setUserId(userId);
+                ur.setRoleId(roleId);
+                return ur;
+            });
+            userRoleMapper.insertBatch(list);
+        }
+    }
+    /**
+     * 新增用户角色信息
+     *
+     * @param userId  用户ID
+     * @param roleIds 角色组
+     * @param clear   清除已存在的关联数据
+     */
+    private void insertUserRoleNoPermission(Long userId, Long[] roleIds, boolean clear) {
+        if (ArrayUtil.isNotEmpty(roleIds)) {
+            List<Long> roleList = new ArrayList<>(List.of(roleIds));
+            if (!LoginHelper.isSuperAdmin(userId)) {
+                roleList.remove(SystemConstants.SUPER_ADMIN_ID);
             }
             if (clear) {
                 // 删除用户与角色关联

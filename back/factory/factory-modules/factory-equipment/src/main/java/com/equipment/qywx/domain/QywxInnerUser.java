@@ -20,6 +20,10 @@ public class QywxInnerUser {
     private String avatar;
     private String qrCode;
     private Integer status;
+    private String isleader;
+    private String main_department;
+    //当前部门内是否为领导
+    private String[] is_leader_in_dept;
     private QywxInnerCompany company;
     private List<String> department;
     private String open_userid;

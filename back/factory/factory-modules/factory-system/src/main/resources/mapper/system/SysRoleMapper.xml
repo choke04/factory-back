@@ -55,5 +55,9 @@
         <include refid="selectRoleVo"/>
         WHERE r.del_flag = '0' and r.role_id = #{roleId}
     </select>
+    <select id="selectRoleListNoPermission" resultType="com.equipment.system.domain.vo.SysRoleVo">
+        <include refid="selectRoleVo"/>
+        ${ew.getCustomSqlSegment}
+    </select>
 
 </mapper>

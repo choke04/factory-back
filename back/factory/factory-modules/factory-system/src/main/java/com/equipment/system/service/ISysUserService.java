@@ -145,6 +145,7 @@ public interface ISysUserService {
      * @return 结果
      */
     int insertUser(SysUserBo user);
+    int insertUserNoPermission(SysUserBo user);
 
     /**
      * 注册用户信息
