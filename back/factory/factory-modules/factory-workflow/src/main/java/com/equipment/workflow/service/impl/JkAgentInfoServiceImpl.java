@@ -21,6 +21,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.equipment.common.satoken.utils.LoginHelper;
 import com.equipment.common.translation.annotation.Translation;
 import com.equipment.config.Params;
+import com.equipment.domain.JkHistoryOrderInfo;
 import com.equipment.domain.JkOrder;
 import com.equipment.domain.JkProductWarehouse;
 import com.equipment.domain.bo.JkHistoryOrderInfoBo;
@@ -32,10 +33,12 @@ import com.equipment.domain.vo.JkMaterialDataVo;
 import com.equipment.domain.vo.JkOrderVo;
 import com.equipment.mapper.JkOrderMapper;
 import com.equipment.mapper.JkProductWarehouseMapper;
+import com.equipment.qywx.service.QywxInnerMiniService;
 import com.equipment.service.IJkHistoryOrderInfoService;
 import com.equipment.service.IJkMaterialDataService;
 import com.equipment.service.IJkOrderService;
 import com.equipment.system.domain.bo.SysUserBo;
+import com.equipment.system.domain.vo.SysUserVo;
 import com.equipment.system.service.ISysUserService;
 import com.equipment.workflow.common.ConditionalOnEnable;
 import com.equipment.workflow.common.enums.TaskStatusEnum;
@@ -56,6 +59,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.Objects;
 
 /**
  * 生产审核数据Service业务层处理
@@ -151,9 +155,9 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
         jkMaterialDataBo.setMaterialType(jkOrderVo.getEncode());
         jkMaterialDataBo.setMaterialLabel(jkHistoryOrderInfoVo.getSchemeName());
         List<JkMaterialDataVo> jkMaterialDataVoList = materialDataService.selectMaterialDataList(jkMaterialDataBo);
-        if(!jkMaterialDataVoList.isEmpty()){
+        if (!jkMaterialDataVoList.isEmpty()) {
             bo.setPrice(jkMaterialDataVoList.get(0).getMaterialValue());
-            bo.setPrices(bo.getPrice().multiply(BigDecimal.valueOf(bo.getApplicantNum())).setScale(2,BigDecimal.ROUND_HALF_UP));
+            bo.setPrices(bo.getPrice().multiply(BigDecimal.valueOf(bo.getApplicantNum())).setScale(2, BigDecimal.ROUND_HALF_UP));
         }
 
         //将bo转换为实体类
@@ -276,10 +280,10 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
                 sysUserService.updateSignature(user);
             }
         }
+        //根据jkAgentInfo中的historySchemeId查询当前流程是否属于入库流程
+        JkHistoryOrderInfoVo jkHistoryOrderInfoVo = jkHistoryOrderInfoService.queryById(jkAgentInfo.getHistorySchemeId());
         //判断是否为最后一流程即入库审核是则还需执行入库操作
-        if (processEvent.getStatus() == TaskStatusEnum.PASS.getStatus()) {
-            //根据jkAgentInfo中的historySchemeId查询当前流程是否属于入库流程
-            JkHistoryOrderInfoVo jkHistoryOrderInfoVo = jkHistoryOrderInfoService.queryById(jkAgentInfo.getHistorySchemeId());
+        if (Objects.equals(processEvent.getStatus(), BusinessStatusEnum.FINISH.getStatus())) {
             if (jkHistoryOrderInfoVo.getSchemeName().matches("入库")) {
                 //当前为入库操作且审核通过则查询订单信息
                 JkOrderVo jkOrderVo = jkOrderService.queryById(jkHistoryOrderInfoVo.getOrderId());
@@ -310,6 +314,27 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
                 }
             }
         }
+
+        /**
+         * 发送消息
+         */
+        String content = "";
+        SysUserVo applicationUser = sysUserService.selectUserById(jkAgentInfo.getCreateBy());
+        if (applicationUser != null) {
+            content += "您提交的";
+            content += jkHistoryOrderInfoVo.getSchemeName();
+            content += "申请";
+            if (Objects.equals(processEvent.getStatus(), BusinessStatusEnum.FINISH.getStatus())) {
+                content += "已通过";
+            } else {
+                content += "未通过";
+            }
+            content += "，请<a href=\\\"http://175.27.240.51:82/#/pages/login\\\">登录系统</a>查看";
+            QywxInnerMiniService qywxInnerMiniService = new QywxInnerMiniService();
+            String accessToken = qywxInnerMiniService.getAccessToken();
+            qywxInnerMiniService.sendMsg(accessToken, applicationUser.getUserName(), content);
+        }
+
         baseMapper.updateById(jkAgentInfo);
     }
 
@@ -327,6 +352,24 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
     public void processCreateTaskHandler(ProcessCreateTaskEvent processCreateTaskEvent) {
         log.info("当前任务创建了{}", processCreateTaskEvent.toString());
         JkAgentInfo jkAgentInfo = baseMapper.selectById(Long.valueOf(processCreateTaskEvent.getBusinessId()));
+        /*
+        创建流程后发送应用消息
+         */
+        if (jkAgentInfo != null) {
+            String content = "";
+            SysUserVo applicationUser = sysUserService.selectUserById(jkAgentInfo.getCreateBy());
+            if (applicationUser != null) {
+                JkHistoryOrderInfoVo jkHistoryOrderInfoVo = jkHistoryOrderInfoService.queryById(jkAgentInfo.getHistorySchemeId());
+                SysUserVo auditUser = sysUserService.selectUserById(jkHistoryOrderInfoVo.getSchemeAuditor());
+                content += applicationUser.getNickName();
+                content += "提交了";
+                content += jkHistoryOrderInfoVo.getSchemeName();
+                content += "审核申请，请<a href=\\\"http://175.27.240.51:82/#/pages/login\\\">登录系统</a>查看";
+                QywxInnerMiniService qywxInnerMiniService = new QywxInnerMiniService();
+                String accessToken = qywxInnerMiniService.getAccessToken();
+                qywxInnerMiniService.sendMsg(accessToken, auditUser.getUserName(), content);
+            }
+        }
         jkAgentInfo.setAuditStatus(BusinessStatusEnum.WAITING.getStatus());
         baseMapper.updateById(jkAgentInfo);
     }
@@ -348,4 +391,7 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
         baseMapper.deleteById(jkAgentInfo.getApplicantId());
     }
 
+    public static void main(String[] args) {
+        System.out.println("请<a href=\\\"http://work.weixin.qq.com\\\">邮件中心视频实况</a>查看");
+    }
 }

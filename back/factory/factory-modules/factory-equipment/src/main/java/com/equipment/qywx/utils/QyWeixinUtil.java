@@ -24,11 +24,12 @@ import static cn.hutool.crypto.SecureUtil.sha1;
 public class QyWeixinUtil {
     private static final Logger logger = LoggerFactory.getLogger(QyWeixinUtil.class);
 
-//    private static final String corpid = "ww3ca0024763cfb3ca";
-//    private static final String corpsecret = "O-6ngqsqXAAC_rzkZTp1wPhu4KMrMzDH_w4fhoSPhbg";
+//    private static final String CORP_ID = "ww3ca0024763cfb3ca";
+//    private static final String AGENT_SECRET = "O-6ngqsqXAAC_rzkZTp1wPhu4KMrMzDH_w4fhoSPhbg";
 
-    private static final String corpid = "ww33f978cd4fa4bdb3";
-    private static final String corpsecret = "RB2j_IQKMxE6wdUqAq69R5lyCRIc8Vhs3IOkaaZeUYw";
+    public static final String AGENT_SECRET  = "h9snPbZR7LewWEJECaCjSZJCkBOtryqMPhemr_74dRg";
+    public static final String CORP_ID  = "ww0842dadc70b3b29b";
+    public static final String AGENT_ID  = "1000015";
 
     /**
      * 获取微信access_token
@@ -42,7 +43,7 @@ public class QyWeixinUtil {
             return accessToken;
         }
         String result = HttpUtils.sendGet("https://qyapi.weixin.qq.com/cgi-bin/gettoken",
-            "corpid=" + corpid + "&corpsecret=" + corpsecret);
+            "CORP_ID=" + CORP_ID + "&AGENT_SECRET=" + AGENT_SECRET);
         JSONObject resJson = JSONUtil.parseObj(result);
         logger.info("获取到access_token信息：" + resJson);
         accessToken = resJson.getStr("access_token");

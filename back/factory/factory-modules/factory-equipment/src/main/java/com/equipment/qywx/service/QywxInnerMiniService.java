@@ -9,7 +9,6 @@ import com.equipment.qywx.config.QywxInnerConfig;
 import com.equipment.qywx.domain.QywxInnerDepartment;
 import com.equipment.qywx.domain.QywxInnerUser;
 import com.equipment.qywx.utils.RestUtils;
-import io.swagger.v3.core.util.Json;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,14 +18,15 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
+import static com.equipment.qywx.utils.QyWeixinUtil.*;
+
 @Service
 @Slf4j
 public class QywxInnerMiniService {
 
     private static final Logger logger = LoggerFactory.getLogger(QywxInnerMiniService.class);
 
-    private String AGENT_SECRET  = "h9snPbZR7LewWEJECaCjSZJCkBOtryqMPhemr_74dRg";
-    private String CORP_ID  = "ww0842dadc70b3b29b";
+
 
     public Map getOauthUser(String corpId, String code) {
         // 1.通过corpId获取AccessToken
@@ -68,7 +68,7 @@ public class QywxInnerMiniService {
             result = json;
             return result;
         }
-        String accessTokenUrl = String.format(QywxInnerConfig.MINI_ACCESS_TOKEN_URL, corpId, AGENT_SECRET);
+        String accessTokenUrl = String.format(QywxInnerConfig.MINI_ACCESS_TOKEN_URL, corpId, CORP_ID);
         Map response = RestUtils.get(accessTokenUrl);
 
         //获取错误日志
@@ -170,6 +170,24 @@ public class QywxInnerMiniService {
             QywxInnerDepartment department = JsonUtils.parseObject(response.get("department").toString(), QywxInnerDepartment.class);
             return department;
         }
+    }
+
+    /**
+     * 发送消息
+     */
+    public void sendMsg(String accessToken, String userName, String content) {
+        String url = String.format(QywxInnerConfig.SEND_MSG_URL, accessToken);
+        JSONObject request = new JSONObject();
+        request.put("touser", userName);
+        request.put("msgtype", "text");
+        request.put("agentid", AGENT_ID);
+        JSONObject text = new JSONObject();
+        text.put("content", content);
+        request.put("text", text);
+        request.put("safe", "1");
+        request.put("enable_id_trans", "1");
+        request.put("enable_duplicate_check", "1");
+        RestUtils.post(url, request);
     }
 }
 

@@ -40,4 +40,7 @@ public class QywxInnerConfig {
     public static final String MINI_ACCESS_TOKEN_URL = BASE_URL + "gettoken?corpid=%s&corpsecret=%s";
     //https://developer.work.weixin.qq.com/document/path/91507
     public static final String MINI_OAUTH_USER_URL = BASE_URL + "miniprogram/jscode2session?access_token=%s&js_code=%s&grant_type=authorization_code";
+
+    //发送消息
+    public static final String SEND_MSG_URL = BASE_URL + "message/send?access_token=%s";
 }
