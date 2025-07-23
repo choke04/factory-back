@@ -1,6 +1,7 @@
 package com.equipment.qywx.controller;
 
 
+import com.equipment.qywx.config.QYWXParams;
 import com.equipment.qywx.domain.QywxInnerUser;
 import com.equipment.qywx.domain.vo.JsonData;
 import com.equipment.qywx.service.QywxInnerMiniService;
@@ -8,7 +9,6 @@ import com.equipment.qywx.utils.JWTUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -21,7 +21,6 @@ import java.util.Map;
 public class QywxMiniController {
     private static final Logger logger = LoggerFactory.getLogger(QywxMiniController.class);
 
-    private String corpId = "ww0842dadc70b3b29b";;
 
     @Autowired
     private QywxInnerMiniService qywxInnerMiniService;
@@ -29,12 +28,12 @@ public class QywxMiniController {
     @GetMapping("/login")
     public JsonData login(@RequestParam(value = "code", required = false) String code) {
         logger.info("accept code->{}", code);
-        Map result = qywxInnerMiniService.getOauthUser(corpId, code);
+        Map result = qywxInnerMiniService.getOauthUser(QYWXParams.CORP_ID.getKey(), code);
         logger.info("accept result->{}", result);
 
         //本案例仅从企业微信接口获取未从数据表中获取
         QywxInnerUser user = new QywxInnerUser();
-        user.setCorpId(corpId);
+        user.setCorpId(QYWXParams.CORP_ID.getKey());
         user.setUserId((String) result.get("userId"));
         String token = JWTUtils.geneJsonWebToken(user);
 

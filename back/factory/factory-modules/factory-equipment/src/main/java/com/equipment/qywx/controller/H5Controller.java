@@ -1,6 +1,7 @@
 package  com.equipment.qywx.controller;
 
 
+import com.equipment.qywx.config.QYWXParams;
 import com.equipment.qywx.domain.QywxInnerUser;
 import com.equipment.qywx.domain.vo.JsonData;
 import com.equipment.qywx.service.QywxInnerH5Service;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -35,23 +37,20 @@ public class H5Controller {
      * 组装企微回调前端url
      *
      * @param oauthCallback 回调url后缀
-     * @return
-     * @throws UnsupportedEncodingException
+     * @return 企微回调前端url
      */
     @RequestMapping({"/oauthUrl"})
-    JsonData oauthUrl(@RequestParam("oauth_callback") String oauthCallback) throws UnsupportedEncodingException {
-
-        String corpId = "ww0842dadc70b3b29b";
-        logger.info("accept corpId->{}", corpId);
+    JsonData oauthUrl(@RequestParam("oauth_callback") String oauthCallback) {
         logger.info("accept oauthCallback->{}", oauthCallback);
+        logger.info("accept oauthCallback->{}", QYWXParams.CORP_ID.getKey());
 
         Map resData = new HashMap();
 
         //url编码处理
-        String oauthRedirectUrl = URLEncoder.encode(oauthCallback, "utf-8");
+        String oauthRedirectUrl = URLEncoder.encode(oauthCallback, StandardCharsets.UTF_8);
 
         //组装回调url
-        String oauthUrl = qywxInnerH5Service.getOauthUrl(corpId, oauthRedirectUrl);
+        String oauthUrl = qywxInnerH5Service.getOauthUrl(QYWXParams.CORP_ID.getKey(), oauthRedirectUrl);
         resData.put("oauth_url", oauthUrl);
         return JsonData.buildSuccess(resData);
     }
@@ -61,7 +60,7 @@ public class H5Controller {
      *
      * @param corpId 企业ID
      * @param code   企微回传code
-     * @return
+     * @return 用户详情信息
      */
     @RequestMapping("/oauthUser")
     JsonData oauthCallback(@RequestParam("corp_id") String corpId,

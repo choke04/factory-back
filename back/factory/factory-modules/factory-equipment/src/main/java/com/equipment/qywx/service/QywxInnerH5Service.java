@@ -1,10 +1,11 @@
 package com.equipment.qywx.service;
 
+import com.equipment.qywx.config.QYWXParams;
 import com.equipment.qywx.config.QywxInnerConfig;
 import com.equipment.qywx.utils.RestUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -18,11 +19,6 @@ import java.util.Map;
 @Service
 public class QywxInnerH5Service {
     private static final Logger logger = LoggerFactory.getLogger(QywxInnerH5Service.class);
-
-//    @Value("${qywx.h5.agentSecret}")
-    private String AGENT_SECRET;
-
-    //********************************** H5应用 Oauth   *************************//
 
     /**
      * 组装企微回调前端url
@@ -38,7 +34,7 @@ public class QywxInnerH5Service {
          *  snsapi_userinfo：静默授权，可获取成员的详细信息，但不包含手机、邮箱等敏感信息
          *  snsapi_privateinfo：手动授权，可获取成员的详细信息，包含手机、邮箱等敏感信息（已不再支持获取手机号/邮箱）
          */
-        return String.format(QywxInnerConfig.OAUTH_URL, corpId, url, "gblfy");
+        return String.format(QywxInnerConfig.OAUTH_URL, corpId, url, "jk");
     }
 
     /**
@@ -84,8 +80,7 @@ public class QywxInnerH5Service {
      */
     public String getAccessToken(String corpId) {
         String result = "";
-
-        String accessTokenUrl = String.format(QywxInnerConfig.ACCESS_TOKEN_URL, corpId, AGENT_SECRET);
+        String accessTokenUrl = String.format(QywxInnerConfig.ACCESS_TOKEN_URL, corpId, QYWXParams.SECRET.getKey());
         Map response = RestUtils.get(accessTokenUrl);
 
         //获取错误日志
