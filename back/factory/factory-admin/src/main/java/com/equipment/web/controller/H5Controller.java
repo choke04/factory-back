@@ -83,7 +83,7 @@ public class H5Controller extends BaseController {
         Map result = qywxInnerH5Service.getOauthUser(corpId, code);
         log.error("result:{}", result);
         // 3. 查询绑定用户
-        String userName = (String) result.get("userId");
+        String userName = (String) result.get("userid");
         log.error("userName:{}", userName);
         SysUserVo sysUserVo = sysUserService.selectUserByUserName(userName);
         if (sysUserVo == null) {
