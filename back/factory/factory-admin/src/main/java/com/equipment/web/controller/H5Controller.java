@@ -89,7 +89,7 @@ public class H5Controller extends BaseController {
         if (sysUserVo == null) {
             return R.fail("用户未绑定企业微信账号");
         }else {
-            sysLoginService.xcxLogin(String.valueOf(sysUserVo.getUserId()));
+            sysLoginService.xcxLogin(sysUserVo.getUserId());
             return R.ok("登录成功");
         }
     }

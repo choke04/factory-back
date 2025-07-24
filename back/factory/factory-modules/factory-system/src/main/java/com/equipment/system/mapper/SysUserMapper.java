@@ -124,7 +124,7 @@ public interface SysUserMapper extends BaseMapperPlus<SysUser, SysUserVo> {
     })
     int updateById(@Param(Constants.ENTITY) SysUser user);
 
-    SysUserVo selectUserById(String userId);
+    SysUserVo selectUserById(Long userId);
 
     int updateUserInfo(@Param("nickName") String nickName, @Param("userName")String userName,@Param("phonenumber") String phonenumber, @Param("email")String email, @Param("sex")String sex, @Param("signature")String signature,@Param("userId") Long userId);
 }

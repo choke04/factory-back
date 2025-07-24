@@ -107,7 +107,7 @@ public class SysLoginService {
     }
 
 
-    public String xcxLogin(String userId) {
+    public String xcxLogin(Long userId) {
         // 通过Userid查找用户
         SysUserVo user = loadUserByUserid(userId);
 
@@ -121,7 +121,7 @@ public class SysLoginService {
         return StpUtil.getTokenValue();
     }
 
-    private SysUserVo loadUserByUserid(String userId) {
+    private SysUserVo loadUserByUserid(Long userId) {
         SysUser user = userMapper.selectOne(new LambdaQueryWrapper<SysUser>()
             .select(SysUser::getPhonenumber, SysUser::getStatus)
             .eq(SysUser::getUserId, userId));
