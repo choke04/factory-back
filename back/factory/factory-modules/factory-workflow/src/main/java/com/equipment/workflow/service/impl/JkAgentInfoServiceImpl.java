@@ -4,7 +4,6 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.extension.conditions.update.LambdaUpdateChainWrapper;
 import com.equipment.common.core.domain.event.ProcessCreateTaskEvent;
 import com.equipment.common.core.domain.event.ProcessDeleteEvent;
 import com.equipment.common.core.domain.event.ProcessEvent;
@@ -19,19 +18,12 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.equipment.common.satoken.utils.LoginHelper;
-import com.equipment.common.translation.annotation.Translation;
-import com.equipment.config.Params;
-import com.equipment.domain.JkHistoryOrderInfo;
-import com.equipment.domain.JkOrder;
 import com.equipment.domain.JkProductWarehouse;
-import com.equipment.domain.bo.JkHistoryOrderInfoBo;
 import com.equipment.domain.bo.JkMaterialDataBo;
 import com.equipment.domain.bo.JkOrderBo;
-import com.equipment.domain.bo.JkProductWarehouseBo;
 import com.equipment.domain.vo.JkHistoryOrderInfoVo;
 import com.equipment.domain.vo.JkMaterialDataVo;
 import com.equipment.domain.vo.JkOrderVo;
-import com.equipment.mapper.JkOrderMapper;
 import com.equipment.mapper.JkProductWarehouseMapper;
 import com.equipment.qywx.service.QywxInnerMiniService;
 import com.equipment.service.IJkHistoryOrderInfoService;
@@ -45,7 +37,6 @@ import com.equipment.workflow.common.enums.TaskStatusEnum;
 import com.equipment.workflow.domain.bo.JkAgentBo;
 import com.equipment.workflow.domain.bo.JkAgentInfoBo;
 import com.equipment.workflow.domain.vo.*;
-import com.equipment.workflow.mapper.FlwCategoryMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
@@ -329,7 +320,7 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
             } else {
                 content += "未通过";
             }
-            content += "，请<a href=\\\"http://175.27.240.51:82/#/pages/login\\\">登录系统</a>查看";
+            content += "，请登录系统查看";
             QywxInnerMiniService qywxInnerMiniService = new QywxInnerMiniService();
             String accessToken = qywxInnerMiniService.getAccessToken();
             qywxInnerMiniService.sendMsg(accessToken, applicationUser.getUserName(), content);
@@ -364,7 +355,7 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
                 content += applicationUser.getNickName();
                 content += "提交了";
                 content += jkHistoryOrderInfoVo.getSchemeName();
-                content += "审核申请，请<a href=\\\"http://175.27.240.51:82/#/pages/login\\\">登录系统</a>查看";
+                content += "审核申请，请登录系统查看";
                 QywxInnerMiniService qywxInnerMiniService = new QywxInnerMiniService();
                 String accessToken = qywxInnerMiniService.getAccessToken();
                 qywxInnerMiniService.sendMsg(accessToken, auditUser.getUserName(), content);
@@ -389,9 +380,5 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
             return;
         }
         baseMapper.deleteById(jkAgentInfo.getApplicantId());
-    }
-
-    public static void main(String[] args) {
-        System.out.println("请<a href=\\\"http://work.weixin.qq.com\\\">邮件中心视频实况</a>查看");
     }
 }

@@ -1,4 +1,4 @@
-package com.equipment.qywx.controller;
+package com.equipment.web.controller;
 
 
 import com.equipment.qywx.config.QYWXParams;

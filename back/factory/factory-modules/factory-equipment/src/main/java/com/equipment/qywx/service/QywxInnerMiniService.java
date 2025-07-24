@@ -56,11 +56,11 @@ public class QywxInnerMiniService {
     public String getAccessToken(String corpId) {
         String result = "";
         //先查询是否有token
-        String json = RedisUtils.getCacheObject(CacheNames.QYWX_TOKEN);
-        if(json!=null){
-            result = json;
-            return result;
-        }
+//        String json = RedisUtils.getCacheObject(CacheNames.QYWX_TOKEN);
+//        if(json!=null){
+//            result = json;
+//            return result;
+//        }
         String accessTokenUrl = String.format(QywxInnerConfig.MINI_ACCESS_TOKEN_URL, corpId, QYWXParams.SECRET.getKey());
         Map response = RestUtils.get(accessTokenUrl);
 
@@ -69,7 +69,7 @@ public class QywxInnerMiniService {
             log.error(response.toString());
         } else {
             result = (String) response.get("access_token");
-            Long expires_in  = (long) response.get("expires_in");
+            Integer expires_in  = (Integer) response.get("expires_in");
             //将token放入缓存
             RedisUtils.setCacheObject(CacheNames.QYWX_TOKEN, result,Duration.ofSeconds(expires_in));
         }

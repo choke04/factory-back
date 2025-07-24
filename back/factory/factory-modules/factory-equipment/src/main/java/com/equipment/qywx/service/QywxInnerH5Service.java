@@ -34,7 +34,7 @@ public class QywxInnerH5Service {
          *  snsapi_userinfo：静默授权，可获取成员的详细信息，但不包含手机、邮箱等敏感信息
          *  snsapi_privateinfo：手动授权，可获取成员的详细信息，包含手机、邮箱等敏感信息（已不再支持获取手机号/邮箱）
          */
-        return String.format(QywxInnerConfig.OAUTH_URL, corpId, url, "jk");
+        return String.format(QywxInnerConfig.OAUTH_URL, corpId, url,QYWXParams.AGENT_ID.getKey(), "jk");
     }
 
     /**
@@ -55,11 +55,8 @@ public class QywxInnerH5Service {
             logger.error(response.toString());
             return response;
         }
-
         //  目前已经获取到userid了
         //  return  response;
-
-
         //根据用户UserId->获取通讯录用户详情get
         String userId = (String) response.get("UserId");
         String url = String.format(QywxInnerConfig.USER_DETAIL_URL, accessToken, userId);

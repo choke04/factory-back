@@ -16,7 +16,7 @@ public class QywxInnerConfig {
     // H5应用
     //scope	是	应用授权作用域。企业自建应用固定填写：snsapi_base
     // https://open.work.weixin.qq.com/api/doc/90000/90135/91020
-    public static final String OAUTH_URL = "https://open.weixin.qq.com/connect/oauth2/authorize?appid=%s&redirect_uri=%s&response_type=code&scope=snsapi_privateinfo&state=%s#wechat_redirect";
+    public static final String OAUTH_URL = "https://open.weixin.qq.com/connect/oauth2/authorize?appid=%s&redirect_uri=%s&response_type=code&scope=snsapi_privateinfo&agentid=%s&state=%s#wechat_redirect";
     //https://open.work.weixin.qq.com/api/doc/90000/90135/91023
     public static final String OAUTH_USER_URL = BASE_URL + "user/getuserinfo?access_token=%s&code=%s";
 
