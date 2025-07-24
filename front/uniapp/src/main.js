@@ -1,7 +1,7 @@
 import App from './App.vue'
 import plugins from './plugins'
 import uviewPlus from 'uview-plus'
-
+import '@/utils/permission.js'
 
 import { createSSRApp } from 'vue'
 export function createApp() {

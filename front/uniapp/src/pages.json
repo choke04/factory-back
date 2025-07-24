@@ -44,6 +44,12 @@
       }
     },
     {
+      "path": "pages/AuthCallback",
+      "style": {
+        "navigationBarTitleText": "身份验证"
+      }
+    },
+    {
       "path": "pages/work",
       "style": {
         "navigationBarTitleText": "我发起的"
@@ -113,58 +119,6 @@
           "style": {
             "navigationBarTitleText": "签名设置"
           }
-        },
-        {
-          "path": "help/index",
-          "style": {
-            "navigationBarTitleText": "常见问题"
-          }
-        },
-        {
-          "path": "about/index",
-          "style": {
-            "navigationBarTitleText": "关于我们"
-          }
-        }
-      ]
-    },
-    {
-      "root": "pages_qiun/pages",
-      "pages": [
-        {
-          "path": "sport/index",
-          "style": {
-            "pageOrientation": "auto"
-          }
-        },
-        {
-          "path": "school/index",
-          "style": {
-            "pageOrientation": "auto"
-          }
-        },
-        {
-          "path": "finance/index",
-          "style": {
-            "pageOrientation": "auto"
-          }
-        },
-        {
-          "path": "main/index",
-          "style": {
-            "pageOrientation": "auto"
-          }
-        }
-      ]
-    },
-    {
-      "root": "pages_geek/pages",
-      "pages": [
-        {
-          "path": "index/index"
-        },
-        {
-          "path": "code/index"
         }
       ]
     }

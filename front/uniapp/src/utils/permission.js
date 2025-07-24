@@ -49,3 +49,37 @@ export function checkRole(value) {
     return false
   }
 }
+
+// ========== 路由级权限拦截（原文件1） ==========
+import { getToken } from '@/utils/auth'
+
+const loginPage = "/pages/login"
+const whiteList = [
+  '/pages/login','/pages/AuthCallback', '/pages/register', '/pages/common/webview/index', '/pages/resetPassword'
+]
+
+function checkWhite(url) {
+  const path = url.split('?')[0]
+  return whiteList.includes(path)
+}
+
+// 注册路由拦截器
+["navigateTo", "redirectTo", "reLaunch", "switchTab"].forEach(method => {
+  uni.addInterceptor(method, {
+    invoke(to) {
+      if (getToken()) {
+        if (to.url === loginPage) {
+          uni.reLaunch({ url: "/" }) // 已登录时禁止访问登录页
+        }
+        return true
+      } else {
+        if (checkWhite(to.url)) return true
+        uni.reLaunch({ url: loginPage })
+        return false
+      }
+    },
+    fail(err) {
+      console.error('路由拦截错误:', err)
+    }
+  })
+})
