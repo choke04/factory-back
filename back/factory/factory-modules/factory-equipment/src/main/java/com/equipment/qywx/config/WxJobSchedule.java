@@ -64,7 +64,7 @@ public class WxJobSchedule {
             if (sysParentDeptVo == null || sysParentDeptVo.getParentId().equals(100L)) {
                 sysDeptBo.setParentId(100L);
                 isHighestDept = true;
-            }else {
+            } else {
                 sysDeptBo.setParentId(sysParentDeptVo.getDeptId());
             }
             sysDeptBo.setSort(department.getOrder());
@@ -95,52 +95,56 @@ public class WxJobSchedule {
                 if (userList == null)
                     throw new RuntimeException("获取用户列表失败");
                 for (QywxInnerUser user : userList) {
-                    /*
-                    3.3循环用户列表根据用户列表获取用户详情
-                    */
-                    SysUserBo sysUserBo = new SysUserBo();
-                    sysUserBo.setDeptId(sysDeptBo.getDeptId());
-                    sysUserBo.setNickName(user.getName());
-                    sysUserBo.setUserName(user.getUserId());
+                    extracted(user, sysDeptBo, qywxInnerMiniService, accessToken, isHighestDept);
+                }
+            }
+        }
+    }
+
+    public void extracted(QywxInnerUser user, SysDeptBo sysDeptBo, QywxInnerMiniService qywxInnerMiniService, String accessToken, boolean isHighestDept) {
+        /*
+        3.3循环用户列表根据用户列表获取用户详情
+        */
+        SysUserBo sysUserBo = new SysUserBo();
+        sysUserBo.setDeptId(sysDeptBo.getDeptId());
+        sysUserBo.setNickName(user.getName());
+        sysUserBo.setUserName(user.getUserId());
                     /*
                     3.3.根据用户id换取openid
                      */
-                    QywxInnerUser userDetail = qywxInnerMiniService.getUserDetail(accessToken, user.getUserId());
-                    if (userDetail == null) {
-                        throw new RuntimeException("获取用户详情失败");
-                    }
-                    /**
-                     * 判断当前员工在当前部门内是否为领导
-                     */
-                    sysUserBo.setRoleId(1L);
-                    if (Arrays.stream(userDetail.getIs_leader_in_dept()).toList().get(0).equals("1")) {
-                        if (isHighestDept) {
-                            //最高部门领导，设为系统管理员
-                            sysUserBo.setRoleIds(new Long[]{1926647971825917953L});
-                        }else {
-                            //非最高部门领导，设为部门管理员
-                            sysUserBo.setRoleIds(new Long[]{3L});
-                        }
-                    } else {
-                        //普通员工
-                        sysUserBo.setRoleIds(new Long[]{4L});
-                    }
-                    sysUserBo.setPhonenumber(StringUtils.isNotEmpty(userDetail.getMobile()) ? userDetail.getMobile() : null);
-                    sysUserBo.setEmail(StringUtils.isNotEmpty(userDetail.getEmail()) ? userDetail.getEmail() : null);
-                    String userOpenId = qywxInnerMiniService.getUserOpenId(accessToken, user.getUserId());
-                    sysUserBo.setOpenUserid(userOpenId);
-                    //默认密码为username@2025
-                    sysUserBo.setPassword(BCrypt.hashpw(user.getUserId()+"@2025"));
-                    SysUserVo sysUserVo = sysUserService.selectByOpenUserid(userOpenId);
-                    if (sysUserVo == null) {
-                        sysUserService.insertUserNoPermission(sysUserBo);
-                    } else {
-                        if (!sysUserVo.getUserName().equals(user.getUserId())) {
-                            sysUserBo.setUserId(sysUserVo.getUserId());
-                            sysUserService.updateUserInfo(sysUserBo);
-                        }
-                    }
-                }
+        QywxInnerUser userDetail = qywxInnerMiniService.getUserDetail(accessToken, user.getUserId());
+        if (userDetail == null) {
+            throw new RuntimeException("获取用户详情失败");
+        }
+        /**
+         * 判断当前员工在当前部门内是否为领导
+         */
+        sysUserBo.setRoleId(1L);
+        if (Arrays.stream(userDetail.getIs_leader_in_dept()).toList().get(0).equals("1")) {
+            if (isHighestDept) {
+                //最高部门领导，设为系统管理员
+                sysUserBo.setRoleIds(new Long[]{1926647971825917953L});
+            } else {
+                //非最高部门领导，设为部门管理员
+                sysUserBo.setRoleIds(new Long[]{3L});
+            }
+        } else {
+            //普通员工
+            sysUserBo.setRoleIds(new Long[]{4L});
+        }
+        sysUserBo.setPhonenumber(StringUtils.isNotEmpty(userDetail.getMobile()) ? userDetail.getMobile() : null);
+        sysUserBo.setEmail(StringUtils.isNotEmpty(userDetail.getEmail()) ? userDetail.getEmail() : null);
+        String userOpenId = qywxInnerMiniService.getUserOpenId(accessToken, user.getUserId());
+        sysUserBo.setOpenUserid(userOpenId);
+        //默认密码为username@2025
+        sysUserBo.setPassword(BCrypt.hashpw(user.getUserId() + "@2025"));
+        SysUserVo sysUserVo = sysUserService.selectByOpenUserid(userOpenId);
+        if (sysUserVo == null) {
+            sysUserService.insertUserNoPermission(sysUserBo);
+        } else {
+            if (!sysUserVo.getUserName().equals(user.getUserId())) {
+                sysUserBo.setUserId(sysUserVo.getUserId());
+                sysUserService.updateUserInfo(sysUserBo);
             }
         }
     }

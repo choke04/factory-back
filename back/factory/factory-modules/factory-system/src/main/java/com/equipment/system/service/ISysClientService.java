@@ -1,6 +1,5 @@
 package com.equipment.system.service;
 
-import com.equipment.system.domain.SysClient;
 import com.equipment.system.domain.vo.SysClientVo;
 import com.equipment.system.domain.bo.SysClientBo;
 import com.equipment.common.mybatis.core.page.TableDataInfo;

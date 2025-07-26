@@ -2,22 +2,22 @@ package com.equipment.web.controller;
 
 
 import com.equipment.common.core.domain.R;
+import com.equipment.common.core.exception.ServiceException;
+import com.equipment.common.core.utils.StringUtils;
 import com.equipment.common.web.core.BaseController;
 import com.equipment.qywx.config.QYWXParams;
 import com.equipment.qywx.domain.vo.JsonData;
 import com.equipment.qywx.service.QywxInnerH5Service;
-import com.equipment.system.domain.vo.SysUserVo;
-import com.equipment.system.service.ISysUserService;
-import com.equipment.web.service.SysLoginService;
+import com.equipment.system.domain.vo.SysClientVo;
+import com.equipment.system.service.ISysClientService;
+import com.equipment.web.service.impl.WorkAuthStrategy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -41,10 +41,9 @@ public class H5Controller extends BaseController {
     @Autowired
     private QywxInnerH5Service qywxInnerH5Service;
     @Autowired
-    private ISysUserService sysUserService;
+    private WorkAuthStrategy workAuthStrategy;
     @Autowired
-    private SysLoginService sysLoginService;
-
+    private ISysClientService clientService;
     /**
      * 组装企微回调前端url
      *
@@ -70,27 +69,20 @@ public class H5Controller extends BaseController {
     /**
      * 通过corpId（企业ID）、企微回传code获取用户详情信息
      *
-     * @param code   企微回传code
      * @return 用户详情信息
      */
     @RequestMapping("/oauthUser")
-    public R oauthCallback(@RequestParam("code") String code) {
-        String corpId = QYWXParams.CORP_ID.getKey();
-        logger.info("accept corpId->{}", corpId);
-        logger.info("accept code->{}", code);
-
-        //通过corpId（企业ID）、企微回传code获取用户详情信息
-        Map result = qywxInnerH5Service.getOauthUser(corpId, code);
-        log.error("result:{}", result);
-        // 3. 查询绑定用户
-        String userName = (String) result.get("userid");
-        log.error("userName:{}", userName);
-        SysUserVo sysUserVo = sysUserService.selectUserByUserName(userName);
-        if (sysUserVo == null) {
-            return R.fail("用户未绑定企业微信账号");
-        }else {
-            sysLoginService.xcxLogin(sysUserVo.getUserId());
-            return R.ok("登录成功");
+    public R oauthCallback(@RequestParam("clientId") String clientId, @RequestParam("code") String code) {
+        log.error("clientId->{}", clientId);
+        log.error("code->{}", code);
+        if (StringUtils.isBlank(clientId)) {
+            throw new ServiceException("clientId不能为空");
         }
+        if (StringUtils.isBlank(code)) {
+            throw new ServiceException("code不能为空");
+        }
+        log.error("clientId->{}", clientId);
+        SysClientVo client = clientService.queryByClientId(clientId);
+        return R.ok(workAuthStrategy.login(code, client));
     }
 }
