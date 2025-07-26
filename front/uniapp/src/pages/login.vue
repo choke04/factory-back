@@ -35,7 +35,6 @@ export default {
       //console.log(oauthCallback)
       let params = {'oauth_callback': oauthCallback}
       oauthUrl(params).then((res) => {
-        alert(res.data.oauth_url)
         window.location.href = res.data.oauth_url
       });
     },

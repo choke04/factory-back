@@ -1,4 +1,4 @@
-import request from '../utils/request'
+import request from "@/utils/request";
 
 
 //
@@ -14,6 +14,10 @@ export function oauthUser(query) {
     return request({
         url: '/h5/oauthUser',
         method: 'get',
+        headers: {
+            isToken: false,
+            isEncrypt: true
+        },
         params: query
     })
 }

@@ -28,11 +28,6 @@ export default {
 		initConfig() {
 			this.globalData.config = config
 		},
-		checkLogin() {
-			if (!getToken()) {
-				this.$tab.reLaunch('/pages/login')
-			}
-		}
 	}
 }
 </script>
