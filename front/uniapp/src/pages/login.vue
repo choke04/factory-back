@@ -6,8 +6,9 @@
       <div class="weui-flex">
         <div class="weui-flex__item">
           <div class="placeholder">
-            <button style="position: relative; left: 0rpx; top: 581rpx; width: 239rpx; height: 89rpx; display: block; box-sizing: border-box; background: skyblue; color: white"
-                    @click="getOauthUrl">前往授权
+            <button
+                style="position: relative; left: 0rpx; top: 581rpx; width: 239rpx; height: 89rpx; display: block; box-sizing: border-box; background: skyblue; color: white"
+                @click="getOauthUrl">前往授权
             </button>
           </div>
         </div>
@@ -18,7 +19,8 @@
 
 <script>
 import {oauthUrl} from '@/api/user'
-import { mapGetters, mapActions } from 'vuex'
+import {mapGetters, mapActions} from 'vuex'
+
 export default {
   name: "Auth",
   computed: {
@@ -35,7 +37,23 @@ export default {
       //console.log(oauthCallback)
       let params = {'oauth_callback': oauthCallback}
       oauthUrl(params).then((res) => {
-        window.location.href = res.data.oauth_url
+        // 设置用户信息
+        // 弹出登录成功的提示消息
+        uni.showToast({
+          title: '授权成功', // 提示内容
+          icon: 'success', // 图标类型，可选值：'success'、'loading'、'none'
+          duration: 2000, // 提示的延迟时间，单位毫秒，默认为 1500
+          success: () => {
+            window.location.href = res.data.oauth_url
+          }
+        });
+      }).catch(err => {
+        // 如果获取用户信息失败，弹出错误提示
+        uni.showToast({
+          title: '授权失败，请重试',
+          icon: 'none',
+          duration: 2000
+        });
       });
     },
   }
@@ -43,7 +61,7 @@ export default {
 </script>
 
 <style scoped>
-.page__desc{
+.page__desc {
   font-size: 15px;
 }
 </style>

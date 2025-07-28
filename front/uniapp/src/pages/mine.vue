@@ -14,7 +14,8 @@
           </view>
           <view v-if="name" @click="handleToInfo" class="user-info">
             <view class="u_title">
-              用户名：{{ name }}
+              <text class="label">用户名：</text>
+              <text class="value">{{ name }}</text>
             </view>
           </view>
         </view>
@@ -48,7 +49,7 @@
   <!-- <view>
 	  <uni-popup ref="popup" type="dialog">
 	    <uni-popup-dialog type="info" cancelText="关闭" confirmText="退出"
-	                      title="通知" content="确定注销并退出系统吗" 
+	                      title="通知" content="确定注销并退出系统吗"
 	    				  @confirm="dialogConfirm"
 	                      @close="dialogClose">
 	    </uni-popup-dialog>
@@ -66,13 +67,13 @@
   const avatar=ref(store.state.user.avatar);
   const windowHeight=ref(uni.getSystemInfoSync().windowHeight - 50);
   const popup = ref(null);
-  
+
   uni.$on('refresh', () => {
       avatar.value=store.state.user.avatar;
-  }) 
-  
+  })
+
   console.log(avatar.value)
-  
+
   function handleToInfo() {
 	  uni.navigateTo({
 	  	url: '/pages_mine/pages/info/index'
@@ -156,7 +157,7 @@
 	    duration: 1000
 	  });
   }
-  
+
 </script>
 
 <style lang="scss">

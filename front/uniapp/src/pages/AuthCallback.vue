@@ -7,9 +7,8 @@
         <div class="weui-flex__item">
           <div class="placeholder">
             <button
-                type="info"
-                size="large"
-                class="question-botton" @click="getOauthUser">前往授权
+                style="position: relative; left: 0rpx; top: 581rpx; width: 239rpx; height: 89rpx; display: block; box-sizing: border-box; background: skyblue; color: white"
+                @click="getOauthUser">登录
             </button>
           </div>
         </div>
@@ -70,11 +69,26 @@ export default {
 function loginSuccess(result) {
   // 设置用户信息
   store.dispatch('GetInfo').then(res => {
-
-    uni.switchTab({
-      url: '/pages/index'
+    // 弹出登录成功的提示消息
+    uni.showToast({
+      title: '登录成功', // 提示内容
+      icon: 'success', // 图标类型，可选值：'success'、'loading'、'none'
+      duration: 2000, // 提示的延迟时间，单位毫秒，默认为 1500
+      success: () => {
+        // 提示消息消失后跳转到首页
+        uni.switchTab({
+          url: '/pages/index'
+        });
+      }
     });
-  })
+  }).catch(err => {
+    // 如果获取用户信息失败，弹出错误提示
+    uni.showToast({
+      title: '登录失败，请重试',
+      icon: 'none',
+      duration: 2000
+    });
+  });
 }
 </script>
 <style lang="less" scoped>

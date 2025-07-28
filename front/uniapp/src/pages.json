@@ -40,13 +40,13 @@
     {
       "path": "pages/login",
       "style": {
-        "navigationBarTitleText": "登录"
+        "navigationBarTitleText": "授权验证"
       }
     },
     {
       "path": "pages/AuthCallback",
       "style": {
-        "navigationBarTitleText": "身份验证"
+        "navigationBarTitleText": "登录"
       }
     },
     {
