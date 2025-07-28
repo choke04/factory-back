@@ -266,6 +266,7 @@ const getProductList = async () => {
 const getList = async () => {
   loading.value = true;
   queryParams.value.params = {};
+  queryParams.value.orderType = '2';
   proxy?.addDateRange(queryParams.value, dateRangeDeliveryTime.value, 'DeliveryTime');
   const res = await listOrder(queryParams.value);
   orderList.value = res.rows;
