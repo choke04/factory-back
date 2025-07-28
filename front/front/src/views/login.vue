@@ -73,7 +73,8 @@
     </el-form>
     <!--  底部  -->
     <div class="el-login-footer">
-      <span>Copyright © 2025-2025 xiaodi All Rights Reserved.</span>
+      <span>Copyright © 2025-2025 江苏凯骏环保设备有限公司&nbsp;&nbsp; All rights reserved &nbsp;&nbsp;备案号：</span>
+      <span><a href="http://beian.miit.gov.cn/" target="_blank">苏ICP备2023025556号-1</a></span>
     </div>
   </div>
 </template>
