@@ -38,6 +38,19 @@ public class JkOrderImportVo implements Serializable {
     private String productName;
 
     /**
+     * 图纸名称
+     */
+    @ExcelProperty(value = "图纸名称")
+    private String drawingName;
+
+    /**
+     * 图纸版本
+     */
+    @ExcelProperty(value = "图纸版本")
+    private String drawingVersion;
+
+
+    /**
      * 数量
      */
     @ExcelProperty(value = "订单数量")

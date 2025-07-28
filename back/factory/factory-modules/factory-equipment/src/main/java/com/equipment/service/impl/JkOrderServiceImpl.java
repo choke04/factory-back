@@ -139,10 +139,14 @@ public class JkOrderServiceImpl implements IJkOrderService {
             }
             lqw.apply("("+sql+")");
         }
-        lqw.between(params.get("beginDeliveryTime") != null && params.get("endDeliveryTime") != null,
-            JkOrder::getDeliveryTime ,params.get("beginDeliveryTime"), params.get("endDeliveryTime"));
-        lqw.between(params.get("beginContractAmount") != null && params.get("endContractAmount") != null,
-            JkOrder::getContractAmount ,params.get("beginContractAmount"), params.get("endContractAmount"));
+        if(params.get("beginDeliveryTime") != null && params.get("endDeliveryTime") != null){
+            String sql ="";
+            lqw.apply("( delivery_time BETWEEN CAST('"+params.get("beginDeliveryTime") +"'AS DATE) AND CAST('"+params.get("endDeliveryTime")+ "'AS DATE) )");
+        }
+//        lqw.between(params.get("beginDeliveryTime") != null && params.get("endDeliveryTime") != null,
+//            JkOrder::getDeliveryTime ,params.get("beginDeliveryTime"), params.get("endDeliveryTime"));
+//        lqw.between(params.get("beginContractAmount") != null && params.get("endContractAmount") != null,
+//            JkOrder::getContractAmount ,params.get("beginContractAmount"), params.get("endContractAmount"));
         lqw.eq(StringUtils.isNotBlank(bo.getReviewer()), JkOrder::getReviewer, bo.getReviewer());
         lqw.eq(StringUtils.isNotBlank(bo.getReviewStatus()), JkOrder::getReviewStatus, bo.getReviewStatus());
         lqw.eq(bo.getOrderStatus() != null, JkOrder::getOrderStatus, bo.getOrderStatus());

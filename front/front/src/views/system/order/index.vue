@@ -192,6 +192,20 @@
             </span>
         </template>
         </el-table-column>
+        <el-table-column label="图纸名称" align="center" prop="encode">
+          <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ (scope.row.drawingName) }}
+            </span>
+          </template>
+        </el-table-column>
+        <el-table-column label="图纸版本" align="center" prop="encode">
+          <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ (scope.row.drawingVersion) }}
+            </span>
+          </template>
+        </el-table-column>
         <el-table-column label="附件" align="center" prop="attachmentUrl" width="100">
           <template #default="scope" >
 <!--            <PdfThumbnail :pdf-url="scope.row.attachmentUrl" />-->
@@ -573,7 +587,9 @@ const initFormData: OrderForm = {
   orderType: undefined,
   productionType: undefined,
   productionStatus: undefined,
-  attachmentUrl: undefined
+  attachmentUrl: undefined,
+  drawingName: undefined,
+  drawingVersion: undefined
 }
 const data = reactive<PageData<OrderForm, OrderQuery>>({
   form: {...initFormData},

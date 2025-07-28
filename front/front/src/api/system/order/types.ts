@@ -72,6 +72,8 @@ export interface OrderVO {
    * 附件id
    */
   attachment: string;
+  drawingName: string;
+  drawingVersion: string;
 
   /**
    * 审核人
@@ -226,6 +228,8 @@ export interface OrderForm extends BaseEntity {
    * 附件_url
    */
   attachmentUrl?: string;
+  drawingName?: string;
+  drawingVersion?: string;
 
 }
 

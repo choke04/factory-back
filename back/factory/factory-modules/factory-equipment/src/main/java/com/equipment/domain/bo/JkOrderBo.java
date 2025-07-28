@@ -1,5 +1,6 @@
 package com.equipment.domain.bo;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import com.equipment.domain.JkOrder;
 import com.equipment.common.mybatis.core.domain.BaseEntity;
 import com.equipment.common.core.validate.AddGroup;
@@ -92,6 +93,17 @@ public class JkOrderBo extends BaseEntity {
      * 附件id
      */
     private String attachment;
+
+    /**
+     * 图纸名称
+     */
+    private String drawingName;
+
+    /**
+     * 图纸版本
+     */
+    private String drawingVersion;
+
 
     /**
      * 审核人

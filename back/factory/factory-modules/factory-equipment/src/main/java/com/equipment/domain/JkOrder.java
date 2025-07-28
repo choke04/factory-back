@@ -87,6 +87,16 @@ public class JkOrder extends BaseEntity {
     private String attachment;
 
     /**
+     * 图纸名称
+     */
+    private String drawingName;
+
+    /**
+     * 图纸版本
+     */
+    private String drawingVersion;
+
+    /**
      * 审核人
      */
     private String reviewer;
