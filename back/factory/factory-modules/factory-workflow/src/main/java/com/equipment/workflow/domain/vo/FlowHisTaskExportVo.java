@@ -1,15 +1,11 @@
 package com.equipment.workflow.domain.vo;
 
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.alibaba.excel.metadata.GlobalConfiguration;
-import com.alibaba.excel.metadata.property.ExcelContentProperty;
-import com.equipment.common.core.utils.DateUtils;
 import com.equipment.common.excel.annotation.ExcelDictFormat;
+import com.equipment.common.excel.convert.ExcelDictConvert;
 import com.equipment.common.translation.annotation.Translation;
 import com.equipment.common.translation.constant.TransConstant;
-import com.equipment.workflow.common.constant.FlowConstant;
 import lombok.Data;
-import org.dromara.warm.flow.core.enums.CooperateType;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -49,7 +45,7 @@ public class FlowHisTaskExportVo implements Serializable {
     /**
      * 创建时间
      */
-    @ExcelProperty(value = "创建时间" , index = 9)
+    @ExcelProperty(value = "创建时间" , index = 8)
     private Date createTime;
     /**
      * 审批者
@@ -61,21 +57,14 @@ public class FlowHisTaskExportVo implements Serializable {
     /**
      * 流程状态
      */
-    @ExcelProperty(value = "流程状态" , index = 6)
-    @ExcelDictFormat(readConverterExp = "waiting=待审核,finish=已完成,termination=已终止")
+    @ExcelProperty(value = "流程状态" , index = 6,converter = ExcelDictConvert.class)
+    @ExcelDictFormat(dictType = "wf_business_status")
     private String flowStatus;
-
-    /**
-     * 任务状态
-     */
-    @ExcelProperty(value = "任务状态" , index = 7)
-    @ExcelDictFormat(readConverterExp = "pass=通过,cancel=撤销,termination=终止,back=退回")
-    private String flowTaskStatus;
 
     /**
      * 审批意见
      */
-    @ExcelProperty(value = "审批意见" , index = 8)
+    @ExcelProperty(value = "审批意见" , index = 7)
     private String message;
 
     /**
