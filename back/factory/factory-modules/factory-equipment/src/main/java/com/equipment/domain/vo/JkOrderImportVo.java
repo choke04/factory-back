@@ -26,6 +26,13 @@ import java.util.Date;
 public class JkOrderImportVo implements Serializable {
 
     /**
+     * 物料编码
+     */
+    @ExcelProperty(value = "物料编码")
+    private String encode;
+
+
+    /**
      * 合同编号
      */
     @ExcelProperty(value = "合同编号")
@@ -76,15 +83,9 @@ public class JkOrderImportVo implements Serializable {
     private String rawMaterials;
 
     /**
-     * 物料编码
-     */
-    @ExcelProperty(value = "物料编码")
-    private String encode;
-
-    /**
      * 交货时间
      */
-    @DateTimeFormat("yyyy-mm-dd")
+    @DateTimeFormat("yyyy-MM-dd")
     @ExcelProperty(value = "交货时间")
     private Date deliveryTime;
 

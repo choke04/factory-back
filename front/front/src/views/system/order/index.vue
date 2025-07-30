@@ -115,7 +115,7 @@
 
       <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="序号" width="50" type="index" align="center">
+        <el-table-column label="序号" width="50" type="index" align="center" >
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">{{ (queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1 }}</span>
           </template>
@@ -128,6 +128,13 @@
             </span>
           </template>
         </el-table-column>
+        <el-table-column label="物料编码" align="center" prop="encode">
+          <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ (scope.row.encode) }}
+            </span>
+          </template>
+        </el-table-column>
         <el-table-column label="商品名称" align="center" prop="productName">
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
@@ -135,14 +142,14 @@
             </span>
           </template>
         </el-table-column>
-        <el-table-column label="数量" align="center" prop="quantity">
+        <el-table-column label="数量" align="center" prop="quantity"  width="50">
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
               {{ (scope.row.quantity) }}
             </span>
           </template>
         </el-table-column>
-        <el-table-column label="重量" align="center" prop="weight">
+        <el-table-column label="重量" align="center" prop="weight" width="50">
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
               {{ (scope.row.quantity) }}
@@ -185,13 +192,7 @@
             </span>
         </template>
         </el-table-column>
-        <el-table-column label="物料编码" align="center" prop="encode">
-        <template #default="scope">
-            <span :class="getDeliveryTimeColor(scope.row)">
-              {{ (scope.row.encode) }}
-            </span>
-        </template>
-        </el-table-column>
+
         <el-table-column label="图纸名称" align="center" prop="encode">
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
@@ -655,6 +656,7 @@ const getList = async () => {
   loading.value = true;
   queryParams.value.params = {};
   proxy?.addDateRange(queryParams.value, dateRangeDeliveryTime.value, 'DeliveryTime');
+  console.log(queryParams);
   const res = await listOrder(queryParams.value);
   orderList.value = res.rows;
   total.value = res.total;
@@ -816,23 +818,23 @@ const userSelectCallBack1 = (data: UserVO[]) => {
   if (data && data.length > 0) {
     userSelectCount1.value = data.length;
     selectUserIds1.value = data.map((item) => item.userId).join(',');
-    queryParams.value.handlerId = data.map((item) => item.userId);
+    queryParams.value.handlerId = selectUserIds1.value;
   }
 };
 const userSelectCallBack2 = (data: UserVO[]) => {
   userSelectCount2.value = 0;
   if (data && data.length > 0) {
     userSelectCount2.value = data.length;
-    selectUserIds2.value = data.map((item) => item.userId);
-    form.value.handlerId = data.map((item) => item.userId).join(',');
+    selectUserIds2.value = data.map((item) => item.userId).join(',');
+    form.value.handlerId = selectUserIds2.value ;
   }
 };
 const userSelectCallBack3 = (data: UserVO[]) => {
   userSelectCount3.value = 0;
   if (data && data.length > 0) {
     userSelectCount3.value = data.length;
-    selectUserIds3.value = data.map((item) => item.userId);
-    form.value.reviewerId = data.map((item) => item.userId).join(',');
+    selectUserIds3.value = data.map((item) => item.userId).join(',');
+    form.value.reviewerId = selectUserIds3.value;
   }
 };
 
