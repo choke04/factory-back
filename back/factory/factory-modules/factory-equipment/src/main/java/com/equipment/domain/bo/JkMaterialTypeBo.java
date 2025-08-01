@@ -38,7 +38,7 @@ public class JkMaterialTypeBo extends BaseEntity {
      */
     @NotBlank(message = "物料类型不能为空")
     @Size(min = 0, max = 100, message = "物料类型类型长度不能超过{max}个字符")
-    @Pattern(regexp = RegexConstants.DICTIONARY_TYPE2, message = "物料类型必须以字母开头，且只能为（小写字母，数字，下滑线）")
+//    @Pattern(regexp = RegexConstants.DICTIONARY_TYPE2, message = "物料类型必须以字母开头，且只能为（小写字母，数字，下滑线）")
     private String materialType;
 
     /**

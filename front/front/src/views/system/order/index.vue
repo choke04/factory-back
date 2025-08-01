@@ -128,14 +128,14 @@
             </span>
           </template>
         </el-table-column>
-        <el-table-column label="物料编码" align="center" prop="encode">
+        <el-table-column label="物料编码" align="center" prop="encode" width="110">
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
               {{ (scope.row.encode) }}
             </span>
           </template>
         </el-table-column>
-        <el-table-column label="商品名称" align="center" prop="productName">
+        <el-table-column label="商品名称" align="center" prop="productName" width="120">
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
               {{ (scope.row.productName) }}
@@ -152,7 +152,7 @@
         <el-table-column label="重量" align="center" prop="weight" width="50">
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
-              {{ (scope.row.quantity) }}
+              {{ (scope.row.weight) }}
             </span>
           </template>
         </el-table-column>
@@ -185,7 +185,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="原材料" align="center" prop="rawMaterials">
+        <el-table-column label="原材料" align="center" prop="rawMaterials" width="120">
         <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
               {{ (scope.row.rawMaterials) }}
@@ -238,7 +238,7 @@
             <dict-tag :options="order_type" :value="scope.row.orderType"/>
           </template>
         </el-table-column>
-        <el-table-column label="生产类型" align="center" prop="productionTypeName">
+        <el-table-column label="生产类型" align="center" prop="productionTypeName" width="130">
         <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
               {{ (scope.row.productionTypeName) }}
