@@ -208,7 +208,7 @@ export default {
       this.application.schemeName = data.schemeName;
       this.application.applicantWeight = data.weight;
       this.application.encode = data.encode;
-      this.application.price = data.price;
+      this.application.price = data.price||0;
       this.application.prices = data.prices;
       this.type = data.type;
       console.log("这次收到的类型是：", this.type)
@@ -233,7 +233,7 @@ export default {
         this.application.historySchemeId = historySchemeId;
         this.application.schemeName = schemeName;
         this.application.applicantWeight = weight;
-        this.application.price = price;
+        this.application.price = price||0;
         this.application.prices = prices;
         this.application.encode = encode;
         this.type = type;
@@ -415,9 +415,9 @@ export default {
         const valid = await this.$refs.form.validate();
         // const signature = await this.$refs.signature.validate();
         console.log("表单验证：", valid)
-        if (valid.applicantNum <= 0) {
+        if (valid.applicantNum < 0) {
           uni.showToast({
-            title: '申请数量必须大于0',
+            title: '申请数量必须大于或等于0',
             icon: 'none'
           });
           return;
