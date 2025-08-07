@@ -7,8 +7,8 @@
             <el-form-item label="物料名称" prop="materialName">
               <el-input v-model="queryParams.materialName" placeholder="请输入物料名称" clearable @keyup.enter="handleQuery" />
             </el-form-item>
-            <el-form-item label="物料编码" prop="materialType">
-              <el-input v-model="queryParams.materialType" placeholder="请输入物料编码" clearable @keyup.enter="handleQuery" />
+            <el-form-item label="物料号" prop="materialType">
+              <el-input v-model="queryParams.materialType" placeholder="请输入物料号" clearable @keyup.enter="handleQuery" />
             </el-form-item>
 <!--            <el-form-item label="创建时间" style="width: 308px">-->
 <!--              <el-date-picker-->
@@ -54,7 +54,7 @@
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column v-if="false" label="物料编号" align="center" prop="materialId" />
         <el-table-column label="物料名称" align="center" prop="materialName" :show-overflow-tooltip="true" />
-        <el-table-column label="物料编码" align="center" :show-overflow-tooltip="true">
+        <el-table-column label="物料号" align="center" :show-overflow-tooltip="true">
           <template #default="scope">
             <router-link :to="'/system/material-data/index/' + scope.row.materialId" class="link-type">
               <span>{{ scope.row.materialType }}</span>
@@ -87,8 +87,8 @@
         <el-form-item label="物料名称" prop="materialName">
           <el-input v-model="form.materialName" placeholder="请输入物料名称" />
         </el-form-item>
-        <el-form-item label="物料编码" prop="materialType">
-          <el-input v-model="form.materialType" placeholder="请输入物料编码" />
+        <el-form-item label="物料号" prop="materialType">
+          <el-input v-model="form.materialType" placeholder="请输入物料号" />
         </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"></el-input>
@@ -144,13 +144,13 @@ const data = reactive<PageData<MaterialTypeForm, MaterialTypeQuery>>({
   },
   rules: {
     materialName: [{ required: true, message: '物料名称不能为空', trigger: 'blur' }],
-    materialType: [{ required: true, message: '物料编码不能为空', trigger: 'blur' }]
+    materialType: [{ required: true, message: '物料号不能为空', trigger: 'blur' }]
   }
 });
 
 const { queryParams, form, rules } = toRefs(data);
 
-/** 查询物料编码列表 */
+/** 查询物料号列表 */
 const getList = () => {
   loading.value = true;
   listType(proxy?.addDateRange(queryParams.value, dateRange.value)).then((res) => {
@@ -184,7 +184,7 @@ const resetQuery = () => {
 const handleAdd = () => {
   reset();
   dialog.visible = true;
-  dialog.title = '添加物料编码';
+  dialog.title = '添加物料号';
 };
 /** 多选框选中数据 */
 const handleSelectionChange = (selection: MaterialTypeVO[]) => {
@@ -199,7 +199,7 @@ const handleUpdate = async (row?: MaterialTypeVO) => {
   const res = await getType(materialId);
   Object.assign(form.value, res.data);
   dialog.visible = true;
-  dialog.title = '修改物料编码';
+  dialog.title = '修改物料号';
 };
 /** 提交按钮 */
 const submitForm = () => {

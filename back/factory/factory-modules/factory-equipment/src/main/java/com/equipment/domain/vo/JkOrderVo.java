@@ -47,9 +47,9 @@ public class JkOrderVo implements Serializable {
     private long line;
 
     /**
-     * 物料编码
+     * 物料号
      */
-    @ExcelProperty(value = "物料编码")
+    @ExcelProperty(value = "物料号")
     private String encode;
 
     /**
@@ -191,6 +191,8 @@ public class JkOrderVo implements Serializable {
      * 付款截止时间
      */
     private Date payMoneyTime;
+
+    private Date createTime;
     /**
      * 单价
      */

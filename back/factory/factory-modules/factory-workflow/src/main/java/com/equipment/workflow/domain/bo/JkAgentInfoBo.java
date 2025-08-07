@@ -94,7 +94,7 @@ public class JkAgentInfoBo extends BaseEntity {
     private String applicantSignature;
 
     /**
-     * 物料编码
+     * 物料号
      * */
     private String encode;
 

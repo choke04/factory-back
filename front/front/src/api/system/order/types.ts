@@ -54,7 +54,7 @@ export interface OrderVO {
    */
   rawMaterials: string;
   /**
-   * 物料编码
+   * 物料号
    */
   encode: string;
 
@@ -179,7 +179,7 @@ export interface OrderForm extends BaseEntity {
    */
   rawMaterials?: string;
   /**
-   * 物料编码
+   * 物料号
    */
   encode?: string;
 
@@ -289,7 +289,7 @@ export interface OrderQuery extends PageQuery {
    */
   rawMaterials?: string;
   /**
-   * 物料编码
+   * 物料号
    */
   encode?: string;
 

@@ -65,7 +65,7 @@ public class JkOrderBo extends BaseEntity {
     private String rawMaterials;
 
     /**
-     * 物料编码
+     * 物料号
      */
     private String encode;
 

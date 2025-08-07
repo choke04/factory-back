@@ -22,7 +22,7 @@ import java.math.BigDecimal;
 public class JkMaterialDataBo extends BaseEntity {
 
     /**
-     * 物料编码
+     * 物料号
      */
     private Long materialCode;
 

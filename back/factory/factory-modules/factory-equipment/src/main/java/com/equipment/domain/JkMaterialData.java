@@ -21,7 +21,7 @@ import java.math.BigDecimal;
 public class JkMaterialData extends TenantEntity {
 
     /**
-     * 物料编码
+     * 物料号
      */
     @TableId(value = "material_code")
     private Long materialCode;

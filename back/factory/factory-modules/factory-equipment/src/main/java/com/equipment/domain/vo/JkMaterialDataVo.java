@@ -26,9 +26,9 @@ public class JkMaterialDataVo implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 物料编码
+     * 物料号
      */
-    @ExcelProperty(value = "物料编码")
+    @ExcelProperty(value = "物料号")
     private Long materialCode;
 
     /**

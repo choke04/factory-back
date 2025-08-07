@@ -265,7 +265,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
         }
         //设置默认审核人
         if(StringUtils.isEmpty(entity.getReviewerId())){
-            entity.setReviewerId("3");
+            entity.setReviewerId("1943688784415068161");
         }
         //将reviewerId拼接
         if (StringUtils.isNotEmpty(entity.getReviewerId())) {

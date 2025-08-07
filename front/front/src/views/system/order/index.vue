@@ -26,8 +26,8 @@
               <el-input v-model="queryParams.rawMaterials" placeholder="请输入材质" clearable
                         @keyup.enter="handleQuery"/>
             </el-form-item>
-            <el-form-item label="物料编码" prop="encode">
-              <el-input v-model="queryParams.encode" placeholder="请输入物料编码" clearable
+            <el-form-item label="物料号" prop="encode">
+              <el-input v-model="queryParams.encode" placeholder="请输入物料号" clearable
                         @keyup.enter="handleQuery"/>
             </el-form-item>
             <el-form-item label="交货时间" style="width: 308px">
@@ -139,11 +139,11 @@
             <!--            </el-tooltip>-->
           </template>
         </el-table-column>
-        <el-table-column label="序号" width="50" type="index" align="center" >
-          <template #default="scope">
-            <span :class="getDeliveryTimeColor(scope.row)">{{ (queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1 }}</span>
-          </template>
-        </el-table-column>
+<!--        <el-table-column label="序号" width="50" type="index" align="center" >-->
+<!--          <template #default="scope">-->
+<!--            <span :class="getDeliveryTimeColor(scope.row)">{{ (queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1 }}</span>-->
+<!--          </template>-->
+<!--        </el-table-column>-->
         <!-- <el-table-column label="订单ID" align="center" prop="orderId" v-if="true" /> -->
         <el-table-column label="合同编号" align="center" prop="contractNumber">
           <template #default="scope">
@@ -152,7 +152,14 @@
             </span>
           </template>
         </el-table-column>
-        <el-table-column label="物料编码" align="center" prop="encode" width="110">
+        <el-table-column label="行号" align="center" prop="line" width="50">
+          <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ (scope.row.line) }}
+            </span>
+          </template>
+        </el-table-column>
+        <el-table-column label="物料号" align="center" prop="encode" width="110">
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
               {{ (scope.row.encode) }}
@@ -327,8 +334,8 @@
         <el-form-item label="材质" prop="rawMaterials">
           <el-input v-model="form.rawMaterials" placeholder="请输入材质"/>
         </el-form-item>
-        <el-form-item label="物料编码" prop="encode">
-          <el-input v-model="form.encode" placeholder="请输入物料编码"/>
+        <el-form-item label="物料号" prop="encode">
+          <el-input v-model="form.encode" placeholder="请输入物料号"/>
         </el-form-item>
         <el-form-item label="交货时间" prop="deliveryTime">
           <el-date-picker clearable
@@ -403,7 +410,7 @@
           <el-input v-model="form.rawMaterials" placeholder="请输入材质"/>
         </el-form-item>
         <el-form-item label="材质" prop="encode">
-          <el-input v-model="form.encode" placeholder="请输入物料编码"/>
+          <el-input v-model="form.encode" placeholder="请输入物料号"/>
         </el-form-item>
         <el-form-item label="交货时间" prop="deliveryTime">
           <el-date-picker clearable
@@ -476,8 +483,7 @@
         :on-progress="handleFileUploadProgress"
         :on-success="handleFileSuccess"
         :auto-upload="false"
-        drag
-      >
+        drag>
         <el-icon class="el-icon--upload">
           <i-ep-upload-filled />
         </el-icon>
@@ -625,9 +631,6 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
     }
   },
   rules: {
-    orderId: [
-      {required: true, message: "订单ID不能为空", trigger: "blur"}
-    ],
     contractNumber: [
       {required: true, message: "合同编号不能为空", trigger: "blur"}
     ],
@@ -642,9 +645,6 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
     ],
     orderType: [
       {required: true, message: "订单类型不能为空", trigger: "blur"}
-    ],
-    weight: [
-      {required: true, message: "重量不能为空", trigger: "blur"}
     ],
   }
 });
@@ -860,15 +860,15 @@ const shouldShowButton = (row?: OrderVO) => {
 
 import { globalHeaders } from '@/utils/request';
 
-/*** 用户导入参数 */
+/*** 导入参数 */
 const upload = reactive<ImportOption>({
-  // 是否显示弹出层（用户导入）
+  // 是否显示弹出层（导入）
   open: false,
-  // 弹出层标题（用户导入）
+  // 弹出层标题（导入）
   title: '',
   // 是否禁用上传
   isUploading: false,
-  // 是否更新已经存在的用户数据
+  // 是否更新已经存在的数据
   updateSupport: 0,
   // 设置上传的请求头部
   headers: globalHeaders(),

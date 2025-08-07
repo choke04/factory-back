@@ -138,7 +138,7 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
         //设置订单id
         bo.setOrderId(jkHistoryOrderInfoVo.getOrderId());
 
-        //设置物料编码
+        //设置物料号
         JkOrderVo jkOrderVo = jkOrderService.queryById(jkHistoryOrderInfoVo.getOrderId());
         bo.setEncode(jkOrderVo.getEncode());
         //设置单价

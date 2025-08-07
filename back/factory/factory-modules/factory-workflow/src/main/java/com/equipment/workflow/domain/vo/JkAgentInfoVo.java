@@ -110,9 +110,9 @@ public class JkAgentInfoVo implements Serializable {
     private String applicantSignature;
 
     /**
-     * 物料编码
+     * 物料号
      * */
-    @ExcelProperty(value = "物料编码")
+    @ExcelProperty(value = "物料号")
     private String encode;
 
     /**

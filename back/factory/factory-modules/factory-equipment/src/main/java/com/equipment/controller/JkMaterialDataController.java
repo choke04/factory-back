@@ -10,13 +10,18 @@ import com.equipment.common.mybatis.core.page.PageQuery;
 import com.equipment.common.mybatis.core.page.TableDataInfo;
 import com.equipment.common.web.core.BaseController;
 import com.equipment.domain.bo.JkMaterialDataBo;
+import com.equipment.domain.bo.JkOrderBo;
+import com.equipment.domain.vo.JkMaterialDataImportVo;
 import com.equipment.domain.vo.JkMaterialDataVo;
+import com.equipment.domain.vo.JkOrderImportVo;
 import com.equipment.service.IJkMaterialDataService;
 import com.equipment.service.IJkMaterialTypeService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,6 +47,39 @@ public class JkMaterialDataController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo<JkMaterialDataVo> list(JkMaterialDataBo materialData, PageQuery pageQuery) {
         return materialDataService.selectPageMaterialDataList(materialData, pageQuery);
+    }
+
+    /**
+     * 获取导入模板
+     */
+    @SaCheckPermission("system:material:export")
+    @PostMapping("/importTemplate")
+    public void importTemplate(HttpServletResponse response) {
+        ExcelUtil.exportExcel(new ArrayList<>(), "物料工价", JkMaterialDataImportVo.class, response);
+    }
+    /**
+     * 导入数据
+     *
+     * @param file          导入文件
+     */
+    @SaCheckPermission("system:material:export")
+    @PostMapping(value = "/importData", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public R<Void> importData(@RequestPart("file") MultipartFile file ) throws Exception {
+        List<JkMaterialDataImportVo> result = ExcelUtil.importExcel(file.getInputStream(), JkMaterialDataImportVo.class);
+        int count = 0;
+        for (JkMaterialDataImportVo vo : result) {
+            JkMaterialDataBo bo = new JkMaterialDataBo();
+            bo.setMaterialLabel(vo.getMaterialLabel());
+            bo.setMaterialSort(vo.getMaterialSort());
+            bo.setMaterialType(vo.getMaterialType());
+            bo.setMaterialValue(vo.getMaterialValue());
+            bo.setListClass("primary");
+            bo.setIsDefault("N");
+            if(materialDataService.insertMaterialData(bo).size()>0){
+                count++;
+            }
+        }
+        return R.ok("成功导入【"+count+"】条订单！！");
     }
 
     /**

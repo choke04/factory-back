@@ -51,7 +51,23 @@
 
     <el-card shadow="never">
       <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange">
+        <el-table-column label="操作" align="center" width="50">
+          <template #default="scope">
+            <el-tooltip content="订单发货" placement="top">
+              <el-button
+                link
+                v-if="shouldShowButton(scope.row)"
+                type="primary"
+                icon="Edit"
+                @click="handleAudit(scope.row)"
+                v-hasPermi="['system:order:edit']"
+              ></el-button>
+            </el-tooltip>
+          </template>
+        </el-table-column>
         <el-table-column label="合同编号" align="center" prop="contractNumber" />
+        <el-table-column label="行号" align="center" prop="line"/>
+        <el-table-column label="物料号" align="center" prop="encode" />
         <el-table-column label="商品名称" align="center" prop="productName" />
         <el-table-column label="数量" align="center" prop="quantity" />
         <el-table-column label="单价" align="center" prop="contractAmount" width="100" type="number" />
@@ -88,20 +104,7 @@
           </template>
         </el-table-column>
         <el-table-column label="已发货" align="center" prop="shipmentsNumber" />
-        <el-table-column label="操作" align="center" width="50">
-          <template #default="scope">
-            <el-tooltip content="订单发货" placement="top">
-              <el-button
-                link
-                v-if="shouldShowButton(scope.row)"
-                type="primary"
-                icon="Edit"
-                @click="handleAudit(scope.row)"
-                v-hasPermi="['system:order:edit']"
-              ></el-button>
-            </el-tooltip>
-          </template>
-        </el-table-column>
+
       </el-table>
 
       <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
