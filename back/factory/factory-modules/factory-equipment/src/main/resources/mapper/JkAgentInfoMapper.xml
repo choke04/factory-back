@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.equipment.mapper.JkAgentInfoMapper">
+
+    <select id="selectVoWithSchemeById" resultType="com.equipment.domain.vo.JkAgentInfoVo">
+        SELECT jai.applicant_id,
+               jai.history_scheme_id,
+               jai.applicant_num,
+               jai.applicant_weight,
+               jai.applicant_oss_id,
+               jai.applicant_oss_url,
+               jai.audit_oss_id,
+               jai.audit_oss_url,
+               jai.audit_user_id,
+               jai.audit_time,
+               jai.audit_reason,
+               jai.applicant_time,
+               jai.audit_status,
+               jai.audit_signature,
+               jai.applicant_signature,
+               jhoi.scheme_name AS history_scheme_name,
+               jai.price,
+               jai.prices
+        FROM jk_agent_info jai
+                 LEFT JOIN jk_history_order_info jhoi ON jhoi.history_id = jai.history_scheme_id
+        WHERE applicant_id = #{ applicantId}
+    </select>
+    <select id="selectMyDocument" resultType="com.equipment.domain.vo.JkMyAgentInfoVo">
+        SELECT applicant_id,
+               history_scheme_id,
+               applicant_num,
+               applicant_oss_id,
+               applicant_oss_url,
+               applicant_time,
+               audit_status as flow_status,
+               audit_oss_id,
+               audit_oss_url,
+               audit_user_id,
+               audit_reason,
+               create_by,
+               create_time,
+               update_by,
+               update_time,
+               remark,
+               applicant_weight,
+               encode,
+               price,
+               scheme_name,
+               contract_number,
+               order_id,
+               product_name
+        FROM (SELECT jai.applicant_id,
+                     jai.history_scheme_id,
+                     jai.applicant_num,
+                     jai.applicant_oss_id,
+                     jai.applicant_oss_url,
+                     jai.applicant_time,
+                     jai.audit_status,
+                     jai.audit_oss_id,
+                     jai.audit_oss_url,
+                     jai.audit_user_id,
+                     jai.audit_reason,
+                     jai.create_by,
+                     jai.create_time,
+                     jai.update_by,
+                     jai.update_time,
+                     jai.remark,
+                     jai.applicant_weight,
+                     jai.encode,
+                     jai.price,
+                     jai.del_flag,
+                     jh.scheme_name,
+                     jo.contract_number,
+                     jo.order_id,
+                     jo.product_name
+              FROM jk_agent_info jai
+                       LEFT JOIN jk_history_order_info jh ON jh.history_id = jai.history_scheme_id
+                       LEFT JOIN jk_order jo ON jh.order_id = jo.order_id) A
+            ${ew.getCustomSqlSegment}
+    </select>
+</mapper>

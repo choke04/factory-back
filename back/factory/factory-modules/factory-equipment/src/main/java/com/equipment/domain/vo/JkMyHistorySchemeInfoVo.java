@@ -72,8 +72,15 @@ public class JkMyHistorySchemeInfoVo implements Serializable {
     @ExcelProperty(value = "数量")
     private Integer quantity;
     /**
+     * 编码
+     */
+    @ExcelProperty(value = "物料编码")
+    private String encode;
+    /**
      * 物料价格
      */
     @ExcelProperty(value = "物料价格")
     private String materialPrice;
+
+    private Long productNum;
 }

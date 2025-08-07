@@ -81,4 +81,9 @@ public class JkHistoryOrderInfoVo implements Serializable {
      */
     @ExcelProperty(value = "是否启用")
     private String isEnable;
+
+    /**
+     * 产品需求数量
+     */
+    private Long productNum;
 }

@@ -248,4 +248,8 @@ public interface ISysUserService {
     String appendUserName(String userIds);
 
     SysUserVo selectByOpenUserid(String openUserid);
+
+    void insertUserRoleNoPermission(SysUserBo user, boolean clear);
+    void insertUserPost(SysUserBo user, boolean clear);
+
 }

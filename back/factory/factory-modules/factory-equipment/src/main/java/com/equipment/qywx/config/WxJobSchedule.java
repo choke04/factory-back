@@ -1,15 +1,18 @@
 package com.equipment.qywx.config;
 
 import cn.dev33.satoken.secure.BCrypt;
+import com.equipment.common.core.utils.MapstructUtils;
 import com.equipment.common.core.utils.StringUtils;
 import com.equipment.qywx.domain.QywxInnerDepartment;
 import com.equipment.qywx.domain.QywxInnerUser;
 import com.equipment.qywx.service.QywxInnerMiniService;
+import com.equipment.system.domain.SysUser;
 import com.equipment.system.domain.bo.SysDeptBo;
 import com.equipment.system.domain.bo.SysUserBo;
 import com.equipment.system.domain.vo.SysDeptVo;
 import com.equipment.system.domain.vo.SysUserVo;
 import com.equipment.system.service.ISysDeptService;
+import com.equipment.system.service.ISysRoleService;
 import com.equipment.system.service.ISysUserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +31,8 @@ public class WxJobSchedule {
     private ISysDeptService sysDeptService;
     @Autowired
     private ISysUserService sysUserService;
+    @Autowired
+    private ISysRoleService sysRoleService;
 
 
     @Scheduled(cron = "0 0 0 * * ?")
@@ -109,9 +114,9 @@ public class WxJobSchedule {
         sysUserBo.setDeptId(sysDeptBo.getDeptId());
         sysUserBo.setNickName(user.getName());
         sysUserBo.setUserName(user.getUserId());
-                    /*
-                    3.3.根据用户id换取openid
-                     */
+        /*
+        3.3.根据用户id换取openid
+         */
         QywxInnerUser userDetail = qywxInnerMiniService.getUserDetail(accessToken, user.getUserId());
         if (userDetail == null) {
             throw new RuntimeException("获取用户详情失败");
@@ -123,10 +128,10 @@ public class WxJobSchedule {
         if (Arrays.stream(userDetail.getIs_leader_in_dept()).toList().get(0).equals("1")) {
             if (isHighestDept) {
                 //最高部门领导，设为系统管理员
-                sysUserBo.setRoleIds(new Long[]{1926647971825917953L});
+                sysUserBo.setRoleIds(new Long[]{1926647971825917953L,4L});
             } else {
                 //非最高部门领导，设为部门管理员
-                sysUserBo.setRoleIds(new Long[]{3L});
+                sysUserBo.setRoleIds(new Long[]{3L,4L});
             }
         } else {
             //普通员工
@@ -139,12 +144,21 @@ public class WxJobSchedule {
         //默认密码为username@2025
         sysUserBo.setPassword(BCrypt.hashpw(user.getUserId() + "@2025"));
         SysUserVo sysUserVo = sysUserService.selectByOpenUserid(userOpenId);
-        if (sysUserVo == null) {
+        //根据用户信息查询角色信息
+        List<Long> roleIds = sysRoleService.selectRoleListByUserId(sysUserVo.getUserId());
+        if (StringUtils.isNull(sysUserVo.getUserName())) {
             sysUserService.insertUserNoPermission(sysUserBo);
         } else {
-            if (!sysUserVo.getUserName().equals(user.getUserId())) {
+            if (!sysUserVo.getUserName().equals(user.getUserId())||!roleIds.equals(Arrays.stream(sysUserBo.getRoleIds()).toList())) {
                 sysUserBo.setUserId(sysUserVo.getUserId());
-                sysUserService.updateUserInfo(sysUserBo);
+                boolean b = sysUserService.updateUserInfo(sysUserBo) > 0;
+                if (b) {
+                    // 新增用户岗位关联
+                    sysUserService.insertUserPost(sysUserBo, true);
+                    // 新增用户与角色管理
+                    sysUserService.insertUserRoleNoPermission(sysUserBo, true);
+                }
+
             }
         }
     }

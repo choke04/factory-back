@@ -1,4 +1,4 @@
-package com.equipment.workflow.controller;
+package com.equipment.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.equipment.common.core.domain.R;
@@ -11,11 +11,11 @@ import com.equipment.common.log.enums.BusinessType;
 import com.equipment.common.mybatis.core.page.PageQuery;
 import com.equipment.common.mybatis.core.page.TableDataInfo;
 import com.equipment.common.web.core.BaseController;
-import com.equipment.workflow.domain.bo.JkAgentBo;
-import com.equipment.workflow.domain.bo.JkAgentInfoBo;
-import com.equipment.workflow.domain.vo.JkAgentInfoVo;
-import com.equipment.workflow.domain.vo.JkMyAgentInfoVo;
-import com.equipment.workflow.service.IJkAgentInfoService;
+import com.equipment.domain.bo.JkAgentBo;
+import com.equipment.domain.bo.JkAgentInfoBo;
+import com.equipment.domain.vo.JkAgentInfoVo;
+import com.equipment.domain.vo.JkMyAgentInfoVo;
+import com.equipment.service.IJkAgentInfoService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -78,11 +78,11 @@ public class JkAgentInfoController extends BaseController {
     @Log(title = "生产审核数据", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
-    public R<JkAgentInfoVo> add(@Validated(AddGroup.class) @RequestBody JkAgentInfoBo bo) {
+    public R<Void> add(@Validated(AddGroup.class) @RequestBody JkAgentInfoBo bo) {
         //审核数量必须大于0
         if (bo.getApplicantNum() <= 0)
             throw new RuntimeException("审核数量必须大于0");
-        return R.ok(jkAgentInfoService.insertByBo(bo));
+        return toAjax(jkAgentInfoService.insertByBo(bo));
     }
 
     /**
@@ -110,21 +110,20 @@ public class JkAgentInfoController extends BaseController {
     }
 
     /**
-     * 审核
-     */
-    @SaCheckPermission("system:agentInfo:audit")
-    @Log(title = "生产审核数据", businessType = BusinessType.UPDATE)
-    @RepeatSubmit()
-    @PutMapping("/audit")
-    public R<JkAgentInfoVo> audit(@Validated(EditGroup.class) @RequestBody JkAgentBo bo) {
-        return jkAgentInfoService.audit(bo) ? R.ok() : R.fail();
-    }
-    /**
      * myDocument
      */
     @SaCheckPermission("system:agentInfo:myDocument")
     @GetMapping("/myDocument")
     public TableDataInfo<JkMyAgentInfoVo> myDocument(JkAgentInfoBo jkAgentInfoBo, PageQuery pageQuery) {
         return jkAgentInfoService.selectMyDocument(jkAgentInfoBo, pageQuery);
+    }
+
+    /**
+     * 查询生产审核数据列表
+     */
+    @SaCheckPermission("system:agentInfo:myAudit")
+    @GetMapping("/myAudit")
+    public TableDataInfo<JkMyAgentInfoVo> auditList(JkAgentInfoBo bo, PageQuery pageQuery) {
+        return jkAgentInfoService.selectMyAudit(bo, pageQuery);
     }
 }

@@ -33,6 +33,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </select>
     <select id="selectMyOrder" resultType="com.equipment.domain.vo.JkOrderVo">
         SELECT order_id,
+               encode,
                contract_number,
                attachment,
                attachment_url,
@@ -46,6 +47,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                production_type,
                production_type_name
         FROM (SELECT jo.order_id,
+                     jo.encode,
                      jo.contract_number,
                      jo.attachment,
                      jo.attachment_url,

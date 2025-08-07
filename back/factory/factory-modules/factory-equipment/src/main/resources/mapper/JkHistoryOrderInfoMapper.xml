@@ -43,7 +43,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                sort,
                scheme_name,
                applicant_all_num,
+               product_num,
                quantity,
+               encode,
                material_value as material_price
         FROM (SELECT jh.history_id,
                      jh.order_id,
@@ -52,15 +54,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                      jh.scheme_applicant,
                      jh.sort,
                      jh.scheme_name,
+                     jh.product_num - ja.applicant_all_num as product_num,
                      ja.applicant_all_num,
                      jo.quantity,
+                     jo.encode,
                      jmd.material_label,
                      jmd.material_type,
                      jmd.material_value
               FROM jk_history_order_info jh
                        LEFT JOIN (SELECT history_scheme_id, SUM(applicant_num) AS applicant_all_num, audit_status
                                   FROM jk_agent_info
-                                  WHERE audit_status = 'finish'
+                                  WHERE audit_status != 'back'
                                     AND del_flag = '0'
                                   GROUP BY history_scheme_id, audit_status) ja ON jh.history_id = ja.history_scheme_id
                        LEFT JOIN jk_order jo ON jh.order_id = jo.order_id
@@ -70,6 +74,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
               WHERE jh.order_id = #{orderId}
                 AND jh.del_flag = '0'
                 AND jh.is_enable = '1'
+                AND jh.product_num != 0
                 AND #{userId} = ANY (jh.scheme_applicant)
               ORDER BY jh.sort) A
     </select>
@@ -78,6 +83,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                jho.order_id,
                jho.sort,
                jho.scheme_name,
+               jho.product_num,
                ja.history_scheme_id
         FROM jk_history_order_info jho
                  LEFT JOIN (SELECT order_id, history_scheme_id
@@ -88,5 +94,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
           AND ja.history_scheme_id IS NOT NULL
           AND jho.order_id = #{orderId}
         ORDER BY jho.sort DESC LIMIT 1
+    </select>
+    <select id="selectNextHistory" resultType="com.equipment.domain.vo.JkHistoryOrderInfoVo">
+        WITH RankedOrders AS (SELECT *,
+                                     ROW_NUMBER() OVER ( PARTITION BY order_id ORDER BY history_id ) AS row_num, LEAD(history_id) OVER ( PARTITION BY order_id ORDER BY history_id ) AS next_history_id
+                              FROM jk_history_order_info
+                              WHERE order_id = #{orderId}
+                                AND del_flag = '0'
+                                AND is_enable = '1')
+        SELECT *
+        FROM RankedOrders
+        WHERE history_id = (SELECT next_history_id FROM RankedOrders WHERE history_id = #{historyId});
     </select>
 </mapper>

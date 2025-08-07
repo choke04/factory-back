@@ -25,4 +25,6 @@ public interface JkHistoryOrderInfoMapper extends BaseMapperPlus<JkHistoryOrderI
     Page<JkMyHistorySchemeInfoVo> selectMyScheme(@Param("page") Page<JkHistoryOrderInfo> page, @Param("userId")Long userId, @Param("orderId")Long orderId);
 
     JkHistoryOrderInfoVo selectOrderOne(@Param("orderId")Long orderId);
+
+    JkHistoryOrderInfoVo selectNextHistory(@Param("orderId")Long orderId,@Param("historyId")Long historyId);
 }

@@ -309,8 +309,9 @@ public class JkOrderServiceImpl implements IJkOrderService {
             JkProductSchemeBo jkProductSchemeBo = new JkProductSchemeBo();
             jkProductSchemeBo.setProductId(bo.getProductionType());
             List<JkProductSchemeVo> schemeVos = jkProductSchemeService.queryList(jkProductSchemeBo);
-            if (schemeVos != null && schemeVos.size() > 0) {
+            if (schemeVos != null && !schemeVos.isEmpty()) {
                 List<JkHistoryOrderInfo> jkHistoryOrderInfoList = new ArrayList<>();
+                int count = 1;
                 for (JkProductSchemeVo schemeVo : schemeVos) {
                     JkHistoryOrderInfo jkHistoryOrderInfo = new JkHistoryOrderInfo();
                     jkHistoryOrderInfo.setOrderId(bo.getOrderId());
@@ -321,7 +322,13 @@ public class JkOrderServiceImpl implements IJkOrderService {
                         jkHistoryOrderInfo.setSchemeApplicant(schemeVo.getDefaultApplicant());
                     }
                     jkHistoryOrderInfo.setSort(schemeVo.getSort());
+                    if (count == 1) {
+                        jkHistoryOrderInfo.setProductNum(bo.getQuantity());
+                    }else {
+                        jkHistoryOrderInfo.setProductNum(0L);
+                    }
                     jkHistoryOrderInfoList.add(jkHistoryOrderInfo);
+                    count++;
                 }
                 b = jkHistoryOrderInfoService.insertBatch(jkHistoryOrderInfoList);
             }
