@@ -6,7 +6,8 @@
         <u-line color="#e5e5e5" style="padding: 10rpx;"></u-line>
         <view class="" v-if="listData && listData.length > 0">
           <view class="mt-3 list-item" v-for="(item, index) in listData" :key="index">
-            <view class="content-item" @click="handleOuterClick(item)">
+            <view class="content-item" v-show="true"
+                  @click="item.flowStatus !== 'verify' && item.flowStatus !== 'back' ? handleOuterClick(item.applicantId) : null">
               <view class="texts flex">
                 <text class="text-grey1">合同编号</text>
                 <text class="ml-2">{{ item.contractNumber }}</text>
@@ -27,19 +28,22 @@
                 <text class="text-grey1">流程状态</text>
                 <text class="ml-2">
                   <text v-if="item.flowStatus === 'waiting'" class="text-waiting">待审核</text>
-                  <text v-else-if="item.flowStatus === 'finish'" class="text-finish">审核通过</text>
+                  <text v-else-if="item.flowStatus === 'finish'" class="text-finish">已完成</text>
+                  <text v-else-if="item.flowStatus === 'verify'" class="text-finish">已复核</text>
                   <text v-else-if="item.flowStatus === 'back'" class="text-back">退回</text>
-                  <text v-else-if="item.flowStatus === 'invalid'" class="text-invalid">作废</text>
-                  <text v-else-if="item.flowStatus === 'termination'" class="text-termination">终止</text>
-                  <text v-else-if="item.flowStatus === 'cancel'" class="text-cancel">已撤销</text>
                   <text v-else class="text-muted">未知状态</text>
                 </text>
               </view>
             </view>
             <view class="slot-box u-flex-justify">
               <view class="button-group">
-                <button type="primary" size="small" icon="Edit" @click="handleOpen(item,'approval')" class="button">
+                <button type="primary" size="small" v-if="item.flowStatus !== 'verify'&&item.flowStatus !== 'back'"
+                        icon="Edit" @click="handleOpen(item.applicantId)" class="button">
                   办理
+                </button>
+                <button type="primary" size="small" v-if="item.flowStatus === 'verify'||item.flowStatus === 'back'"
+                        icon="Edit" @click="handleLook(item.applicantId)" class="button">
+                  查看
                 </button>
               </view>
             </view>
@@ -56,10 +60,10 @@
 </template>
 
 <script>
-import {pageByTaskWait, pageByTaskFinish} from "@/api/workflow/task/index";
 import {deleteByInstanceIds, cancelProcessApply} from "@/api/workflow/instance/index";
 import modal from "@/plugins/modal";
 import index from "vuex";
+import {getMyApplicantInfo, listMyAuditInfo} from "@/api/myApplicant/myApplicant";
 
 export default {
   computed: {
@@ -105,7 +109,7 @@ export default {
     this.loadingType = 1
     this.loadMore = 'loading'; // 显示加载动画
     this.queryParams.pageNum++;
-    pageByTaskWait(this.queryParams).then((resp) => {
+    listMyAuditInfo(this.queryParams).then((resp) => {
       if (resp.code === 200) {
         let resData = resp.rows || [];
         for (let i = 0; i < resData.length; i++) {
@@ -122,121 +126,138 @@ export default {
     });
   },
   methods: {
-    handleOpen(item, type) {
-      //跳转到application.vue页面
-      uni.setStorageSync('applicationData', JSON.stringify({
-        businessId: item.businessId,
-        taskId: item.id,
-        type: type,
-        formCustom: item.formCustom,
-        formPath: item.formPath
-      }));
-      uni.navigateTo({
-        url: '/pages/myOrder/application',
-        success: function (res) {
-          // 通过eventChannel发送数据
-          res.eventChannel.emit('orderIdData', {
-            businessId: item.businessId,
-            taskId: item.id,
-            type: type,
-            formCustom: item.formCustom,
-            formPath: item.formPath
-          });
-        }.bind(this),
-        fail: function (err) {
-          console.log('跳转失败', err);
+    handleOpen(applicantId) {
+      getMyApplicantInfo(applicantId).then(res => {
+        //跳转到application.vue页面
+        const data = res?.data;
+        if (!data) {
+          uni.showToast({title: '获取数据失败', icon: 'none'});
+          return;
         }
+        // 解构数据
+        const {
+          applicantNum,
+          historySchemeId,
+          historySchemeName: schemeName,   // 把 historySchemeName 重命名为 schemeName
+          weight,
+          price,
+          applicantOssId,
+          applicantOssUrl,
+          auditOssId,
+          auditOssUrl,
+          applicantSignature,
+        } = data;
+        // 存储到本地（可选）
+        uni.setStorageSync('applicationData', JSON.stringify({
+          ...data,
+          schemeName: data.historySchemeName,
+          type: 'audit',
+        }));
+        // 跳转并传参
+        uni.navigateTo({
+          url: '/pages/myOrder/application',
+          success: (navRes) => {
+            navRes.eventChannel.emit('orderIdData', {
+              applicantId,
+              applicantNum,
+              historySchemeId,
+              schemeName,
+              weight,
+              price,
+              applicantOssId,
+              applicantOssUrl,
+              auditOssId,
+              auditOssUrl,
+              applicantSignature,
+              type: 'audit',
+            });
+          },
+          fail: (err) => {
+            console.error('跳转失败', err);
+          }
+        });
+      }).catch(err => {
+        console.error('接口调用失败', err);
+      });
+    },
+    handleLook(applicantId) {
+
+      const pages = getCurrentPages();
+      const currentPage = pages[pages.length - 1];
+      const fromPage = pages[pages.length - 2]; // 前一个页面
+      const fromPageRoute = fromPage ? fromPage.route : 'pages/template'; // 默认跳转到首页
+
+      getMyApplicantInfo(applicantId).then(res => {
+        //跳转到application.vue页面
+        const data = res?.data;
+        if (!data) {
+          uni.showToast({title: '获取数据失败', icon: 'none'});
+          return;
+        }
+        // 解构数据
+        const {
+          applicantNum,
+          historySchemeId,
+          historySchemeName: schemeName,   // 把 historySchemeName 重命名为 schemeName
+          weight,
+          price,
+          applicantOssId,
+          applicantOssUrl,
+          auditOssId,
+          auditOssUrl,
+          auditReason,
+          applicantSignature,
+          auditSignature,
+        } = data;
+        // 存储到本地（可选）
+        uni.setStorageSync('applicationData', JSON.stringify({
+          ...data,
+          schemeName: data.historySchemeName,
+          // 获取当前页面的路由信息
+          fromPageRoute: fromPageRoute, // 存储前一个页面的路由
+          type: 'auditLook',
+        }));
+        // 跳转并传参
+        uni.navigateTo({
+          url: '/pages/myOrder/application',
+          success: (navRes) => {
+            navRes.eventChannel.emit('orderIdData', {
+              applicantId,
+              applicantNum,
+              historySchemeId,
+              schemeName,
+              weight,
+              price,
+              applicantOssId,
+              applicantOssUrl,
+              auditOssId,
+              auditOssUrl,
+              auditReason,
+              applicantSignature,
+              auditSignature,
+              fromPageRoute: fromPageRoute, // 存储前一个页面的路由
+              type: 'auditLook',
+            });
+          },
+          fail: (err) => {
+            console.error('跳转失败', err);
+          }
+        });
+      }).catch(err => {
+        console.error('接口调用失败', err);
       });
     },
     handleBack() {
       console.log('返回上一页');
       uni.navigateBack();
     },
-    handleDelete(item) {
-      this.loading = true;
-      uni.showModal({
-        title: '确认操作', // 对话框标题
-        content: '是否确认删除？', // 对话框内容
-        showCancel: true, // 是否显示取消按钮
-        success: async (res) => {
-          if (res.confirm) {
-            console.log('用户点击了“确定”按钮');
-            //删除单项数据
-            deleteByInstanceIds(item.id).then(res => {
-              if (res.code === 200) {
-                uni.showToast({
-                  title: '删除成功',
-                  icon: 'success',
-                  duration: 2000
-                });
-                console.log(`删除项目:`, item);
-                this.pageByTaskWait(this.queryParams);
-              } else {
-                uni.showToast({
-                  title: '删除失败',
-                  icon: 'fail',
-                  duration: 2000
-                });
-              }
-            })
-          } else if (res.cancel) {
-            console.log('用户点击了“取消”按钮');
-            this.loading = false;
-          }
-        },
-        complete: () => {
-          this.loading = false;
-        }
-      });
-    },
-    handleCancelProcessApply(businessId) {
-      this.loading = true;
-      uni.showModal({
-        title: '确认操作', // 对话框标题
-        content: '是否确认撤销当前单据？', // 对话框内容
-        showCancel: true, // 是否显示取消按钮
-        success: async (res) => {
-          if (res.confirm) {
-            console.log('用户点击了“确定”按钮');
-            //撤销当前单据
-            let data = {
-              businessId: businessId,
-              message: '申请人撤销流程！'
-            }
-            cancelProcessApply(data).then(res => {
-              if (res.code === 200) {
-                uni.showToast({
-                  title: '撤销成功',
-                  icon: 'success',
-                  duration: 2000
-                });
-                this.loading = false;
-                this.pageByTaskWait(this.queryParams);
-              } else {
-                uni.showToast({
-                  title: '撤销失败',
-                  icon: 'fail',
-                  duration: 2000
-                });
-              }
-            })
-          } else if (res.cancel) {
-            console.log('用户点击了“取消”按钮');
-            this.loading = false;
-          }
-        },
-        complete: () => {
-          this.loading = false;
-        }
-      });
-    },
-    handleOuterClick(item) {
-      this.handleOpen(item, 'view');
+    handleOuterClick(applicantId) {
+      this.handleOpen(applicantId);
     },
     //分页
     getWaitingList() {
       this.loading = true;
-      pageByTaskWait(this.queryParams).then((resp) => {
+      listMyAuditInfo(this.queryParams).then((resp) => {
         this.listData = resp.rows;
         if (this.listData.length === resp.total) { // 没有数据
           this.loadingType = 2
@@ -264,12 +285,12 @@ export default {
 
 /* 退回 */
 .text-back {
-  color: #337ab7; /* 蓝色 */
+  color: #d9534f; /* 蓝色 */
 }
 
 /* 作废 */
 .text-invalid {
-  color: #d9534f; /* 红色 */
+  color: #337ab7; /* 红色 */
 }
 
 /* 终止 */

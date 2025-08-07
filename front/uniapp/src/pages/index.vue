@@ -19,6 +19,10 @@
                 <text class="text-grey1">产品名称：</text>
                 <text class="ml-2">{{ item.productName }}</text>
               </view>
+              <view class="texts flex">
+                <text class="text-grey1">物料编码：</text>
+                <text class="ml-2">{{ item.encode }}</text>
+              </view>
 <!--              <view class="texts flex">-->
 <!--                <text class="text-grey1">附件地址：</text>-->
 <!--                <text class="link" v-for="(attachmentUrl, index1) in item.attachmentUrlList" :key="index1" v-if="item.attachmentUrlList" @click="openLink(attachmentUrl)">查看附件{{ index1+1 }}-->

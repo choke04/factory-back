@@ -3,7 +3,7 @@
     <view class="upload-container">
       <view class="title">审批凭证：</view>
       <view v-for="(file, index) in fileList" :key="index" class="image-box">
-        <image name="auditOssId" :src="file.url" class="preview-image" @click="previewImage(file.url)" required />
+        <image name="auditOssId" :src="file.url" class="preview-image" @click="previewImage(file.url)" required/>
         <view class="delete-button" @click="removeImage(index)">
           <uni-icons type="closeempty" size="15" color="#fff"></uni-icons>
         </view>
@@ -16,17 +16,18 @@
 
     <view class="section">
       <view class="title">审批意见：</view>
-      <textarea v-model="this.fromAudit.auditReason" class="textarea" placeholder="请输入审批意见..." required></textarea>
+      <textarea v-model="this.fromAudit.auditReason" class="textarea" placeholder="请输入审批意见..."
+                required></textarea>
     </view>
 
     <view>
       <uni-forms ref="form" :model="user" labelWidth="100px">
-        <jushi-signature :settings="settings" base64 @change="signatureChange"
-          v-if="!signatureStatus"></jushi-signature>
+        <jushi-signature base64 @change="signatureChange"
+                         v-if="!signatureStatus"></jushi-signature>
         <view class="" style="margin-top: 20rpx;" v-if="signatureStatus">
           <text class="text">使用的签名</text>
           <view class="preview">
-            <image :src="this.fromAudit.signature" mode="" style="width: 100%;" required></image>
+            <image :src="this.fromAudit.auditSignature" mode="" style="width: 100%;" required></image>
           </view>
           <view class="btn-view">
             <view class="clear" @click="clear()">重签</view>
@@ -48,18 +49,20 @@
 import {
   getToken
 } from '@/utils/auth'
-import { getUserProfile, updateUserProfile } from "@/api/system/user";
+import {getUserProfile, updateUserProfile} from "@/api/system/user";
 import {
   completeTask, backProcess
 } from "@/api/workflow/task/index";
 import config from '@/config'
+import {updateAgentInfo} from "@/api/system/agentInfo";
+
 const baseUrl = config.baseUrl
 const clientID = config.clientID
 
 export default {
   computed: {
     signatureStatus() {
-      return !!this.fromAudit.signature
+      return !!this.fromAudit.auditSignature
     }
   },
   data() {
@@ -69,14 +72,15 @@ export default {
       imageUrls: [],
       imageUrlsId: [],
       fromAudit: {
+        applicantId:'',
         auditOssId: '',
         auditOssUrl: '',
         auditReason: '',
-        signature: '',
-        taskId: '',
+        auditSignature: '',
+        auditStatus: '',
       },
       backForm: {
-        taskId: ''
+        applicantId: ''
       },
       rules: {
         auditOssId: {
@@ -91,7 +95,7 @@ export default {
             errorMessage: '审批意见不能为空'
           }]
         },
-        signature: {
+        auditSignature: {
           rules: [{
             required: true,
             errorMessage: '签名不能为空'
@@ -105,29 +109,29 @@ export default {
     };
   },
   onLoad(options) {
-    this.fromAudit.taskId = options.taskId
-    this.backForm.taskId = options.taskId
+    this.fromAudit.applicantId = options.applicantId
+    this.backForm.applicantId = options.applicantId
     this.getUser()
   },
 
   methods: {
     clear() { //重签
-      this.fromAudit.signature = ''
+      this.fromAudit.auditSignature = ''
     },
     //先查询用户信息
     getUser() {
       getUserProfile().then(response => {
         this.user = response.data.user
         if (response.data.user.signature != null) {
-          this.fromAudit.signature = response.data.user.signature
+          this.fromAudit.auditSignature = response.data.user.signature
         }
       })
     },
     signatureChange(e) {
       this.user.signature = e;
       //将签名同步至系统
-      this.$refs.form.validate().then(res => {
-        updateUserProfile(this.user).then(response => {
+      this.$refs.form.validate().then(() => {
+        updateUserProfile(this.user).then(() => {
           uni.showToast({
             title: '修改成功',
             mask: false,
@@ -206,6 +210,8 @@ export default {
     //图片上传
     uploadFilePromise(url) {
       return new Promise((resolve, reject) => {
+        // ➜ 上传开始
+        uni.showLoading({title: '上传中...', mask: true});
         let a = uni.uploadFile({
           url: baseUrl + "/resource/oss/upload",
           filePath: url,
@@ -215,6 +221,7 @@ export default {
             clientid: clientID,
           },
           success: (res) => {
+            uni.hideLoading(); // 上传成功关闭
             let result = JSON.parse(res.data)
             this.imageUrls.push(result.data.url);
             this.imageUrlsId.push(result.data.ossId)
@@ -224,6 +231,10 @@ export default {
             setTimeout(() => {
               resolve(result)
             }, 1000)
+          },
+          fail: (err) => {
+            uni.hideLoading(); // 上传失败也要关
+            reject(err);
           }
         });
       })
@@ -254,24 +265,27 @@ export default {
         });
         return;
       }
-      if (!this.fromAudit.signature) {
+      if (!this.fromAudit.auditSignature) {
         uni.showToast({
           title: '请完成签名',
           icon: 'none',
         });
         return;
       }
+      this.fromAudit.auditStatus = 'verify';
       uni.showModal({
         title: '确认操作', // 对话框标题
         content: '是否确认审批？', // 对话框内容
         showCancel: true, // 是否显示取消按钮
         success: async (res) => {
           if (res.confirm) {
-            console.log('用户点击了“确定”按钮');
             //执行审批操作
-            this.handleCompleteTask();
+            // 准备提交的数据
+            const submitData = {
+              ...this.fromAudit,
+            };
+            this.handleCompleteTask(submitData);
           } else if (res.cancel) {
-            console.log('用户点击了“取消”按钮');
             this.loading = false;
           }
         },
@@ -295,58 +309,53 @@ export default {
         });
         return;
       }
-      if (!this.fromAudit.signature) {
+      if (!this.fromAudit.auditSignature) {
         uni.showToast({
           title: '请完成签名',
           icon: 'none',
         });
         return;
       }
-      this.submitApproval().then(() => {
-        uni.showModal({
-          title: '确认操作', // 对话框标题
-          content: '是否确认驳回？', // 对话框内容
-          showCancel: true, // 是否显示取消按钮
-          success: async (res) => {
-            if (res.confirm) {
-              //执行审批操作
-              this.handleBackProcess();
-            } else if (res.cancel) {
-              this.loading = false;
-            }
-          },
-          complete: () => {
+      this.fromAudit.auditStatus = 'back';
+      uni.showModal({
+        title: '确认操作', // 对话框标题
+        content: '是否确认退回？', // 对话框内容
+        showCancel: true, // 是否显示取消按钮
+        success: async (res) => {
+          if (res.confirm) {
+            //执行审批操作
+            // 准备提交的数据
+            const submitData = {
+              ...this.fromAudit,
+            };
+            this.handleCompleteTask(submitData);
+          } else if (res.cancel) {
             this.loading = false;
           }
-        });
-      }); // 提交审批
-    },
-    /** 驳回流程 */
-    handleBackProcess() {
-      backProcess(this.backForm).finally(() => {
-        //操作成功
-        uni.navigateBack();
-        uni.navigateBack();
-        uni.showToast({
-          title: '操作成功',
-          icon: 'success',
-          duration: 2000
-        });
-        loading.value = false;
-        buttonDisabled.value = false;
+        },
+        complete: () => {
+          this.loading = false;
+        }
       });
     },
     /** 办理流程 */
-    handleCompleteTask() {
+    handleCompleteTask(submitData) {
       try {
-        completeTask(this.fromAudit);
-        //操作成功
-        uni.navigateBack();
-        uni.navigateBack();
-        uni.showToast({
-          title: '操作成功',
-          icon: 'success',
-          duration: 2000
+        updateAgentInfo(submitData).then(res => {
+          if (res.code === 200) {
+            uni.showToast({
+              title: '提交成功',
+              icon: 'success'
+            });
+            uni.reLaunch({
+              url: '/pages/template'
+            })
+          } else {
+            uni.showToast({
+              title: '提交失败',
+              icon: 'none'
+            });
+          }
         });
       } catch (error) {
         //操作失败
@@ -355,6 +364,9 @@ export default {
           icon: 'fail',
           duration: 2000
         });
+      } finally {
+        this.loading = false;
+        this.buttonLoading = false;
       }
     },
   },

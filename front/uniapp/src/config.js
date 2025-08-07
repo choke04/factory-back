@@ -1,8 +1,8 @@
 // 应用全局配置
 const config = {
-  baseUrl: 'http://admin.kj-hb.com:81/prod-api',
+  // baseUrl: 'http://admin.kj-hb.com:81/prod-api',
    //cloud后台网关地址
-  // baseUrl: 'http://localhost:81/dev-api',
+  baseUrl: 'http://localhost:81/dev-api',
   clientID: '428a8310cd442757ae699df5d894f051',
    // 应用信息
   appInfo: {
