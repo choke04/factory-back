@@ -60,7 +60,7 @@ public class JkOrderBo extends BaseEntity {
     private String remark;
 
     /**
-     * 原材料
+     * 材质
      */
     private String rawMaterials;
 
@@ -127,7 +127,7 @@ public class JkOrderBo extends BaseEntity {
     private Long orderType;
 
     /**
-     * 生产类型
+     * 生产线
      */
     private Long productionType;
 

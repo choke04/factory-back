@@ -35,7 +35,7 @@ export interface OrderVO {
   remark: string;
 
   /**
-   * 原材料
+   * 材质
    */
   rawMaterials: string;
 
@@ -76,12 +76,12 @@ export interface OrderVO {
   orderType: number;
 
   /**
-   * 生产类型
+   * 生产线
    */
   productionType: number;
 
   /**
-   * 生产类型名称
+   * 生产线名称
    */
   productionTypeName: string;
 
@@ -129,7 +129,7 @@ export interface OrderForm extends BaseEntity {
   remark?: string;
 
   /**
-   * 原材料
+   * 材质
    */
   rawMaterials?: string;
 
@@ -170,7 +170,7 @@ export interface OrderForm extends BaseEntity {
   orderType?: number;
 
   /**
-   * 生产类型
+   * 生产线
    */
   productionType?: number;
 
@@ -209,7 +209,7 @@ export interface OrderQuery extends PageQuery {
   handlerName?: string;
 
   /**
-   * 原材料
+   * 材质
    */
   rawMaterials?: string;
 
@@ -245,7 +245,7 @@ export interface OrderQuery extends PageQuery {
   orderType?: number;
 
   /**
-   * 生产类型
+   * 生产线
    */
   productionType?: number;
 

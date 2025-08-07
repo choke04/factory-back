@@ -15,8 +15,8 @@
                 <el-button v-model="queryParams.handlerId" type="primary" @click="openUserSelect1">选择经办人 </el-button>
               </el-badge>
             </el-form-item>
-            <!--            <el-form-item label="原材料" prop="rawMaterials">-->
-            <!--              <el-input v-model="queryParams.rawMaterials" placeholder="请输入原材料" clearable-->
+            <!--            <el-form-item label="材质" prop="rawMaterials">-->
+            <!--              <el-input v-model="queryParams.rawMaterials" placeholder="请输入材质" clearable-->
             <!--                        @keyup.enter="handleQuery"/>-->
             <!--            </el-form-item>-->
             <el-form-item label="交货时间" style="width: 308px">
@@ -35,8 +35,8 @@
                 <el-option v-for="dict in order_type" :key="dict.value" :label="dict.label" :value="dict.value" />
               </el-select>
             </el-form-item>
-            <el-form-item label="生产类型" prop="productionType">
-              <el-select v-model="queryParams.productionType" placeholder="请选择生产类型">
+            <el-form-item label="生产线" prop="productionType">
+              <el-select v-model="queryParams.productionType" placeholder="请选择生产线">
                 <el-option v-for="dict in productList" :key="dict.productId" :label="dict.productName" :value="dict.productId"></el-option>
               </el-select>
             </el-form-item>
@@ -62,7 +62,7 @@
           </template>
         </el-table-column>
         <el-table-column label="备注" align="center" prop="remark" />
-        <!--        <el-table-column label="原材料" align="center" prop="rawMaterials"/>-->
+        <!--        <el-table-column label="材质" align="center" prop="rawMaterials"/>-->
 <!--        <el-table-column label="附件" align="center" prop="attachmentUrl" width="100">-->
 <!--          <template #default="scope">-->
 <!--            <image-preview :src="scope.row.attachmentUrl" :width="50" :height="50" />-->
@@ -80,7 +80,7 @@
             <dict-tag :options="order_type" :value="scope.row.orderType" />
           </template>
         </el-table-column>
-        <el-table-column label="生产类型" align="center" prop="productionTypeName" />
+        <el-table-column label="生产线" align="center" prop="productionTypeName" />
 
         <el-table-column label="生产状态" align="center" prop="productionStatus">
           <template #default="scope">
@@ -120,7 +120,7 @@
         <el-form-item label="数量" prop="quantity">
           <el-input v-model="form.quantity" placeholder="请输入数量" readonly />
         </el-form-item>
-        <el-form-item label="原材料" prop="rawMaterials">
+        <el-form-item label="材质" prop="rawMaterials">
           <el-input v-model="form.rawMaterials" placeholder="..." readonly />
         </el-form-item>
         <el-form-item label="交货时间" prop="deliveryTime">
@@ -145,8 +145,8 @@
             <el-option v-for="dict in order_type" :key="dict.value" :label="dict.label" :value="parseInt(dict.value)"></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="生产类型" prop="productionType">
-          <el-select v-model="form.productionType" placeholder="请选择生产类型" disabled>
+        <el-form-item label="生产线" prop="productionType">
+          <el-select v-model="form.productionType" placeholder="请选择生产线" disabled>
             <el-option v-for="dict in productList" :key="dict.productId" :label="dict.productName" :value="dict.productId"></el-option>
           </el-select>
         </el-form-item>

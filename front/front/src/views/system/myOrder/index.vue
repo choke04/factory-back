@@ -24,7 +24,7 @@
             <span>{{ parseTime(scope.row.deliveryTime, '{y}-{m}-{d}') }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="原材料" align="center" prop="rawMaterials"/>
+        <el-table-column label="材质" align="center" prop="rawMaterials"/>
         <el-table-column label="附件" align="center" prop="attachmentUrl" width="100">
           <template #default="scope">
             <image-preview :src="scope.row.attachmentUrl" :width="50" :height="50"/>
@@ -32,7 +32,7 @@
         </el-table-column>
         <!-- <el-table-column label="附件id" align="center" prop="attachment" /> -->
         <el-table-column label="审核状态" align="center" prop="reviewStatus"/>
-        <el-table-column label="生产类型" align="center" prop="productionTypeName"/>
+        <el-table-column label="生产线" align="center" prop="productionTypeName"/>
         <el-table-column label="操作" align="center" width="150">
           <template #default="scope">
             <el-tooltip content="查看" placement="top">

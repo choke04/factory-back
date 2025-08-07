@@ -22,8 +22,8 @@
                 </el-button>
               </el-badge>
             </el-form-item>
-            <el-form-item label="原材料" prop="rawMaterials">
-              <el-input v-model="queryParams.rawMaterials" placeholder="请输入原材料" clearable
+            <el-form-item label="材质" prop="rawMaterials">
+              <el-input v-model="queryParams.rawMaterials" placeholder="请输入材质" clearable
                         @keyup.enter="handleQuery"/>
             </el-form-item>
             <el-form-item label="物料编码" prop="encode">
@@ -51,8 +51,8 @@
                 <el-option v-for="dict in order_type" :key="dict.value" :label="dict.label" :value="dict.value"/>
               </el-select>
             </el-form-item>
-            <el-form-item label="生产类型" prop="productionType">
-              <el-select v-model="queryParams.productionType" placeholder="请选择生产类型">
+            <el-form-item label="生产线" prop="productionType">
+              <el-select v-model="queryParams.productionType" placeholder="请选择生产线">
                 <el-option
                   v-for="dict in productList"
                   :key="dict.productId"
@@ -115,6 +115,30 @@
 
       <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
+        <el-table-column label="操作" align="center" width="150">
+          <template #default="scope">
+            <el-tooltip content="生产详情" placement="top">
+              <el-button link type="primary" icon="View" @click="handleView(scope.row)"
+                         v-hasPermi="['system:historyOrderInfo:list']"></el-button>
+            </el-tooltip>
+            <el-tooltip content="修改" placement="top">
+              <el-button link v-if="shouldShowButton(scope.row)" type="primary" icon="Edit" @click="handleUpdate(scope.row)"
+                         v-hasPermi="['system:order:edit']"></el-button>
+            </el-tooltip>
+            <el-tooltip content="审核" placement="top">
+              <el-button link v-if="shouldShowButton(scope.row)" type="primary" icon="Warning" @click="handleAudit(scope.row)"
+                         v-hasPermi="['system:order:edit']"></el-button>
+            </el-tooltip>
+            <el-tooltip content="删除" placement="top">
+              <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
+                         v-hasPermi="['system:order:remove']"></el-button>
+            </el-tooltip>
+            <!--            <el-tooltip content="开发票" placement="top">-->
+            <!--              <el-button link v-if="shouldShowButton(scope.row)" type="primary" icon="SuccessFilled" @click="handleAudit(scope.row)"-->
+            <!--                         v-hasPermi="['system:order:edit']"></el-button>-->
+            <!--            </el-tooltip>-->
+          </template>
+        </el-table-column>
         <el-table-column label="序号" width="50" type="index" align="center" >
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">{{ (queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1 }}</span>
@@ -185,7 +209,15 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="原材料" align="center" prop="rawMaterials" width="120">
+        <el-table-column label="下单时间" align="center" prop="createTime" width="100">
+          <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}
+            </span>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="材质" align="center" prop="rawMaterials" width="120">
         <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
               {{ (scope.row.rawMaterials) }}
@@ -238,7 +270,7 @@
             <dict-tag :options="order_type" :value="scope.row.orderType"/>
           </template>
         </el-table-column>
-        <el-table-column label="生产类型" align="center" prop="productionTypeName" width="130">
+        <el-table-column label="生产线" align="center" prop="productionTypeName" width="130">
         <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
               {{ (scope.row.productionTypeName) }}
@@ -260,30 +292,7 @@
         </template>
         </el-table-column>
         <!-- <el-table-column label="附件_url" align="center" prop="attachmentUrl" /> -->
-        <el-table-column label="操作" align="center" width="150">
-          <template #default="scope">
-            <el-tooltip content="生产详情" placement="top">
-              <el-button link type="primary" icon="View" @click="handleView(scope.row)"
-                         v-hasPermi="['system:historyOrderInfo:list']"></el-button>
-            </el-tooltip>
-            <el-tooltip content="修改" placement="top">
-              <el-button link v-if="shouldShowButton(scope.row)" type="primary" icon="Edit" @click="handleUpdate(scope.row)"
-                         v-hasPermi="['system:order:edit']"></el-button>
-            </el-tooltip>
-            <el-tooltip content="审核" placement="top">
-              <el-button link v-if="shouldShowButton(scope.row)" type="primary" icon="Warning" @click="handleAudit(scope.row)"
-                         v-hasPermi="['system:order:edit']"></el-button>
-            </el-tooltip>
-            <el-tooltip content="删除" placement="top">
-              <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
-                         v-hasPermi="['system:order:remove']"></el-button>
-            </el-tooltip>
-<!--            <el-tooltip content="开发票" placement="top">-->
-<!--              <el-button link v-if="shouldShowButton(scope.row)" type="primary" icon="SuccessFilled" @click="handleAudit(scope.row)"-->
-<!--                         v-hasPermi="['system:order:edit']"></el-button>-->
-<!--            </el-tooltip>-->
-          </template>
-        </el-table-column>
+
       </el-table>
 
       <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
@@ -315,8 +324,8 @@
             <el-button v-model="form.reviewerId" type="primary" @click="openUserSelect3">选择审核人</el-button>
           </el-badge>
         </el-form-item>
-        <el-form-item label="原材料" prop="rawMaterials">
-          <el-input v-model="form.rawMaterials" placeholder="请输入原材料"/>
+        <el-form-item label="材质" prop="rawMaterials">
+          <el-input v-model="form.rawMaterials" placeholder="请输入材质"/>
         </el-form-item>
         <el-form-item label="物料编码" prop="encode">
           <el-input v-model="form.encode" placeholder="请输入物料编码"/>
@@ -345,8 +354,8 @@
             ></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="生产类型" prop="productionType">
-          <el-select v-model="form.productionType" placeholder="请选择生产类型">
+        <el-form-item label="生产线" prop="productionType">
+          <el-select v-model="form.productionType" placeholder="请选择生产线">
             <el-option
               v-for="dict in productList"
               :key="dict.productId"
@@ -390,10 +399,10 @@
         <el-form-item label="数量" prop="quantity">
           <el-input v-model="form.quantity" placeholder="请输入数量"/>
         </el-form-item>
-        <el-form-item label="原材料" prop="rawMaterials">
-          <el-input v-model="form.rawMaterials" placeholder="请输入原材料"/>
+        <el-form-item label="材质" prop="rawMaterials">
+          <el-input v-model="form.rawMaterials" placeholder="请输入材质"/>
         </el-form-item>
-        <el-form-item label="原材料" prop="encode">
+        <el-form-item label="材质" prop="encode">
           <el-input v-model="form.encode" placeholder="请输入物料编码"/>
         </el-form-item>
         <el-form-item label="交货时间" prop="deliveryTime">
@@ -420,8 +429,8 @@
             ></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="生产类型" prop="productionType">
-          <el-select v-model="form.productionType" placeholder="请选择生产类型">
+        <el-form-item label="生产线" prop="productionType">
+          <el-select v-model="form.productionType" placeholder="请选择生产线">
             <el-option
               v-for="dict in productList"
               :key="dict.productId"
@@ -580,6 +589,7 @@ const initFormData: OrderForm = {
   rawMaterials: undefined,
   encode: undefined,
   deliveryTime: undefined,
+  createTime: undefined,
   contractAmount: undefined,
   attachment: undefined,
   reviewerId: undefined,
@@ -632,9 +642,6 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
     ],
     orderType: [
       {required: true, message: "订单类型不能为空", trigger: "blur"}
-    ],
-    productionType: [
-      {required: true, message: "产品类型不能为空", trigger: "blur"}
     ],
     weight: [
       {required: true, message: "重量不能为空", trigger: "blur"}
@@ -848,7 +855,7 @@ const options = [
 // 判断是否显示按钮的逻辑
 const shouldShowButton = (row?: OrderVO) => {
   // 仅当订单状态为 "待审核"
-  return row.orderStatus === 1;
+  return row.orderStatus === 1||row.orderStatus === 9;
 };
 
 import { globalHeaders } from '@/utils/request';

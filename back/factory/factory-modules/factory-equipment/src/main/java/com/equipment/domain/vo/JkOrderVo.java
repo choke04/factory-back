@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.alibaba.excel.annotation.format.DateTimeFormat;
 import com.equipment.common.excel.annotation.ExcelDictFormat;
 import com.equipment.common.excel.convert.ExcelDictConvert;
 import com.equipment.domain.JkOrder;
@@ -40,44 +41,10 @@ public class JkOrderVo implements Serializable {
     private String contractNumber;
 
     /**
-     * 商品名称
+     * 行号
      */
-    @ExcelProperty(value = "商品名称")
-    private String productName;
-
-    /**
-     * 数量
-     */
-    @ExcelProperty(value = "订单数量")
-    private Long quantity;
-
-    /**
-     * 单个重量
-     */
-    @ExcelProperty(value = "单个重量")
-    private Long weight;
-
-    /**
-     * 发货数量
-     */
-    @ExcelProperty(value = "发货数量")
-    private Long shipmentsNumber;
-
-    /**
-     * 经办人
-     */
-    @ExcelProperty(value = "经办人")
-
-    private String handlerName;
-
-    private String handlerId;
-
-
-    /**
-     * 原材料
-     */
-    @ExcelProperty(value = "原材料")
-    private String rawMaterials;
+    @ExcelProperty(value = "行号")
+    private long line;
 
     /**
      * 物料编码
@@ -86,16 +53,90 @@ public class JkOrderVo implements Serializable {
     private String encode;
 
     /**
-     * 交货时间
+     * 产品名称
      */
-    @ExcelProperty(value = "交货时间")
-    private Date deliveryTime;
+    @ExcelProperty(value = "产品名称")
+    private String productName;
+
+    /**
+     * 图纸名称
+     */
+    @ExcelProperty(value = "图纸名称")
+    private String drawingName;
+
+    /**
+     * 图纸版本
+     */
+    @ExcelProperty(value = "图纸版本")
+    private String drawingVersion;
+
+    /**
+     * 材质
+     */
+    @ExcelProperty(value = "材质")
+    private String rawMaterials;
+
+    /**
+     * 单个重量
+     */
+    @ExcelProperty(value = "单个重量")
+    private Long weight;
+
+
+    /**
+     * 数量
+     */
+    @ExcelProperty(value = "订单数量")
+    private Long quantity;
+
 
     /**
      * 单价
      */
     @ExcelProperty(value = "单价")
     private BigDecimal contractAmount;
+
+
+    /**
+     * 备注
+     */
+    @ExcelProperty(value = "备注")
+    private String remark;
+
+
+
+    /**
+     * 交货时间
+     */
+    @DateTimeFormat("yyyy-MM-dd")
+    @ExcelProperty(value = "交货时间")
+    private Date deliveryTime;
+
+    /**
+     * 经办人
+     */
+
+    private String handlerName;
+
+
+    /**
+     * 订单类型：1自制；2外协
+     */
+    @ExcelProperty(value = "订单类型", converter = ExcelDictConvert.class)
+    @ExcelDictFormat(dictType = "order_type")
+    private Long orderType;
+
+
+    /**
+     * 发货数量
+     */
+    @ExcelProperty(value = "发货数量")
+    private Long shipmentsNumber;
+
+
+    private String handlerId;
+
+
 
     /**
      * 附件id
@@ -122,17 +163,11 @@ public class JkOrderVo implements Serializable {
     @ExcelDictFormat(dictType = "order_status")
     private Long orderStatus;
 
-    /**
-     * 订单类型：1自制；2外协
-     */
-    @ExcelProperty(value = "订单类型", converter = ExcelDictConvert.class)
-    @ExcelDictFormat(dictType = "order_type")
-    private Long orderType;
 
     /**
-     * 生产类型
+     * 生产线
      */
-    @ExcelProperty(value = "生产类型")
+    @ExcelProperty(value = "生产线")
     private String productionTypeName;
     private Long productionType;
 
@@ -147,11 +182,6 @@ public class JkOrderVo implements Serializable {
     @ExcelProperty(value = "附件")
     private String attachmentUrl;
 
-    /**
-     * 备注
-     */
-    @ExcelProperty(value = "备注")
-    private String remark;
 
     /**
      * 开票金额

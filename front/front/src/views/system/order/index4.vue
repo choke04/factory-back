@@ -44,8 +44,8 @@
                 <el-option v-for="dict in order_type" :key="dict.value" :label="dict.label" :value="dict.value"/>
               </el-select>
             </el-form-item>
-            <el-form-item label="生产类型" prop="productionType">
-              <el-select v-model="queryParams.productionType" placeholder="请选择生产类型">
+            <el-form-item label="生产线" prop="productionType">
+              <el-select v-model="queryParams.productionType" placeholder="请选择生产线">
                 <el-option
                   v-for="dict in productList"
                   :key="dict.productId"
@@ -157,8 +157,8 @@
 <!--        <el-form-item label="附件" prop="attachment" readonly >-->
 <!--          <image-upload v-model="form.attachment" readonly disabled/>-->
 <!--        </el-form-item>-->
-<!--        <el-form-item label="生产类型" prop="productionType">-->
-<!--          <el-select v-model="form.productionType" placeholder="请选择生产类型" disabled>-->
+<!--        <el-form-item label="生产线" prop="productionType">-->
+<!--          <el-select v-model="form.productionType" placeholder="请选择生产线" disabled>-->
 <!--            <el-option-->
 <!--              v-for="dict in productList"-->
 <!--              :key="dict.productId"-->

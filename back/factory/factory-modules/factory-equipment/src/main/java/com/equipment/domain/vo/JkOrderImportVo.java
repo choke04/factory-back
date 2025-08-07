@@ -26,22 +26,27 @@ import java.util.Date;
 public class JkOrderImportVo implements Serializable {
 
     /**
-     * 物料编码
-     */
-    @ExcelProperty(value = "物料编码")
-    private String encode;
-
-
-    /**
      * 合同编号
      */
     @ExcelProperty(value = "合同编号")
     private String contractNumber;
 
     /**
-     * 商品名称
+     * 行号
      */
-    @ExcelProperty(value = "商品名称")
+    @ExcelProperty(value = "行号")
+    private long line;
+
+    /**
+     * 物料编码
+     */
+    @ExcelProperty(value = "物料编码")
+    private String encode;
+
+    /**
+     * 产品名称
+     */
+    @ExcelProperty(value = "产品名称")
     private String productName;
 
     /**
@@ -56,12 +61,11 @@ public class JkOrderImportVo implements Serializable {
     @ExcelProperty(value = "图纸版本")
     private String drawingVersion;
 
-
     /**
-     * 数量
+     * 材质
      */
-    @ExcelProperty(value = "订单数量")
-    private Long quantity;
+    @ExcelProperty(value = "材质")
+    private String rawMaterials;
 
     /**
      * 单个重量
@@ -71,16 +75,26 @@ public class JkOrderImportVo implements Serializable {
 
 
     /**
-     * 经办人
+     * 数量
      */
+    @ExcelProperty(value = "订单数量")
+    private Long quantity;
 
-    private String handlerName;
 
     /**
-     * 原材料
+     * 单价
      */
-    @ExcelProperty(value = "原材料")
-    private String rawMaterials;
+    @ExcelProperty(value = "单价")
+    private BigDecimal contractAmount;
+
+
+    /**
+     * 备注
+     */
+    @ExcelProperty(value = "备注")
+    private String remark;
+
+
 
     /**
      * 交货时间
@@ -90,10 +104,11 @@ public class JkOrderImportVo implements Serializable {
     private Date deliveryTime;
 
     /**
-     * 单价
+     * 经办人
      */
-    @ExcelProperty(value = "单价")
-    private BigDecimal contractAmount;
+
+    private String handlerName;
+
 
     /**
      * 订单类型：1自制；2外协
@@ -101,11 +116,5 @@ public class JkOrderImportVo implements Serializable {
     @ExcelProperty(value = "订单类型", converter = ExcelDictConvert.class)
     @ExcelDictFormat(dictType = "order_type")
     private Long orderType;
-
-    /**
-     * 备注
-     */
-    @ExcelProperty(value = "备注")
-    private String remark;
 
 }
