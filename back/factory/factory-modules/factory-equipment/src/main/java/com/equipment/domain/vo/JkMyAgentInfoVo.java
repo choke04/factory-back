@@ -1,5 +1,8 @@
 package com.equipment.domain.vo;
 
+import com.alibaba.excel.annotation.ExcelProperty;
+import com.equipment.common.excel.annotation.ExcelDictFormat;
+import com.equipment.common.excel.convert.ExcelDictConvert;
 import com.equipment.common.translation.annotation.Translation;
 import com.equipment.common.translation.constant.TransConstant;
 import lombok.Data;
@@ -25,14 +28,17 @@ public class JkMyAgentInfoVo {
     /**
      * 订单合同编号
      */
+    @ExcelProperty(value = "合同编号" , order = 1)
     private String contractNumber;
     /**
      * 订单名称
      */
+    @ExcelProperty(value = "产品名称",order = 2)
     private String productName;
     /**
      * 申请数量
      */
+    @ExcelProperty(value = "申请数量",order = 4)
     private Integer applicantNum;
     /**
      * 申请附件
@@ -60,6 +66,9 @@ public class JkMyAgentInfoVo {
     /**
      *  流程状态
      */
+    @ExcelProperty(value = "流程状态",order = 6, converter = ExcelDictConvert.class)
+    @ExcelDictFormat(dictType = "wf_business_status")
+
     private String flowStatus;
     /**
      * 签名
@@ -77,6 +86,7 @@ public class JkMyAgentInfoVo {
     /**
      * 任务名称
      */
+    @ExcelProperty(value = "当前流程",order = 3)
     private String schemeName;
     /**
      * 任务id
@@ -86,6 +96,7 @@ public class JkMyAgentInfoVo {
     /**
      * 创建时间
      */
+    @ExcelProperty(value = "申请时间",order = 5)
     private Date createTime;
 
     /**

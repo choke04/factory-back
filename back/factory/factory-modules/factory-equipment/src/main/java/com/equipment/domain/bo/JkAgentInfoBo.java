@@ -10,6 +10,7 @@ import lombok.EqualsAndHashCode;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 生产审核数据业务对象 jk_agent_info
@@ -126,4 +127,5 @@ public class JkAgentInfoBo extends BaseEntity {
      * 总价
      * */
     private BigDecimal prices;
+    private List<Long> createByIds;
 }

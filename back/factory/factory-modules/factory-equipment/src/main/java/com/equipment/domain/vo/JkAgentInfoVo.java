@@ -2,6 +2,8 @@ package com.equipment.domain.vo;
 
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.equipment.common.excel.annotation.ExcelDictFormat;
+import com.equipment.common.excel.convert.ExcelDictConvert;
 import com.equipment.common.translation.annotation.Translation;
 import com.equipment.common.translation.constant.TransConstant;
 import com.equipment.domain.JkAgentInfo;
@@ -39,7 +41,12 @@ public class JkAgentInfoVo implements Serializable {
      */
     @ExcelProperty(value = "流程id")
     private Long historySchemeId;
-
+    /**
+     * 流程状态
+     */
+    @ExcelProperty(value = "流程状态" , index = 6,converter = ExcelDictConvert.class)
+    @ExcelDictFormat(dictType = "wf_business_status")
+    private String flowStatus;
     /**
      * 申请数量
      */
@@ -86,7 +93,7 @@ public class JkAgentInfoVo implements Serializable {
      * 计划名称
      */
     @ExcelProperty(value = "计划名称")
-    private String historySchemeName;
+    private String schemeName;
 
     /**
      * 审核状态
@@ -124,6 +131,17 @@ public class JkAgentInfoVo implements Serializable {
      */
     @ExcelProperty(value = "订单id")
     private Long orderId;
+
+    /**
+     * 订单编号
+     */
+    @ExcelProperty(value = "订单编号")
+    private String contractNumber;
+    /**
+     * 产品名称
+     */
+    @ExcelProperty(value = "产品名称")
+    private String productName;
     /**
      * 签名
      */

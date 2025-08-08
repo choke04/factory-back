@@ -17,15 +17,19 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                jai.audit_time,
                jai.audit_reason,
                jai.applicant_time,
-               jai.audit_status,
+               jai.audit_status as flow_status,
                jai.audit_signature,
                jai.applicant_signature,
-               jhoi.scheme_name AS history_scheme_name,
+               jhoi.scheme_name,
                jai.price,
-               jai.prices
+               jai.prices,
+               jo.contract_number,
+               jo.order_id,
+               jo.product_name
         FROM jk_agent_info jai
                  LEFT JOIN jk_history_order_info jhoi ON jhoi.history_id = jai.history_scheme_id
-        WHERE applicant_id = #{ applicantId}
+                 LEFT JOIN jk_order jo ON jhoi.order_id = jo.order_id
+        WHERE jai.applicant_id = #{ applicantId}
     </select>
     <select id="selectMyDocument" resultType="com.equipment.domain.vo.JkMyAgentInfoVo">
         SELECT applicant_id,
@@ -50,7 +54,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                scheme_name,
                contract_number,
                order_id,
-               product_name
+               product_name,
+               application_name,
+               audit_name
         FROM (SELECT jai.applicant_id,
                      jai.history_scheme_id,
                      jai.applicant_num,
@@ -74,10 +80,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                      jh.scheme_name,
                      jo.contract_number,
                      jo.order_id,
-                     jo.product_name
+                     jo.product_name,
+                     su0.nick_name as application_name,
+                     su1.nick_name as audit_name
               FROM jk_agent_info jai
                        LEFT JOIN jk_history_order_info jh ON jh.history_id = jai.history_scheme_id
-                       LEFT JOIN jk_order jo ON jh.order_id = jo.order_id) A
+                       LEFT JOIN jk_order jo ON jh.order_id = jo.order_id
+                       LEFT JOIN sys_user su0 on jai.audit_user_id = su0.user_id
+                       LEFT JOIN sys_user su1 on jai.create_by = su1.user_id) A
             ${ew.getCustomSqlSegment}
     </select>
 </mapper>

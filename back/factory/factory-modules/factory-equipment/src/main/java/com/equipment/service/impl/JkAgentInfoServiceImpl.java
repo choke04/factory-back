@@ -234,6 +234,7 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
      * @return 是否修改成功
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public JkAgentInfoVo updateByBo(JkAgentInfoBo bo) {
         JkAgentInfo update = MapstructUtils.convert(bo, JkAgentInfo.class);
         validEntityBeforeSave(update);
@@ -276,6 +277,7 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
         LambdaQueryWrapper<JkAgentInfo> queryWrapper = buildQueryWrapper(jkAgentInfoBo);
         queryWrapper.eq(JkAgentInfo::getCreateBy, LoginHelper.getUserId());
         queryWrapper.eq(JkAgentInfo::getDelFlag, '0');
+        queryWrapper.eq(StringUtils.isNotEmpty(jkAgentInfoBo.getAuditStatus()), JkAgentInfo::getAuditStatus, jkAgentInfoBo.getAuditStatus());
         queryWrapper.apply(StringUtils.isNotEmpty(jkAgentInfoBo.getContractNumber()), "contract_number like '%" + jkAgentInfoBo.getContractNumber() + "%'");
         queryWrapper.apply(StringUtils.isNotEmpty(jkAgentInfoBo.getProductName()), "product_name like '%" + jkAgentInfoBo.getProductName() + "%'");
         queryWrapper.orderByDesc(JkAgentInfo::getApplicantTime);
@@ -286,6 +288,8 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
     public TableDataInfo<JkMyAgentInfoVo> selectMyAudit(JkAgentInfoBo jkAgentInfoBo, PageQuery pageQuery) {
         LambdaQueryWrapper<JkAgentInfo> queryWrapper = buildQueryWrapper(jkAgentInfoBo);
         queryWrapper.eq(JkAgentInfo::getAuditUserId, LoginHelper.getUserId());
+        queryWrapper.eq(StringUtils.isNotEmpty(jkAgentInfoBo.getAuditStatus()), JkAgentInfo::getAuditStatus, jkAgentInfoBo.getAuditStatus());
+        queryWrapper.in(StringUtils.isNotNull(jkAgentInfoBo.getCreateByIds()), JkAgentInfo::getApplicantId, jkAgentInfoBo.getCreateByIds());
         queryWrapper.eq(JkAgentInfo::getDelFlag, '0');
         queryWrapper.apply(StringUtils.isNotEmpty(jkAgentInfoBo.getContractNumber()), "contract_number like '%" + jkAgentInfoBo.getContractNumber() + "%'");
         queryWrapper.apply(StringUtils.isNotEmpty(jkAgentInfoBo.getProductName()), "product_name like '%" + jkAgentInfoBo.getProductName() + "%'");

@@ -1,6 +1,7 @@
 package com.equipment.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.hutool.core.bean.BeanUtil;
 import com.equipment.common.core.domain.R;
 import com.equipment.common.core.validate.AddGroup;
 import com.equipment.common.core.validate.EditGroup;
@@ -11,9 +12,9 @@ import com.equipment.common.log.enums.BusinessType;
 import com.equipment.common.mybatis.core.page.PageQuery;
 import com.equipment.common.mybatis.core.page.TableDataInfo;
 import com.equipment.common.web.core.BaseController;
-import com.equipment.domain.bo.JkAgentBo;
 import com.equipment.domain.bo.JkAgentInfoBo;
 import com.equipment.domain.vo.JkAgentInfoVo;
+import com.equipment.domain.vo.JkMyAgentInfoExportVo;
 import com.equipment.domain.vo.JkMyAgentInfoVo;
 import com.equipment.service.IJkAgentInfoService;
 import jakarta.servlet.http.HttpServletResponse;
@@ -23,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -119,11 +121,37 @@ public class JkAgentInfoController extends BaseController {
     }
 
     /**
+     * myDocument
+     */
+    @SaCheckPermission("system:agentInfo:myDocument")
+    @Log(title = "我发起的", businessType = BusinessType.EXPORT)
+    @PostMapping("/document/export")
+    public void myDocumentExport(JkAgentInfoBo jkAgentInfoBo, HttpServletResponse response) {
+        PageQuery pageQuery = new PageQuery(null, null);
+        TableDataInfo<JkMyAgentInfoVo> jkMyAgentInfoVoTableDataInfo = jkAgentInfoService.selectMyDocument(jkAgentInfoBo, pageQuery);
+        List<JkMyAgentInfoExportVo> jkMyAgentInfoExportVoList = Collections.singletonList(BeanUtil.toBean(jkMyAgentInfoVoTableDataInfo.getRows(), JkMyAgentInfoExportVo.class));
+        ExcelUtil.exportExcel(jkMyAgentInfoExportVoList, "我发起的", JkMyAgentInfoExportVo.class, response);
+    }
+
+    /**
      * 查询生产审核数据列表
      */
     @SaCheckPermission("system:agentInfo:myAudit")
     @GetMapping("/myAudit")
     public TableDataInfo<JkMyAgentInfoVo> auditList(JkAgentInfoBo bo, PageQuery pageQuery) {
         return jkAgentInfoService.selectMyAudit(bo, pageQuery);
+    }
+
+    /**
+     * myDocument
+     */
+    @SaCheckPermission("system:agentInfo:myDocument")
+    @Log(title = "我的待办", businessType = BusinessType.EXPORT)
+    @PostMapping("/audit/export")
+    public void myAuditExport(JkAgentInfoBo jkAgentInfoBo, HttpServletResponse response) {
+        PageQuery pageQuery = new PageQuery(null, null);
+        TableDataInfo<JkMyAgentInfoVo> jkMyAgentInfoVoTableDataInfo = jkAgentInfoService.selectMyAudit(jkAgentInfoBo, pageQuery);
+        List<JkMyAgentInfoExportVo> jkMyAgentInfoExportVoList = Collections.singletonList(BeanUtil.toBean(jkMyAgentInfoVoTableDataInfo.getRows(), JkMyAgentInfoExportVo.class));
+        ExcelUtil.exportExcel(jkMyAgentInfoExportVoList, "我的待办", JkMyAgentInfoExportVo.class, response);
     }
 }
