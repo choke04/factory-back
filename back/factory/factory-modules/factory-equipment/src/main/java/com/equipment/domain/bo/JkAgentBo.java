@@ -1,8 +1,8 @@
-package com.equipment.workflow.domain.bo;
+package com.equipment.domain.bo;
 
 import com.equipment.common.core.validate.EditGroup;
 import com.equipment.common.mybatis.core.domain.BaseEntity;
-import com.equipment.workflow.domain.JkAgentInfo;
+import com.equipment.domain.JkAgentInfo;
 import io.github.linpeilie.annotations.AutoMapper;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;

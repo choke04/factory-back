@@ -1,36 +1,41 @@
-package com.equipment.workflow.domain;
+package com.equipment.domain.bo;
 
-import com.alibaba.excel.annotation.ExcelProperty;
+import com.equipment.common.core.validate.EditGroup;
 import com.equipment.common.mybatis.core.domain.BaseEntity;
-import com.baomidou.mybatisplus.annotation.*;
+import com.equipment.domain.JkAgentInfo;
+import io.github.linpeilie.annotations.AutoMapper;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.math.BigDecimal;
 import java.util.Date;
 
-import java.io.Serial;
-
 /**
- * 生产审核数据对象 jk_agent_info
+ * 生产审核数据业务对象 jk_agent_info
  *
  * @author xzl
  * @date 2025-05-20
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("jk_agent_info")
-public class JkAgentInfo extends BaseEntity {
-
-    @Serial
-    private static final long serialVersionUID = 1L;
+@AutoMapper(target = JkAgentInfo.class, reverseConvertGenerate = false)
+public class JkAgentInfoBo extends BaseEntity {
 
     /**
      * 申请id
      */
-    @TableId(value = "applicant_id")
+    @NotNull(message = "申请id不能为空", groups = { EditGroup.class })
     private Long applicantId;
 
+    /**
+     * 合同编号
+     */
+    private String contractNumber;
+    /**
+     * 产品名称
+     */
+    private String productName;
     /**
      * 流程id
      */
@@ -60,6 +65,26 @@ public class JkAgentInfo extends BaseEntity {
      * 申请人id
      */
     private Long applicantUserId;
+    /**
+     * 审核凭证
+     */
+    private Long auditOssId;
+    /**
+     * 审核凭证
+     */
+    private String auditOssUrl;
+    /**
+     * 审核人id
+     */
+    private Long auditUserId;
+    /**
+     * 审核原因
+     */
+    private String auditReason;
+    /**
+     * 审核时间
+     */
+    private Date auditTime;
 
     /**
      * 申请时间
@@ -67,53 +92,20 @@ public class JkAgentInfo extends BaseEntity {
     private Date applicantTime;
 
     /**
+     * 流程分类id
+     */
+    private String category;
+    /**
      * 审核状态
      */
     private String auditStatus;
 
     /**
-     * 审核凭证
-     */
-    private Long auditOssId;
-
-    /**
-     * 审核凭证url
-     */
-    private String auditOssUrl;
-
-    /**
-     * 审核人id
-     */
-    private Long auditUserId;
-
-    /**
-     * 审核时间
-     */
-    private Date auditTime;
-
-    /**
-     * 审核原因
-     */
-    private String auditReason;
-
-    /**
-     * 删除标记
-     */
-    @TableLogic
-    private String delFlag;
-
-    /**
-     * 备注
-     */
-    private String remark;
-
-    /**
      * 订单id
      */
     private Long orderId;
-
     /**
-     * 签名
+     * 审核人签名
      */
     private String auditSignature;
     /**
@@ -122,7 +114,7 @@ public class JkAgentInfo extends BaseEntity {
     private String applicantSignature;
 
     /**
-     * 物料号
+     * 物料编码
      * */
     private String encode;
 
@@ -130,7 +122,6 @@ public class JkAgentInfo extends BaseEntity {
      * 单价
      * */
     private BigDecimal price;
-
     /**
      * 总价
      * */

@@ -1,11 +1,10 @@
-package com.equipment.workflow.service;
+package com.equipment.service;
 
-import com.equipment.workflow.domain.bo.JkAgentBo;
-import com.equipment.workflow.domain.bo.JkAgentInfoBo;
-import com.equipment.workflow.domain.vo.JkAgentInfoVo;
-import com.equipment.common.mybatis.core.page.TableDataInfo;
 import com.equipment.common.mybatis.core.page.PageQuery;
-import com.equipment.workflow.domain.vo.JkMyAgentInfoVo;
+import com.equipment.common.mybatis.core.page.TableDataInfo;
+import com.equipment.domain.bo.JkAgentInfoBo;
+import com.equipment.domain.vo.JkAgentInfoVo;
+import com.equipment.domain.vo.JkMyAgentInfoVo;
 
 import java.util.Collection;
 import java.util.List;
@@ -34,6 +33,7 @@ public interface IJkAgentInfoService {
      * @return 生产审核数据分页列表
      */
     TableDataInfo<JkAgentInfoVo> queryPageList(JkAgentInfoBo bo, PageQuery pageQuery);
+    TableDataInfo<JkAgentInfoVo> queryPageAuditList(JkAgentInfoBo bo, PageQuery pageQuery);
 
     /**
      * 查询符合条件的生产审核数据列表
@@ -49,7 +49,7 @@ public interface IJkAgentInfoService {
      * @param bo 生产审核数据
      * @return 是否新增成功
      */
-    JkAgentInfoVo insertByBo(JkAgentInfoBo bo);
+    Boolean insertByBo(JkAgentInfoBo bo);
 
     /**
      * 修改生产审核数据
@@ -68,7 +68,6 @@ public interface IJkAgentInfoService {
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
-    Boolean audit(JkAgentBo bo);
-
     TableDataInfo<JkMyAgentInfoVo> selectMyDocument(JkAgentInfoBo jkAgentInfoBo, PageQuery pageQuery);
+    TableDataInfo<JkMyAgentInfoVo> selectMyAudit(JkAgentInfoBo jkAgentInfoBo, PageQuery pageQuery);
 }

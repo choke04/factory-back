@@ -1,11 +1,9 @@
 package com.equipment.domain.bo;
 
-import com.equipment.common.core.constant.RegexConstants;
 import com.equipment.common.mybatis.core.domain.BaseEntity;
 import com.equipment.domain.JkMaterialType;
 import io.github.linpeilie.annotations.AutoMapper;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 import lombok.EqualsAndHashCode;

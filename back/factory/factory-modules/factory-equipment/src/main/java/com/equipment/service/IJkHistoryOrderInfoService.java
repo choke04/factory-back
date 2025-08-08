@@ -64,6 +64,7 @@ public interface IJkHistoryOrderInfoService {
      * @return 是否修改成功
      */
     Boolean updateByBo(JkHistoryOrderInfoBo bo);
+    Boolean updateNum(Long historyId , Integer num);
 
 
     /**
@@ -87,4 +88,6 @@ public interface IJkHistoryOrderInfoService {
     TableDataInfo<JkMyHistorySchemeInfoVo> queryMyScheme(Long userId , Long orderId, PageQuery pageQuery);
 
     JkHistoryOrderInfoVo queryOrderOne(Long orderId);
+
+    JkHistoryOrderInfoVo queryNextHistory(Long orderId,Long historyId);
 }

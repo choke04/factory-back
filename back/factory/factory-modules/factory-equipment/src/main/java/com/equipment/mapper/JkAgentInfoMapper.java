@@ -1,12 +1,12 @@
-package com.equipment.workflow.mapper;
+package com.equipment.mapper;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.toolkit.Constants;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.equipment.workflow.domain.JkAgentInfo;
-import com.equipment.workflow.domain.vo.JkAgentInfoVo;
 import com.equipment.common.mybatis.core.mapper.BaseMapperPlus;
-import com.equipment.workflow.domain.vo.JkMyAgentInfoVo;
+import com.equipment.domain.JkAgentInfo;
+import com.equipment.domain.vo.JkAgentInfoVo;
+import com.equipment.domain.vo.JkMyAgentInfoVo;
 import org.apache.ibatis.annotations.Param;
 
 /**

@@ -6,11 +6,11 @@
           <uni-easyinput type="text" v-model="application.applicantId"/>
         </uni-forms-item>
         <uni-forms-item name="applicantNum" label="申请数量" required>
-          <uni-easyinput type="digit" v-model="application.applicantNum" placeholder="请输入申请数量"/>
+          <uni-easyinput type="digit" v-model="application.applicantNum" :disabled="mode!=='approval'"
+                         placeholder="请输入申请数量"/>
         </uni-forms-item>
-
         <uni-forms-item name="price" label="单件计费" required>
-          <view class="input-with-suffix">
+          <view class="input-with-suffix" :disabled="mode!=='approval'">
             <uni-easyinput type="digit" v-model="application.price" disabled/>
             <text class="suffix">&nbsp;&nbsp;元</text>
           </view>
@@ -25,40 +25,84 @@
           <uni-easyinput type="text" v-model="application.historySchemeId"/>
         </uni-forms-item>
         <uni-forms-item name="schemeName" label="当前流程" required>
-          <uni-easyinput type="text" v-model="application.schemeName" placeholder="请确认当前流程"/>
+          <uni-easyinput type="text" v-model="application.schemeName" :disabled="mode!=='approval'"
+                         placeholder="请确认当前流程"/>
         </uni-forms-item>
-        <uni-forms-item name="applicantOssId" label="上传凭证" required>
-          <view class="upload-container">
-            <view v-for="(file, index) in fileList" :key="index" class="image-box">
-              <image :src="file.url" class="preview-image" @click="previewImage(file.url)"/>
-              <view class="delete-button" @click="removeImage(index)">
-                <uni-icons type="closeempty" size="15" color="#fff"></uni-icons>
+        <!-- 上传凭证 -->
+        <view class="upload-container">
+          <!-- 1. 可上传模式 -->
+          <template v-if="mode==='approval'">
+            <uni-forms-item name="applicantOssId" label="上传凭证" required>
+              <view v-for="(file, index) in fileList" :key="index" class="image-box">
+                <image :src="file.url" class="preview-image" @click="previewImage(file.url)"/>
+                <view class="delete-button" @click="removeImage(index)">
+                  <uni-icons type="closeempty" size="15" color="#fff"/>
+                </view>
               </view>
+              <view v-if="fileList.length < 1" class="upload-box" @click="chooseImage">
+                <uni-icons type="image" size="40" color="#ccc"/>
+                <text>点击上传图片</text>
+              </view>
+            </uni-forms-item>
+          </template>
+
+          <!-- 2. 查看详情模式：只展示图片，不能上传/删除 -->
+          <template v-else>
+            <uni-forms-item label="上传凭证">
+              <view v-if="fileList.length">
+                <view v-for="(file, index) in fileList" :key="index" class="image-box">
+                  <image :src="file.url" class="preview-image" @click="previewImage(file.url)"/>
+                </view>
+              </view>
+              <view v-else class="text-muted">暂无凭证图片</view>
+            </uni-forms-item>
+          </template>
+        </view>
+        <view>
+          <jushi-signature base64 @change="signatureChange"
+                           v-if="mode!=='approval' && !signatureStatus"></jushi-signature>
+          <view class="" style="margin-top: 20rpx;" v-if="signatureStatus">
+            <text class="text">申请人签名</text>
+            <view class="preview">
+              <image :src="this.application.applicantSignature" mode="" style="width: 100%;" required></image>
             </view>
-            <view v-if="fileList.length < 1" class="upload-box" @click="chooseImage">
-              <uni-icons type="image" size="40" color="#ccc"></uni-icons>
-              <text>点击上传图片</text>
+            <view class="btn-view">
+              <view class="clear" @click="clear()" v-if="mode==='approval'">重签</view>
             </view>
-          </view>
-        </uni-forms-item>
-      </uni-forms>
-      <view>
-        <jushi-signature base64 @change="signatureChange"
-                         v-if="!signatureStatus"></jushi-signature>
-        <view class="" style="margin-top: 20rpx;" v-if="signatureStatus">
-          <text class="text">使用的签名</text>
-          <view class="preview">
-            <image :src="this.application.applicantSignature" mode="" style="width: 100%;" required></image>
-          </view>
-          <view class="btn-view">
-            <view class="clear" @click="clear()" v-if="clearIf">重签</view>
           </view>
         </view>
-      </view>
+        <view class="upload-container">
+          <template v-if="mode==='view'||mode==='auditLook'">
+            <uni-forms-item label="审核凭证">
+              <view v-if="auditOssList.length">
+                <view v-for="(file, index) in auditOssList" :key="index" class="image-box">
+                  <image :src="file.url" class="preview-image" @click="previewImage(file.url)"/>
+                </view>
+              </view>
+              <view v-else class="text-muted">暂无凭证图片</view>
+            </uni-forms-item>
+          </template>
+        </view>
+        <view class="section" v-if="mode==='auditLook'">
+          <view class="title">审批意见：</view>
+          <textarea v-model="this.application.auditReason" class="textarea" placeholder="请输入审批意见..."
+                    required :disabled="mode==='auditLook'"></textarea>
+        </view>
+        <view v-if="mode==='auditLook'">
+          <jushi-signature base64 @change="signatureChange"
+                           v-if="mode==='auditLook' && !signatureAuditStatus"></jushi-signature>
+          <view class="" style="margin-top: 20rpx;" v-if="signatureAuditStatus">
+            <text class="text">审批人签名</text>
+            <view class="preview">
+              <image :src="this.application.auditSignature" mode="" style="width: 100%;" required></image>
+            </view>
+          </view>
+        </view>
+      </uni-forms>
       <br/>
       <view class="button-container">
-        <button type="primary" v-if="submitButton" @click="submit('submit')">提交</button>
-        <button type="primary" v-if="approvalButton" @click="approvalVerifyOpen()">审批</button>
+        <button type="primary" v-if="mode==='approval'" @click="submit('submit')">提交</button>
+        <button type="primary" v-if="mode==='audit'" @click="approvalVerifyOpen()">审批</button>
         <button type="default" @click="goBack()" style="float: right">返回</button>
       </view>
     </view>
@@ -68,12 +112,8 @@
 
 <script>
 import {
-  addAgentInfo, updateAgentInfo, getAgentInfo
+  addAgentInfo, getAgentInfo
 } from "@/api/system/agentInfo/index";
-import {
-  startWorkFlow,
-  completeTask
-} from "@/api/workflow/task/index";
 import {
   getToken
 } from '@/utils/auth'
@@ -89,8 +129,8 @@ export default {
     signatureStatus() {
       return !!this.application.applicantSignature
     },
-    clearIf() {
-      return this.type === 'add' || this.type === 'update';
+    signatureAuditStatus() {
+      return !!this.application.auditSignature
     },
     index() {
       return index
@@ -105,29 +145,16 @@ export default {
       const price = parseFloat(this.application.price) || 0;
       return num * price;
     },
-    submitButton() {
-      if (this.type === 'add' ||
-          (this.type === 'update' && this.auditStatus && (this.auditStatus === 'draft' || this.auditStatus === 'cancel' || this.auditStatus === 'back'))) {
-        return true; // 初始化提交按钮显示状态
-      } else {
-        return false;
-      }
-    },
-    approvalButton() {
-      if (this.type === 'approval' && this.auditStatus && this.auditStatus === 'waiting') {
-        return true; // 初始化审批按钮显示状态
-      } else {
-        return false
-      }
-    }
   },
   data() {
     return {
+      mode: 'view',   // view | approval
       application: {
         applicantId: null,
         applicantNum: null,
         historySchemeId: null, // 用于存储historySchemeId
         applicantWeight: 0, // 用于存储weight
+        productNum: 0,
         price: 0,
         prices: 0,
         encode: null,
@@ -136,20 +163,12 @@ export default {
         applicantOssUrl: null,
         applicantTotalWeight: null,
         auditStatus: null,
+        auditOssUrl: null,
         applicantSignature: null,
+        auditSignature: null,
+        auditReason: null,
       }, // 用于存储申请信息
-      submitFormData: {
-        businessId: '',
-        flowCode: '',
-        variables: {},
-      },
-      formCS: {
-        taskId: null,
-        message: null,
-        variables: {},
-        messageType: ['1'],
-        flowCopyList: [],
-      },
+      fromPageRoute: '', // 用于存储前一个页面的路由
       loadMore: 'more',
       flowCode: '',
       type: '',
@@ -158,6 +177,7 @@ export default {
       buttonLoading: false, // 按钮加载状态
       //图片上传
       fileList: [],
+      auditOssList: [],
       imageUrls: [],
       imageUrlsId: [],
       user: {
@@ -171,12 +191,6 @@ export default {
             errorMessage: '申请数量不能为空',
           }]
         },
-        // applicantWeight: {
-        //   rules: [{
-        //     required: true,
-        //     errorMessage: '单件重量不能为空'
-        //   }]
-        // },
         schemeName: {
           rules: [{
             required: true,
@@ -200,56 +214,72 @@ export default {
   },
   onLoad: function () {
     const eventChannel = this.getOpenerEventChannel();
-    console.log(eventChannel, "eventChannel")
-    eventChannel.on('orderIdData', (data) => {
-      this.formCS.taskId = data.taskId;
-      this.application.applicantId = data.businessId;
-      this.application.historySchemeId = data.historySchemeId;
-      this.application.schemeName = data.schemeName;
-      this.application.applicantWeight = data.weight;
-      this.application.encode = data.encode;
-      this.application.price = data.price||0;
-      this.application.prices = data.prices;
-      this.type = data.type;
-      console.log("这次收到的类型是：", this.type)
+    eventChannel.on('orderIdData', (application) => {
+      this.application.applicantId = application.applicantId;
+      this.application.applicantNum = application.applicantNum;
+      this.application.historySchemeId = application.historySchemeId;
+      this.application.schemeName = application.schemeName;
+      this.application.productNum = application.productNum;
+      this.application.applicantWeight = application.weight;
+      this.application.price = application.price || 0;
+      this.application.prices = application.prices;
+      this.application.auditReason = application.auditReason;
+      this.application.applicantOssUrl = application.applicantOssUrl;
+      this.application.auditOssUrl = application.auditOssUrl;
+      this.application.auditSignature = application.auditSignature;
+      this.application.applicantSignature = application.applicantSignature;
+      this.fromPageRoute = application.fromPageRoute;
+      this.mode = application.type;           // 关键：view / approval
     });
     // 如果页面刷新，从localStorage中读取参数
     if (!this.historySchemeId) {
       const storedData = uni.getStorageSync('applicationData');
       if (storedData) {
         const {
-          businessId,
           historySchemeId,
+          applicantNum,
+          productNum,
           schemeName,
-          type,
           weight,
           price,
           prices,
-          encode,
-          taskId
+          applicantOssUrl,
+          auditOssUrl,
+          auditReason,
+          applicantSignature,
+          auditSignature,
+          fromPageRoute,
+          type
         } = JSON.parse(storedData);
-        this.formCS.taskId = taskId;
-        this.application.applicantId = businessId;
+        this.application.productNum = productNum;
+        this.application.applicantNum = applicantNum;
         this.application.historySchemeId = historySchemeId;
         this.application.schemeName = schemeName;
         this.application.applicantWeight = weight;
-        this.application.price = price||0;
+        this.application.auditReason = auditReason;
+        this.application.auditSignature = auditSignature;
+        this.application.price = price || 0;
         this.application.prices = prices;
-        this.application.encode = encode;
-        this.type = type;
+        this.application.prices = prices;
+        this.fromPageRoute = fromPageRoute;
+        console.log(this.fromPageRoute)
+        if (type !== 'approval') {
+          this.fileList.push({
+            url: applicantOssUrl, // 假设返回的 URL 是 response.data.url
+          });
+          if (auditOssUrl) {
+            this.auditOssList.push({
+              url: auditOssUrl, // 假设返回的 URL 是 response.data.url
+            });
+          }
+        }
+        this.application.applicantSignature = applicantSignature;
+        this.mode = type;           // 关键：view / approval
       }
     }
-
-    //等待getInfo执行完成之后在执行
-    if (this.type === 'update' || this.type === 'view' || this.type === 'approval') {
-      this.getInfo();
-    }
-    if (this.type === 'add') {
-      this.getUser();
-    }
+    this.getUser();
   },
   methods: {
-
     clear() { //重签
       this.application.applicantSignature = ''
     },
@@ -280,18 +310,18 @@ export default {
      * 审批操作
      */
     approvalVerifyOpen() {
-      // 打开审批弹窗
+      // 打开审批页面
       uni.navigateTo({
-        url: '/pages/myOrder/verify?taskId=' + this.formCS.taskId
+        url: '/pages/myOrder/verify?applicantId=' + this.application.applicantId
       });
     },
     /** 获取详情 */
     async getInfo() {
       this.buttonLoading = true;
-      nextTick(async () => {
+      await nextTick(async () => {
         const res = await getAgentInfo(this.application.applicantId);
         this.application.historySchemeId = res.data.historySchemeId;
-        this.application.schemeName = res.data.historySchemeName;
+        this.application.schemeName = res.data.schemeName;
         this.application.applicantWeight = res.data.applicantWeight;
         this.application.price = res.data.price;
         this.application.prices = res.data.prices;
@@ -373,6 +403,8 @@ export default {
     //图片上传
     uploadFilePromise(url) {
       return new Promise((resolve, reject) => {
+        // ➜ 上传开始
+        uni.showLoading({title: '上传中...', mask: true});
         let a = uni.uploadFile({
           url: baseUrl + "/resource/oss/upload",
           filePath: url,
@@ -382,6 +414,7 @@ export default {
             clientid: clientID,
           },
           success: (res) => {
+            uni.hideLoading(); // 上传成功关闭
             let result = JSON.parse(res.data)
             this.imageUrls.push(result.data.url);
             this.imageUrlsId.push(result.data.ossId)
@@ -391,6 +424,10 @@ export default {
             setTimeout(() => {
               resolve(result)
             }, 1000)
+          },
+          fail: (err) => {
+            uni.hideLoading(); // 上传失败也要关
+            reject(err);
           }
         });
       })
@@ -399,25 +436,32 @@ export default {
     previewImage(url) {
       uni.previewImage({
         current: url, // 当前要显示的图片url
-        urls: this.fileList.value.map(file => file.url), // 需要预览的图片url列表数组
+        urls: this.fileList.map(file => file.url), // 需要预览的图片url列表数组
       });
     },
 
     // 删除图片
     removeImage(index) {
-      this.fileList.value.splice(index, 1); // 从文件列表中移除对应的文件
+      this.fileList.splice(index, 1); // 从文件列表中移除对应的文件
     },
 
-    async submit(type) {
+    async submit() {
       this.loading = true;
       try {
         // 验证表单
         const valid = await this.$refs.form.validate();
         // const signature = await this.$refs.signature.validate();
-        console.log("表单验证：", valid)
         if (valid.applicantNum < 0) {
-          uni.showToast({
+          await uni.showToast({
             title: '申请数量必须大于或等于0',
+            icon: 'none'
+          });
+          return;
+        }
+        console.log(this.application.productNum)
+        if (valid.applicantNum > this.application.productNum) {
+          await uni.showToast({
+            title: '申请数量不得大于剩余可申请数量',
             icon: 'none'
           });
           return;
@@ -429,7 +473,7 @@ export default {
           });
           return;
         }
-        if (!this.application.applicantSignature){
+        if (!this.application.applicantSignature) {
           await uni.showToast({
             title: '请签名',
             icon: 'none'
@@ -440,48 +484,26 @@ export default {
         const submitData = {
           ...this.application
         };
-        if (type === 'draft') {
-          submitData.auditStatus = 'draft';
-        } else {
-          submitData.auditStatus = 'submit';
-        }
-        // 调用接口
-        let response;
-
-        if (this.application.applicantId) {
-          response = await updateAgentInfo(submitData);
-        } else {
-          response = await addAgentInfo(submitData);
-        }
-
-        const returnData = response.data
-        this.auditStatus = returnData.auditStatus;
-        this.applicantId = returnData.applicantId;
-        // 如果提交成功，可以跳转到其他页面或刷新当前页面
-        if (type === 'submit') {
-          // uni.navigateBack();
-          if ((returnData.auditStatus === 'draft' && (this.flowCode === '' || this.flowCode ===
-              null)) || this.type === 'add') {
-            this.submitFormData.flowCode = 'product';
-            submitFlow(returnData, this.submitFormData, this.submitFormData.flowCode);
-            return;
+        await addAgentInfo(submitData).then(res => {
+          if (res.code === 200) {
+            uni.showToast({
+              title: '提交成功',
+              icon: 'success'
+            });
+            // 如果不能，跳转到首页
+            uni.reLaunch({
+              url: `/${this.fromPageRoute}`
+            });
+          } else {
+            uni.showToast({
+              title: '提交失败',
+              icon: 'none'
+            });
           }
-          if (this.flowCode === '' || this.flowCode === null) {
-            this.submitFormData.flowCode = 'xx';
-          }
-          await handleStartWorkFlow(response.data, this.submitFormData, this.submitFormData
-              .flowCode);
-        } else {
-          uni.showToast({
-            title: '保存草稿成功',
-            icon: 'success'
-          });
-          uni.navigateBack();
-        }
+        })
       } catch (error) {
-        console.error(error);
-        uni.showToast({
-          title: "提交失败",
+        await uni.showToast({
+          title: '提交失败',
           icon: 'none'
         });
       } finally {
@@ -491,51 +513,19 @@ export default {
     },
 
     goBack() {
-      uni.navigateBack();
+      console.log(this.fromPageRoute);
+      // 判断是否可以从页面栈返回
+      if (getCurrentPages().length > 1) {
+        uni.navigateBack(); // 如果可以，直接返回
+      } else {
+        // 如果不能，使用 navigateTo 跳转到指定页面
+        uni.navigateTo({
+          url: `/${this.fromPageRoute}` // 使用 fromPageRoute
+        });
+      }
     },
   }
 }
-const submitFlow = (returnData, submitFormData, flowCode) => {
-  handleStartWorkFlow(returnData, submitFormData, flowCode);
-};
-const handleStartWorkFlow = async (data, submitFormData, flowCode) => {
-  try {
-    submitFormData.flowCode = flowCode;
-    submitFormData.businessId = data.applicantId;
-    const taskVariables = {
-      historySchemeId: data.historySchemeId,
-    };
-    submitFormData.variables = taskVariables;
-    const response = await startWorkFlow(submitFormData);
-    const returnData = response.data; // 获取返回的数据
-    await handleCompleteTask(returnData, taskVariables);
-  } catch (error) {
-    console.error(error);
-  }
-};
-
-const handleCompleteTask = async (returnData, taskVariables) => {
-  try {
-    const formCS = {
-      taskId: returnData.taskId,
-      variables: taskVariables,
-      messageType: ['1'],
-      flowCopyList: []
-    };
-    await completeTask(formCS);
-    await uni.showToast({
-      title: '操作成功',
-      icon: 'success'
-    });
-    await uni.navigateBack();
-  } catch (error) {
-    console.error(error);
-    uni.showToast({
-      title: '操作失败',
-      icon: 'none'
-    });
-  }
-};
 </script>
 
 <style scoped>
@@ -543,6 +533,10 @@ const handleCompleteTask = async (returnData, taskVariables) => {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+.text-muted {
+  color: #6c757d;
 }
 
 .image-box {

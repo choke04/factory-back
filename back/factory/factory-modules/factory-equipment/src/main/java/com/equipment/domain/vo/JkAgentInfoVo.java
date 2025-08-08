@@ -1,18 +1,17 @@
-package com.equipment.workflow.domain.vo;
+package com.equipment.domain.vo;
 
-import com.equipment.common.translation.constant.TransConstant;
-
-import java.math.BigDecimal;
-import java.util.Date;
-import com.equipment.common.translation.annotation.Translation;
-import com.equipment.workflow.domain.JkAgentInfo;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
+import com.equipment.common.translation.annotation.Translation;
+import com.equipment.common.translation.constant.TransConstant;
+import com.equipment.domain.JkAgentInfo;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.Date;
 
 
 /**
@@ -96,6 +95,31 @@ public class JkAgentInfoVo implements Serializable {
     private String auditStatus;
 
     /**
+     * 审核凭证
+     */
+    private Long auditOssId;
+
+    /**
+     * 申请凭证Url
+     */
+    private String auditOssUrl;
+
+    /**
+     * audit_user_id
+     */
+    @ExcelProperty(value = "审核人id")
+    private Long auditUserId;
+    /**
+     * 审核原因
+     */
+    private String auditReason;
+    /**
+     * audit_time
+     */
+    @ExcelProperty(value = "审核时间")
+    private Date auditTime;
+
+    /**
      * 订单id
      */
     @ExcelProperty(value = "订单id")
@@ -110,9 +134,9 @@ public class JkAgentInfoVo implements Serializable {
     private String applicantSignature;
 
     /**
-     * 物料号
+     * 物料编码
      * */
-    @ExcelProperty(value = "物料号")
+    @ExcelProperty(value = "物料编码")
     private String encode;
 
     /**

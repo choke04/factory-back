@@ -1,6 +1,7 @@
 package com.equipment.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.equipment.common.core.utils.MapstructUtils;
 import com.equipment.common.mybatis.core.page.TableDataInfo;
 import com.equipment.common.mybatis.core.page.PageQuery;
@@ -120,6 +121,13 @@ public class JkHistoryOrderInfoServiceImpl implements IJkHistoryOrderInfoService
         return baseMapper.updateById(update) > 0;
     }
 
+    @Override
+    public Boolean updateNum(Long historyId, Integer num) {
+        return baseMapper.update(new LambdaUpdateWrapper<JkHistoryOrderInfo>()
+            .eq(JkHistoryOrderInfo::getHistoryId,historyId)
+            .set(JkHistoryOrderInfo::getProductNum,num)) > 0;
+    }
+
     /**
      * 根据订单ID启用订单历史记录
      * @param orderId
@@ -172,5 +180,10 @@ public class JkHistoryOrderInfoServiceImpl implements IJkHistoryOrderInfoService
     @Override
     public JkHistoryOrderInfoVo queryOrderOne(Long orderId) {
         return baseMapper.selectOrderOne(orderId);
+    }
+
+    @Override
+    public JkHistoryOrderInfoVo queryNextHistory(Long orderId,Long historyId) {
+        return baseMapper.selectNextHistory(orderId,historyId);
     }
 }

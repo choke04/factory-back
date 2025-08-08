@@ -487,7 +487,8 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
      * @param user  用户对象
      * @param clear 清除已存在的关联数据
      */
-    private void insertUserRoleNoPermission(SysUserBo user, boolean clear) {
+    @Override
+    public void insertUserRoleNoPermission(SysUserBo user, boolean clear) {
         this.insertUserRoleNoPermission(user.getUserId(), user.getRoleIds(), clear);
     }
 
@@ -497,7 +498,8 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
      * @param user  用户对象
      * @param clear 清除已存在的关联数据
      */
-    private void insertUserPost(SysUserBo user, boolean clear) {
+    @Override
+    public void insertUserPost(SysUserBo user, boolean clear) {
         Long[] posts = user.getPostIds();
         if (ArrayUtil.isNotEmpty(posts)) {
             if (clear) {

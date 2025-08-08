@@ -8,6 +8,10 @@
           <view class="mt-3 list-item" v-for="(item, index) in schemeList" :key="index">
             <view class="content-item">
               <view class="texts flex">
+                <text class="text-grey1">物料编码：</text>
+                <text class="ml-2">{{ item.encode }}</text>
+              </view>
+              <view class="texts flex">
                 <text class="text-grey1">所属流程：</text>
                 <text class="ml-2">{{ item.schemeName }}</text>
               </view>
@@ -21,14 +25,20 @@
                 <text class="ml-2" v-if="!item.applicantAllNum">--</text>
               </view>
               <view class="texts flex">
+                <text class="text-grey1">可申请数量：</text>
+                <text class="ml-2" v-if="item.productNum">{{ item.productNum }} 件</text>
+                <text class="ml-2" v-if="!item.productNum">--</text>
+              </view>
+              <view class="texts flex">
                 <text class="text-grey1">订单数量：</text>
-                <text class="ml-2">{{ item.quantity }}</text>
+                <text class="ml-2">{{ item.quantity }} 件</text>
               </view>
             </view>
             <view class="slot-box u-flex-justify">
               <view class="button-group">
-                <button type="primary" size="small" icon="Edit" @click="submitAudit(item.historyId,item.schemeName,item.materialPrice)"
-                        class="button" v-if="item.applicantAllNum<=item.quantity">
+                <button type="primary" size="small" icon="Edit"
+                        @click="submitAudit(item.historyId,item.schemeName,item.materialPrice,item.productNum)"
+                        class="button" v-if="item.applicantAllNum < item.quantity">
                   申请
                 </button>
               </view>
@@ -69,7 +79,6 @@ export default {
       weight: null, // 用于存储weight
       price: null,
       schemeName: null,
-      type: 'add',
       loadMore: 'more',
       loadingType: 0,
       loading: false, // 是否正在加载
@@ -88,7 +97,7 @@ export default {
       const storedData = uni.getStorageSync('storedData');
       console.log("storedData", storedData)
       if (storedData) {
-        const {orderId, weight,price} = JSON.parse(storedData);
+        const {orderId, weight, price} = JSON.parse(storedData);
         this.orderId = orderId;
         this.weight = weight;
         this.price = price;
@@ -136,34 +145,40 @@ export default {
         }
       });
     },
-    submitAudit(historyId, schemeName,materialPrice) {
+    submitAudit(historyId, schemeName, materialPrice, productNum) {
+      // 获取当前页面的路由信息
+      const pages = getCurrentPages();
+      console.log(pages)
+      const currentPage = pages[pages.length - 1];
+      const fromPage = pages[pages.length - 2]; // 前一个页面
+      const fromPageRoute = 'pages/index'; // 默认跳转到首页
+
       // 假设orderId是当前页面的data中的一个变量
       const weight = this.weight;
       const price = materialPrice;
-      console.log(price)
-      const type = this.type;
+      // 存储数据到本地存储
       uni.setStorageSync('applicationData', JSON.stringify({
         historySchemeId: historyId,
         schemeName: schemeName,
+        productNum: productNum,
         weight: weight,
         price: price,
-        type: type
+        type: 'approval',
+        fromPageRoute: fromPageRoute, // 存储前一个页面的路由
       }));
       // 跳转到下一个页面，并传递orderId参数
       uni.navigateTo({
         url: '/pages/myOrder/application', // 替换为你的目标页面路径
-        events: {
-          // 如果需要在目标页面接收事件，可以在这里定义
-        },
         success: function (res) {
           // 通过eventChannel发送数据
           res.eventChannel.emit('orderIdData', {
-            businessId: '',
             historySchemeId: historyId,
             schemeName: schemeName,
+            productNum: productNum,
             weight: weight,
             price: price,
-            type: type
+            type: 'approval',
+            fromPageRoute: fromPageRoute, // 存储前一个页面的路由
           });
         }.bind(this),
         fail: function (err) {
@@ -287,7 +302,7 @@ export default {
           margin-top: 18rpx;
 
           .text-grey1 {
-            width: 22%;
+            width: 27%;
           }
 
           .link {
