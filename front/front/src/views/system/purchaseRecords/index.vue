@@ -38,13 +38,6 @@
 <!--        <el-table-column type="selection" width="55" align="center" />-->
 <!--        <el-table-column label="采购记录id" align="center" prop="purchaseRecordsId" v-if="true" />-->
 <!--        <el-table-column label="订单ID" align="center" prop="orderId" />-->
-        <el-table-column label="合同编号" align="center" prop="contractNumber" />
-        <el-table-column label="商品名称" align="center" prop="productName" />
-        <el-table-column label="采购公司" align="center" prop="companyName" />
-        <el-table-column label="数量" align="center" prop="quantity" />
-        <el-table-column label="单价" align="center" prop="unitPrice" />
-        <el-table-column label="总价" align="center" prop="price" />
-        <el-table-column label="是否入库" align="center" prop="flag" />
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template #default="scope">
             <el-tooltip content="入库" placement="top">
@@ -65,6 +58,14 @@
             </el-tooltip>
           </template>
         </el-table-column>
+        <el-table-column label="合同编号" align="center" prop="contractNumber" />
+        <el-table-column label="商品名称" align="center" prop="productName" />
+        <el-table-column label="采购公司" align="center" prop="companyName" />
+        <el-table-column label="数量" align="center" prop="quantity" />
+        <el-table-column label="单价" align="center" prop="unitPrice" />
+        <el-table-column label="总价" align="center" prop="price" />
+        <el-table-column label="是否入库" align="center" prop="flag" />
+
       </el-table>
 
       <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
