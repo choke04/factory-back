@@ -29,6 +29,17 @@ export const listMyAgentInfo = (query?: AgentInfoQuery): AxiosPromise<MyAgentInf
 }
 
 /**
+ * 查询我的待办所有任务
+ */
+export const listmyAuditInfo = (query?: AgentInfoQuery): AxiosPromise<MyAgentInfoVO[]> => {
+  return request({
+    url: '/system/agentInfo/myAudit',
+    method: 'get',
+    params: query
+  });
+}
+
+/**
  * 查询生产审核数据详细
  * @param applicantId
  */

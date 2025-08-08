@@ -701,7 +701,8 @@ const handleQuery = () => {
 const resetQuery = () => {
   dateRangeDeliveryTime.value = ['', ''];
   queryFormRef.value?.resetFields();
-  userSelectCount1.value = 0
+  userSelectCount1.value = 0;
+  selectUserIds1.value = []
   handleQuery();
 }
 

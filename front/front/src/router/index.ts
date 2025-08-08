@@ -178,34 +178,6 @@ export const dynamicRoutes: RouteRecordRaw[] = [
     ]
   },
   {
-    path: '/workflow/leaveEdit',
-    component: Layout,
-    hidden: true,
-    permissions: ['workflow:leave:edit'],
-    children: [
-      {
-        path: 'index',
-        component: () => import('@/views/workflow/leave/leaveEdit.vue'),
-        name: 'leaveEdit',
-        meta: { title: '请假申请', activeMenu: '/workflow/leave', noCache: true }
-      }
-    ]
-  },
-  {
-    path: '/system/agentEdit',
-    component: Layout,
-    hidden: true,
-    permissions: ['system:agentInfo:edit'],
-    children: [
-      {
-        path: 'index',
-        component: () => import('@/views/system/agentInfo/agentEdit.vue'),
-        name: 'agentEdit',
-        meta: { title: '生产申请', activeMenu: '/system/agentInfo', noCache: true }
-      }
-    ]
-  },
-  {
     path: '/workflow/design',
     component: Layout,
     hidden: true,

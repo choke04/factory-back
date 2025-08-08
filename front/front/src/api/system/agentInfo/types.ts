@@ -8,6 +8,22 @@ export interface AgentInfoVO {
    * 流程id
    */
   historySchemeId: string | number;
+  /**
+   * 合同编号
+   */
+  contractNumber?: string;
+  /**
+   * 产品名称
+   */
+  productName?: string;
+  /**
+   * 当前流程
+   */
+  schemeName?: string;
+  /**
+   * 案件流程
+   */
+  flowStatus?: string;
 
   /**
    * 申请数量
@@ -71,18 +87,10 @@ export interface AgentVO {
   applicantOssId: string | number;
 
   /**
-   * 申请凭证Url
-   */
-  applicantOssIdUrl: string;
-  /**
    * 申请凭证url
    */
   applicantOssUrl: string;
 
-  /**
-   * 申请凭证urlUrl
-   */
-  applicantOssUrlUrl: string;
   /**
    * 申请人id
    */
@@ -122,6 +130,19 @@ export interface AgentInfoForm extends BaseEntity {
    * 申请id
    */
   applicantId?: string | number;
+  /**
+   * 合同编号
+   */
+  contractNumber?: string;
+  /**
+   * 产品名称
+   */
+  productName?: string;
+  /**
+   * 状态
+   */
+  auditStatus?: string;
+  flowStatus?: string;
 
   /**
    * 流程id
@@ -130,7 +151,7 @@ export interface AgentInfoForm extends BaseEntity {
   /**
    * 流程名称
    */
-  historySchemeName?: string;
+  schemeName?: string;
   /**
    * 申请数量
    */
@@ -165,11 +186,6 @@ export interface AgentInfoForm extends BaseEntity {
    */
   applicantTime?: string;
 
-  /**
-   * 审核状态
-   */
-  auditStatus: string;
-
 }
 
 export interface AgentForm extends BaseEntity {
@@ -182,6 +198,18 @@ export interface AgentForm extends BaseEntity {
    * 流程id
    */
   historySchemeId?: string | number;
+  /**
+   * 合同编号
+   */
+  contractNumber?: string;
+  /**
+   * 产品名称
+   */
+  productName?: string;
+  /**
+   * 当前流程
+   */
+  schemeName?: string;
   /**
    * 流程名称
    */
@@ -265,10 +293,19 @@ export interface AgentInfoQuery extends PageQuery {
    */
   applicantTime?: string;
 
-    /**
-     * 日期范围参数
-     */
-    params?: any;
+  /**
+   * 日期范围参数
+   */
+  params?: any;
+  /**
+   * 审核状态
+   */
+  auditStatus?: string;
+  createByIds?: string[]; // 新增 createByIds 参数
+  /**
+   * 合同编号
+   */
+  contractNumber?: string;
 }
 
 
