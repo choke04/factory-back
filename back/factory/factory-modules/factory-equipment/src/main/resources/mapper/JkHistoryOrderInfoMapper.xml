@@ -54,7 +54,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                      jh.scheme_applicant,
                      jh.sort,
                      jh.scheme_name,
-                     COALESCE(jh.product_num, 0) - COALESCE(ja.applicant_all_num, 0) as product_num,
+                     COALESCE(jh.product_num, 0) as product_num,
                      COALESCE(ja.applicant_all_num, 0) as applicant_all_num,
                      jo.quantity,
                      jo.encode,
