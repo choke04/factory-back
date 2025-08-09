@@ -14,9 +14,11 @@ import com.equipment.common.mybatis.core.page.TableDataInfo;
 import com.equipment.common.web.core.BaseController;
 import com.equipment.domain.bo.JkAgentInfoBo;
 import com.equipment.domain.vo.JkAgentInfoVo;
+import com.equipment.domain.vo.JkHistoryOrderInfoVo;
 import com.equipment.domain.vo.JkMyAgentInfoExportVo;
 import com.equipment.domain.vo.JkMyAgentInfoVo;
 import com.equipment.service.IJkAgentInfoService;
+import com.equipment.service.IJkHistoryOrderInfoService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -40,6 +42,7 @@ import java.util.List;
 public class JkAgentInfoController extends BaseController {
 
     private final IJkAgentInfoService jkAgentInfoService;
+    private final IJkHistoryOrderInfoService jkHistoryOrderInfoService;
 
     /**
      * 查询生产审核数据列表
@@ -84,7 +87,13 @@ public class JkAgentInfoController extends BaseController {
         //审核数量必须大于0
         if (bo.getApplicantNum() <= 0)
             throw new RuntimeException("审核数量必须大于0");
-        return toAjax(jkAgentInfoService.insertByBo(bo));
+        //根据历史订单id查询历史订单的剩余可申请数量
+        JkHistoryOrderInfoVo jkHistoryOrderInfoVoCurrent = jkHistoryOrderInfoService.queryById(bo.getHistorySchemeId());
+        if (jkHistoryOrderInfoVoCurrent.getProductNum() > 0 && jkHistoryOrderInfoVoCurrent.getProductNum() >= bo.getApplicantNum()) {
+            return toAjax(jkAgentInfoService.insertByBo(bo));
+        }else {
+            throw new RuntimeException("申请数量不能大于剩余可申请数量，请刷新后再试");
+        }
     }
 
     /**
