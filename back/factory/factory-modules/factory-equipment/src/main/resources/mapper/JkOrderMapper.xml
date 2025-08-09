@@ -65,7 +65,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                   FROM jk_history_order_info jh
                                   WHERE del_flag = '0'
                                     AND is_enable = '1'
-                                    AND product_num != 0
+                                    AND product_num > 0
                                     AND #{userId} = ANY (scheme_applicant)
                                   GROUP BY order_id) jh ON jh.order_id = jo.order_id
                        LEFT JOIN jk_product jp ON jp.product_id = jo.production_type
