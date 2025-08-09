@@ -146,7 +146,7 @@ export default {
         const {
           applicantNum,
           historySchemeId,
-          historySchemeName: schemeName,   // 把 historySchemeName 重命名为 schemeName
+          schemeName,   // 把 historySchemeName 重命名为 schemeName
           weight,
           price,
           applicantOssId,
@@ -158,7 +158,7 @@ export default {
         // 存储到本地（可选）
         uni.setStorageSync('applicationData', JSON.stringify({
           ...data,
-          schemeName: data.historySchemeName,
+          schemeName: data.schemeName,
           fromPageRoute: fromPageRoute, // 存储前一个页面的路由
           type: 'view',
         }));
