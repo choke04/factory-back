@@ -248,7 +248,15 @@ export default {
     },
     // 删除图片
     removeImage(index) {
-      this.fileList.value.splice(index, 1); // 从文件列表中移除对应的文件
+      // 从 fileList 中移除对应的文件
+      this.fileList.splice(index, 1);
+      // 从 imageUrls 和 imageUrlsId 中移除对应的 URL 和 ID
+      this.imageUrls.splice(index, 1);
+      this.imageUrlsId.splice(index, 1);
+      // 重新生成 applicantOssId 和 applicantOssUrl
+      this.fromAudit.auditOssId = this.imageUrlsId.join(',');
+      this.fromAudit.auditOssUrl = this.imageUrls.join(',');
+      this.$forceUpdate(); // 强制更新视图
     },
     handleOpen() {
       if (!this.fromAudit.auditOssId) {

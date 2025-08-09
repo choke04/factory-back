@@ -59,15 +59,22 @@
           </template>
         </view>
         <view>
-          <jushi-signature base64 @change="signatureChange"
-                           v-if="mode!=='approval' && !signatureStatus"></jushi-signature>
+          <view class="" style="margin-top: 20rpx;" v-if="mode==='approval' && !signatureStatus">
+            <jushi-signature base64 @change="signatureChange" v-if="!this.user.signature"></jushi-signature>
+            <view class="" style="margin-top: 20rpx;" v-else>
+              <text class="text">使用的签名</text>
+              <view class="preview">
+                <image :src="this.user.signature" mode="" style="width: 100%;"></image>
+              </view>
+              <view class="btn-view">
+                <view class="clear" @click="clear()" v-if="mode==='approval'">重签</view>
+              </view>
+            </view>
+          </view>
           <view class="" style="margin-top: 20rpx;" v-if="signatureStatus">
             <text class="text">申请人签名</text>
             <view class="preview">
               <image :src="this.application.applicantSignature" mode="" style="width: 100%;" required></image>
-            </view>
-            <view class="btn-view">
-              <view class="clear" @click="clear()" v-if="mode==='approval'">重签</view>
             </view>
           </view>
         </view>
@@ -180,6 +187,7 @@ export default {
       auditOssList: [],
       imageUrls: [],
       imageUrlsId: [],
+      userSignature: '', // 用户签名
       user: {
         id: "",
         signature: "",
@@ -281,14 +289,14 @@ export default {
   },
   methods: {
     clear() { //重签
-      this.application.applicantSignature = ''
+      this.user.signature = ''
     },
     //先查询用户信息
     getUser() {
       getUserProfile().then(response => {
         this.user = response.data.user
         if (response.data.user.signature != null) {
-          this.application.applicantSignature = response.data.user.signature
+          this.user.signature = response.data.user.signature
         }
       })
     },
@@ -442,12 +450,21 @@ export default {
 
     // 删除图片
     removeImage(index) {
-      this.fileList.splice(index, 1); // 从文件列表中移除对应的文件
+      // 从 fileList 中移除对应的文件
+      this.fileList.splice(index, 1);
+      // 从 imageUrls 和 imageUrlsId 中移除对应的 URL 和 ID
+      this.imageUrls.splice(index, 1);
+      this.imageUrlsId.splice(index, 1);
+      // 重新生成 applicantOssId 和 applicantOssUrl
+      this.application.applicantOssId = this.imageUrlsId.join(',');
+      this.application.applicantOssUrl = this.imageUrls.join(',');
+      this.$forceUpdate(); // 强制更新视图
     },
 
     async submit() {
       this.loading = true;
       try {
+        this.application.applicantSignature = this.user.signature;
         // 验证表单
         const valid = await this.$refs.form.validate();
         // const signature = await this.$refs.signature.validate();
