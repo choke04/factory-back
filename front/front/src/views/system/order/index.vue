@@ -126,7 +126,7 @@
                          v-hasPermi="['system:order:edit']"></el-button>
             </el-tooltip>
             <el-tooltip content="审核" placement="top">
-              <el-button link v-if="shouldShowButton(scope.row)" type="primary" icon="Warning" @click="handleAudit(scope.row)"
+              <el-button link v-if="shouldShowButton2(scope.row)" type="primary" icon="Warning" @click="handleAudit(scope.row)"
                          v-hasPermi="['system:order:edit']"></el-button>
             </el-tooltip>
             <el-tooltip content="删除" placement="top">
@@ -232,14 +232,14 @@
         </template>
         </el-table-column>
 
-        <el-table-column label="图纸名称" align="center" prop="encode">
+        <el-table-column label="图纸名称" align="center" prop="drawingName">
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
               {{ (scope.row.drawingName) }}
             </span>
           </template>
         </el-table-column>
-        <el-table-column label="图纸版本" align="center" prop="encode">
+        <el-table-column label="图纸版本" align="center" prop="drawingVersion">
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
               {{ (scope.row.drawingVersion) }}
@@ -853,13 +853,20 @@ const options = [
   {value: '审核不通过', label: '不通过'},
 ];
 
+const userStore = useUserStore();
+const userId = ref(userStore.userId);
 // 判断是否显示按钮的逻辑
 const shouldShowButton = (row?: OrderVO) => {
   // 仅当订单状态为 "待审核"
   return row.orderStatus === 1||row.orderStatus === 9;
 };
+const shouldShowButton2 = (row?: OrderVO) => {
+  // 仅当订单状态为 "待审核"
+  return (row.orderStatus === 1||row.orderStatus === 9) && row.reviewerId.includes(userId.value.toString());
+};
 
 import { globalHeaders } from '@/utils/request';
+import useUserStore from '@/store/modules/user';
 
 /*** 导入参数 */
 const upload = reactive<ImportOption>({
