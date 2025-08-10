@@ -202,11 +202,11 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
                                     .set(JkProductWarehouse::getInventoryQuantity, inventoryQuantity));
                             }
                             //修改订单状态为已入库
-                            jkOrderBo.setOrderId(jkHistoryOrderInfoVo.getOrderId());
                             jkOrderBo.setOrderStatus(5L);
-                            jkOrderService.updateByBo(jkOrderBo);
                         }
                     }
+                    //更新案件状态
+                    jkOrderService.updateByBo(jkOrderBo);
                 }
 
                 /**
