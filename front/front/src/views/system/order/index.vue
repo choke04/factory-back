@@ -115,7 +115,7 @@
 
       <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="操作" align="center" width="150">
+        <el-table-column label="操作" align="center" width="180">
           <template #default="scope">
             <el-tooltip content="生产详情" placement="top">
               <el-button link type="primary" icon="View" @click="handleView(scope.row)"
@@ -302,7 +302,22 @@
             </span>
         </template>
         </el-table-column>
-        <!-- <el-table-column label="附件_url" align="center" prop="attachmentUrl" /> -->
+
+        <el-table-column label="加急状态" align="center" prop="flag" width="100">
+          <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ (scope.row.flag) }}
+            </span>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="加急时间" align="center" prop="flagTime" >
+          <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ parseTime(scope.row.flagTime, '{y}-{m}-{d}') }}
+            </span>
+          </template>
+        </el-table-column>
 
       </el-table>
 
@@ -940,7 +955,7 @@ const shouldShowButton2 = (row?: OrderVO) => {
 };
 const shouldShowButton3 = (row?: OrderVO) => {
   // 仅当订单，未加急过
-  return row.flag === "" || row.flag === undefined || row.flagTime === "" || row.flagTime === undefined;
+  return row.flag === "" || row.flag === null || row.flagTime === "" || row.flagTime === null;
 };
 
 import { globalHeaders } from '@/utils/request';

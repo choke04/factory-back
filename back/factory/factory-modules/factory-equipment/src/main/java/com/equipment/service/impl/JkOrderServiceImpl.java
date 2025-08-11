@@ -120,6 +120,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
         if(orderAsc){
 //            lqw.orderByAsc(JkOrder::getOrderId);
             lqw.orderByDesc(JkOrder::getDeliveryTime);
+            lqw.orderByDesc(JkOrder::getFlagTime);
         }
         lqw.like(StringUtils.isNotBlank(bo.getContractNumber()), JkOrder::getContractNumber, bo.getContractNumber());
         lqw.like(StringUtils.isNotBlank(bo.getProductName()), JkOrder::getProductName, bo.getProductName());
@@ -158,7 +159,6 @@ public class JkOrderServiceImpl implements IJkOrderService {
             lqw.like(StringUtils.isNotBlank(bo.getHandlerId()), JkOrder::getHandlerId, bo.getHandlerId());
             lqw.like(StringUtils.isNotBlank(bo.getReviewerId()), JkOrder::getReviewerId, bo.getReviewerId());
         }
-        lqw.orderByDesc(JkOrder::getFlagTime);
         return lqw;
     }
 
