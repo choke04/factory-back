@@ -110,6 +110,7 @@ public class JkOrderController extends BaseController {
             bo.setRawMaterials(vo.getRawMaterials());
             bo.setWeight(vo.getWeight());
             bo.setQuantity(vo.getQuantity());
+            bo.setLine(vo.getLine());
 
             if(jkOrderService.insertByBo(bo)){
                 count++;

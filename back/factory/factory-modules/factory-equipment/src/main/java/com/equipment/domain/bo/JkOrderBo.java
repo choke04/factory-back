@@ -156,5 +156,11 @@ public class JkOrderBo extends BaseEntity {
      */
     private BigDecimal shipmentsPrice;
 
+    /**
+     * 行号
+     */
+    @ExcelProperty(value = "行号")
+    private long line;
+
 
 }

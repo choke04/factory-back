@@ -155,4 +155,9 @@ public class JkOrder extends BaseEntity {
      * 发货单价
      */
     private BigDecimal shipmentsPrice;
+
+    /**
+     * 行号
+     */
+    private long line;
 }
