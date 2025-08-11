@@ -121,6 +121,16 @@ export interface OrderVO {
    */
   attachmentUrl: string;
 
+  /**
+   * 是否加急
+   */
+  flag?: string;
+
+  /**
+   * 加急时间
+   */
+  flagTime?: string;
+
 }
 
 export interface OrderForm extends BaseEntity {
@@ -240,6 +250,15 @@ export interface OrderForm extends BaseEntity {
   attachmentUrl?: string;
   drawingName?: string;
   drawingVersion?: string;
+  /**
+   * 是否加急
+   */
+  flag?: string;
+
+  /**
+   * 加急时间
+   */
+  flagTime?: string;
 
 }
 
@@ -343,6 +362,15 @@ export interface OrderQuery extends PageQuery {
      * 日期范围参数
      */
     params?: any;
+  /**
+   * 是否加急
+   */
+  flag?: string;
+
+  /**
+   * 加急时间
+   */
+  flagTime?: string;
 }
 
 

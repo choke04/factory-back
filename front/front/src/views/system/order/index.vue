@@ -129,6 +129,10 @@
               <el-button link v-if="shouldShowButton2(scope.row)" type="primary" icon="Warning" @click="handleAudit(scope.row)"
                          v-hasPermi="['system:order:edit']"></el-button>
             </el-tooltip>
+            <el-tooltip content="订单加急" placement="top">
+              <el-button link v-if="shouldShowButton3(scope.row)" type="primary" icon="Plus" @click="handleAudit2(scope.row)"
+                         v-hasPermi="['system:order:edit']"></el-button>
+            </el-tooltip>
             <el-tooltip content="删除" placement="top">
               <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
                          v-hasPermi="['system:order:remove']"></el-button>
@@ -503,6 +507,38 @@
       </template>
     </el-dialog>
 
+    <!--加急订单-->
+    <el-dialog :title="dialog3.title" v-model="dialog3.visible" width="500px" append-to-body>
+      <el-form ref="orderFormRef" :model="form" :rules="rules" label-width="80px">
+        <el-form-item label="加急时间" prop="flagTime">
+          <el-date-picker clearable
+                          v-model="form.flagTime"
+                          type="datetime"
+                          value-format="YYYY-MM-DD HH:mm:ss"
+                          placeholder="请选择加急时间"
+          >
+          </el-date-picker>
+        </el-form-item>
+        <el-form-item label="加急状态" prop="flag">
+          <el-select v-model="form.flag" placeholder="请选择">
+            <el-option
+              v-for="item in options2"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button :loading="buttonLoading" type="primary" @click="submitForm">确 定</el-button>
+          <el-button @click="cancel">取 消</el-button>
+        </div>
+      </template>
+    </el-dialog>
+
+
 
 
   </div>
@@ -581,6 +617,10 @@ const dialog = reactive<DialogOption>({
 });
 
 const dialog2 = reactive<DialogOption>({
+  visible: false,
+  title: ''
+});
+const dialog3 = reactive<DialogOption>({
   visible: false,
   title: ''
 });
@@ -670,19 +710,20 @@ const getList = async () => {
   loading.value = false;
 }
 
-/** 查询俊凯-订单详细 */
-const getOrderInfo = async (row: OrderVO) => {
-  const res = await getOrder(row.orderId);
-  Object.assign(form.value, res.data);
-  dialog2.visible = true;
-  dialog2.title = "订单详情";
-}
+// /** 查询俊凯-订单详细 */
+// const getOrderInfo = async (row: OrderVO) => {
+//   const res = await getOrder(row.orderId);
+//   Object.assign(form.value, res.data);
+//   dialog2.visible = true;
+//   dialog2.title = "订单详情";
+// }
 
 /** 取消按钮 */
 const cancel = () => {
   reset();
   dialog.visible = false;
   dialog2.visible = false;
+  dialog3.visible = false;
 }
 
 /** 表单重置 */
@@ -752,6 +793,16 @@ const handleAudit = async (row?: OrderVO) => {
   dialog2.title = "审核订单";
 }
 
+/** 加急按钮操作 */
+const handleAudit2 = async (row?: OrderVO) => {
+  reset();
+  const _orderId = row?.orderId || ids.value[0]
+  const res = await getOrder(_orderId);
+  Object.assign(form.value, res.data);
+  dialog3.visible = true;
+  dialog3.title = "订单加急";
+}
+
 /**
  * 查看详情按钮操作
  */
@@ -780,12 +831,29 @@ const submitForm = () => {
       proxy?.$modal.msgSuccess("操作成功");
       dialog.visible = false;
       dialog2.visible = false;
+      dialog3.visible = false;
       userSelectCount2.value = 0;
       userSelectCount3.value = 0;
       await getList();
     }
   });
 }
+
+
+// /** 提交按钮 */
+// const submitForm2 = () => {
+//   orderFormRef.value?.validate(async (valid: boolean) => {
+//     if (valid) {
+//       buttonLoading.value = true;
+//       form.value.orderStatus = 8;
+//       console.log(form.value);
+//       await updateOrder(form.value).finally(() => buttonLoading.value = false);
+//       proxy?.$modal.msgSuccess("操作成功");
+//       dialog.visible = false;
+//       await getList();
+//     }
+//   });
+// }
 
 /** 删除按钮操作 */
 const handleDelete = async (row?: OrderVO) => {
@@ -853,6 +921,12 @@ const options = [
   {value: '审核不通过', label: '不通过'},
 ];
 
+// 定义加急选项列表
+const options2 = [
+  {value: '加急', label: '加急'},
+  {value: '非常加急', label: '非常加急'},
+];
+
 const userStore = useUserStore();
 const userId = ref(userStore.userId);
 // 判断是否显示按钮的逻辑
@@ -863,6 +937,10 @@ const shouldShowButton = (row?: OrderVO) => {
 const shouldShowButton2 = (row?: OrderVO) => {
   // 仅当订单状态为 "待审核"
   return (row.orderStatus === 1||row.orderStatus === 9) && row.reviewerId.includes(userId.value.toString());
+};
+const shouldShowButton3 = (row?: OrderVO) => {
+  // 仅当订单，未加急过
+  return row.flag === "" || row.flag === undefined || row.flagTime === "" || row.flagTime === undefined;
 };
 
 import { globalHeaders } from '@/utils/request';
