@@ -160,4 +160,14 @@ public class JkOrder extends BaseEntity {
      * 行号
      */
     private long line;
+
+    /**
+     * 加急
+     */
+    private String flag;
+    /**
+     * 加急时间
+     */
+    private Date flagTime;
+
 }

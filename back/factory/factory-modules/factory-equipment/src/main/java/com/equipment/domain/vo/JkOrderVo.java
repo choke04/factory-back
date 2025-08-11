@@ -203,5 +203,13 @@ public class JkOrderVo implements Serializable {
      */
     private BigDecimal shipmentsPrice;
 
+    /**
+     * 加急
+     */
+    private String flag;
+    /**
+     * 加急时间
+     */
+    private Date flagTime;
 
 }
