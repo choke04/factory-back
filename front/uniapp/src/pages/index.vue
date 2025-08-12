@@ -23,16 +23,28 @@
                 <text class="text-grey1">物料编码：</text>
                 <text class="ml-2">{{ item.encode }}</text>
               </view>
-<!--              <view class="texts flex">-->
-<!--                <text class="text-grey1">附件地址：</text>-->
-<!--                <text class="link" v-for="(attachmentUrl, index1) in item.attachmentUrlList" :key="index1" v-if="item.attachmentUrlList" @click="openLink(attachmentUrl)">查看附件{{ index1+1 }}-->
-<!--                  <text v-if="index1 < item.attachmentUrlList.length - 1">、</text>-->
-<!--                </text>-->
-<!--                <text class="ml-2" v-if="!item.attachmentUrlList">无附件</text>-->
-<!--              </view>-->
+              <view class="texts flex">
+                <text class="text-grey1">附件地址：</text>
+                <text class="link" v-for="(attachmentUrl, index1) in item.attachmentUrlList" :key="index1"
+                      v-if="item.attachmentUrlList" @click="openLink(attachmentUrl)">查看附件{{ index1 + 1 }}
+                  <text v-if="index1 < item.attachmentUrlList.length - 1">、</text>
+                </text>
+                <text class="ml-2" v-if="!item.attachmentUrlList">无附件</text>
+              </view>
               <view class="texts flex">
                 <text class="text-grey1">订单数量：</text>
                 <text class="ml-2">{{ item.quantity }}</text>
+              </view>
+              <view class="texts flex">
+                <text class="text-grey1">订单状态：</text>
+                <text class="ml-2"
+                      :class="{'text-medium-priority': item.flag === '加急','text-high-priority': item.flag === '非常加急'}">
+                  {{ item.flag === undefined ? item.flag : '--' }}
+                </text>
+              </view>
+              <view class="texts flex" v-if="item.flag !== undefined">
+                <text class="text-grey1">加急时间：</text>
+                <text class="ml-2">{{ item.flagTime }}</text>
               </view>
               <view class="texts flex">
                 <text class="text-grey1">当前流程：</text>
@@ -66,7 +78,7 @@ import index from "vuex";
 
 export default {
   computed: {
-    loadAndMore(){
+    loadAndMore() {
       return this.loadMore
     },
     index() {
@@ -83,7 +95,7 @@ export default {
       current: 1, // 当前加载的页码
       loadMore: 'more',
       loadingType: 0,
-      pageLoading:true, // 页面加载
+      pageLoading: true, // 页面加载
       loading: false, // 是否正在加载
     };
   },
@@ -117,7 +129,7 @@ export default {
       //支持预览的文件类型
       //微信小程序
       let fileType = ['doc', 'xls', 'ppt', 'pdf', 'docx', 'xlsx', 'pptx'];
-      if(!fileType.includes(typeName)) {
+      if (!fileType.includes(typeName)) {
         return uni.showToast({
           title: '不支持预览当前文件类型',
           icon: 'none'
@@ -177,7 +189,7 @@ export default {
           if (this.orderList.length === response.total) { // 没有数据
             this.loadingType = 2
             this.loadMore = 'noMore'; // 关闭加载动画
-          }else {
+          } else {
             this.loadingType = 0 // 将loadingType归0重置
             this.loadMore = 'more'; // 还有更多数据
           }
@@ -219,6 +231,15 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+
+.text-high-priority {
+  color: red; /* 非常加急（第二级）使用橙色 */
+}
+
+.text-medium-priority {
+  color: orange; /* 加急（第一级）使用红色 */
+}
+
 //按钮样式
 .slot-box {
   display: flex;
