@@ -66,7 +66,7 @@ public class JkProductSchemeController extends BaseController {
     /**
      * 获取导入模板
      */
-    @SaCheckPermission("system:material:export")
+    @SaCheckPermission("system:productScheme:export")
     @PostMapping("/importTemplate")
     public void importTemplate(HttpServletResponse response) {
         ExcelUtil.exportExcel(new ArrayList<>(), "生产流程", JkProductSchemeVo.class, response);
@@ -77,7 +77,7 @@ public class JkProductSchemeController extends BaseController {
      *
      * @param file 导入文件
      */
-    @SaCheckPermission("system:order:export")
+    @SaCheckPermission("system:productScheme:export")
     @PostMapping(value = "/importData", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public R<Void> importData(@RequestPart("file") MultipartFile file) throws Exception {
         List<JkProductSchemeImportVo> result = ExcelUtil.importExcel(file.getInputStream(), JkProductSchemeImportVo.class);
