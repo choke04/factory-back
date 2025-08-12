@@ -8,6 +8,7 @@ import com.equipment.common.mybatis.core.page.PageQuery;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.equipment.service.IJkProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.equipment.domain.bo.JkProductSchemeBo;
@@ -33,6 +34,7 @@ import java.util.stream.Collectors;
 public class JkProductSchemeServiceImpl implements IJkProductSchemeService {
 
     private final JkProductSchemeMapper baseMapper;
+    private final IJkProductService jkProductService;
 
     /**
      * 查询产品生产流程
@@ -42,7 +44,9 @@ public class JkProductSchemeServiceImpl implements IJkProductSchemeService {
      */
     @Override
     public JkProductSchemeVo queryById(Long schemeId){
-        return baseMapper.selectVoById(schemeId);
+        JkProductSchemeVo jkProductSchemeVo = baseMapper.selectVoById(schemeId);
+        jkProductSchemeVo.setProductName(jkProductService.queryById(jkProductSchemeVo.getProductId()).getProductName());
+        return jkProductSchemeVo;
     }
 
     /**

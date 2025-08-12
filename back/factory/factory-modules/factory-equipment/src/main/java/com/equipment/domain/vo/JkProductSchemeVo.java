@@ -37,19 +37,19 @@ public class JkProductSchemeVo implements Serializable {
     /**
      * 流程名称
      */
-    @ExcelProperty(value = "流程名称")
+    @ExcelProperty(value = "流程名称" , order = 2)
     private String schemeName;
 
     /**
      * 流程工序
      */
-    @ExcelProperty(value = "流程工序")
+    @ExcelProperty(value = "流程工序" , order = 3)
     private Integer sort;
 
     /**
      * 流程所属产品
      */
-    @ExcelProperty(value = "流程所属产品")
+    @ExcelProperty(value = "产品名称" , order = 1)
     private String productName;
     private Long productId;
 

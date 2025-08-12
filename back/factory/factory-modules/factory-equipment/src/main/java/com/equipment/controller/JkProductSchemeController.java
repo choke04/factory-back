@@ -1,11 +1,17 @@
 package com.equipment.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import com.equipment.domain.bo.JkOrderBo;
+import com.equipment.domain.bo.JkProductBo;
+import com.equipment.domain.vo.*;
+import com.equipment.service.IJkProductService;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
 import com.equipment.common.idempotent.annotation.RepeatSubmit;
@@ -17,10 +23,10 @@ import com.equipment.common.core.validate.AddGroup;
 import com.equipment.common.core.validate.EditGroup;
 import com.equipment.common.log.enums.BusinessType;
 import com.equipment.common.excel.utils.ExcelUtil;
-import com.equipment.domain.vo.JkProductSchemeVo;
 import com.equipment.domain.bo.JkProductSchemeBo;
 import com.equipment.service.IJkProductSchemeService;
 import com.equipment.common.mybatis.core.page.TableDataInfo;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 产品生产流程
@@ -35,6 +41,7 @@ import com.equipment.common.mybatis.core.page.TableDataInfo;
 public class JkProductSchemeController extends BaseController {
 
     private final IJkProductSchemeService jkProductSchemeService;
+    private final IJkProductService jkProductService;
 
     /**
      * 查询产品生产流程列表
@@ -57,6 +64,42 @@ public class JkProductSchemeController extends BaseController {
     }
 
     /**
+     * 获取导入模板
+     */
+    @SaCheckPermission("system:material:export")
+    @PostMapping("/importTemplate")
+    public void importTemplate(HttpServletResponse response) {
+        ExcelUtil.exportExcel(new ArrayList<>(), "生产流程", JkProductSchemeVo.class, response);
+    }
+
+    /**
+     * 导入数据
+     *
+     * @param file 导入文件
+     */
+    @SaCheckPermission("system:order:export")
+    @PostMapping(value = "/importData", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public R<Void> importData(@RequestPart("file") MultipartFile file) throws Exception {
+        List<JkProductSchemeImportVo> result = ExcelUtil.importExcel(file.getInputStream(), JkProductSchemeImportVo.class);
+        int count = 0;
+        for (JkProductSchemeImportVo vo : result) {
+            JkProductSchemeBo bo = new JkProductSchemeBo();
+            //根据产品名称查询产品id
+            JkProductBo productBo = new JkProductBo();
+            productBo.setProductName(vo.getProductName());
+            List<JkProductVo> jkProductVos = jkProductService.queryList(productBo);
+            JkProductVo jkProductVo = jkProductVos.get(0);
+            bo.setProductId(jkProductVo.getProductId());
+            bo.setSchemeName(vo.getSchemeName());
+            bo.setSort(vo.getSort());
+            if (jkProductSchemeService.insertByBo(bo)) {
+                count++;
+            }
+        }
+        return R.ok("成功导入【" + count + "】条生产流程！！");
+    }
+
+    /**
      * 获取产品生产流程详细信息
      *
      * @param schemeId 主键
@@ -64,7 +107,7 @@ public class JkProductSchemeController extends BaseController {
     @SaCheckPermission("system:productScheme:query")
     @GetMapping("/{schemeId}")
     public R<JkProductSchemeVo> getInfo(@NotNull(message = "主键不能为空")
-                                     @PathVariable Long schemeId) {
+                                        @PathVariable Long schemeId) {
         return R.ok(jkProductSchemeService.queryById(schemeId));
     }
 
