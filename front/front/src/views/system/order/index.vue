@@ -547,7 +547,7 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button :loading="buttonLoading" type="primary" @click="submitForm">确 定</el-button>
+          <el-button :loading="buttonLoading" type="primary" @click="submitForm2">确 定</el-button>
           <el-button @click="cancel">取 消</el-button>
         </div>
       </template>
@@ -843,6 +843,23 @@ const submitForm = () => {
       } else {
         await addOrder(form.value).finally(() => buttonLoading.value = false);
       }
+      proxy?.$modal.msgSuccess("操作成功");
+      dialog.visible = false;
+      dialog2.visible = false;
+      dialog3.visible = false;
+      userSelectCount2.value = 0;
+      userSelectCount3.value = 0;
+      await getList();
+    }
+  });
+}
+
+/** 提交按钮 */
+const submitForm2 = () => {
+  orderFormRef.value?.validate(async (valid: boolean) => {
+    if (valid) {
+      buttonLoading.value = true;
+      await updateOrder(form.value).finally(() => buttonLoading.value = false);
       proxy?.$modal.msgSuccess("操作成功");
       dialog.visible = false;
       dialog2.visible = false;
