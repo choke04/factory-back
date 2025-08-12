@@ -39,7 +39,7 @@
                 <text class="text-grey1">订单状态：</text>
                 <text class="ml-2"
                       :class="{'text-medium-priority': item.flag === '加急','text-high-priority': item.flag === '非常加急'}">
-                  {{ item.flag === undefined ? item.flag : '--' }}
+                  {{ item.flag !== undefined ? item.flag : '--' }}
                 </text>
               </view>
               <view class="texts flex" v-if="item.flag !== undefined">
