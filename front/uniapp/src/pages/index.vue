@@ -44,7 +44,7 @@
               </view>
               <view class="texts flex" v-if="item.flag !== undefined">
                 <text class="text-grey1">加急时间：</text>
-                <text class="ml-2">{{ item.flagTime }}</text>
+                <text class="ml-2">{{ item.flagTime ? parseTime(item.flagTime, '{y}-{m}-{d}') : '--' }}</text>
               </view>
               <view class="texts flex">
                 <text class="text-grey1">当前流程：</text>
@@ -75,6 +75,7 @@
 import {getMyOrderList} from "@/api/myOrder/myOrder";
 import modal from "@/plugins/modal";
 import index from "vuex";
+import {parseTime} from "@/utils/ruoyi";
 
 export default {
   computed: {
@@ -121,6 +122,7 @@ export default {
     }, 1200);
   },
   methods: {
+    parseTime,
     // 打开链接
     openLink(url) {
       //截取url最后一个.后的数据作为类型名称
