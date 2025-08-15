@@ -83,7 +83,6 @@ public class JkHistoryOrderInfoServiceImpl implements IJkHistoryOrderInfoService
     private LambdaQueryWrapper<JkHistoryOrderInfo> buildQueryWrapper(JkHistoryOrderInfoBo bo) {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<JkHistoryOrderInfo> lqw = Wrappers.lambdaQuery();
-        lqw.orderByAsc(JkHistoryOrderInfo::getHistoryId);
         lqw.eq(bo.getOrderId() != null, JkHistoryOrderInfo::getOrderId, bo.getOrderId());
         lqw.eq(bo.getIsEnable() != null, JkHistoryOrderInfo::getIsEnable, bo.getIsEnable());
         lqw.eq(bo.getSchemeId() != null, JkHistoryOrderInfo::getSchemeId, bo.getSchemeId());
