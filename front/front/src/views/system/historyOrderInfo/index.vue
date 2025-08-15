@@ -4,6 +4,9 @@
       <template #header>
         <el-row :gutter="10" class="mb8">
           <el-col :span="1.5">
+            <el-button type="primary" plain icon="Plus" @click="handleAdd" v-hasPermi="['system:historyOrderInfo:add']">新增</el-button>
+          </el-col>
+          <el-col :span="1.5">
             <el-button type="success" plain icon="Edit" :disabled="single" @click="handleUpdate()" v-hasPermi="['system:historyOrderInfo:edit']">修改</el-button>
           </el-col>
           <el-col :span="1.5">
@@ -213,6 +216,8 @@ const submitForm = () => {
       if (form.value.historyId) {
         await updateHistoryOrderInfo(form.value).finally(() =>  buttonLoading.value = false);
       } else {
+        //赋值 orderId
+        form.value.orderId = queryParams.value.orderId;
         await addHistoryOrderInfo(form.value).finally(() =>  buttonLoading.value = false);
       }
       proxy?.$modal.msgSuccess("操作成功");

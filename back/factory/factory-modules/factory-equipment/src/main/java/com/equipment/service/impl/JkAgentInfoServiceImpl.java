@@ -176,8 +176,10 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
                     jkHistoryOrderInfoService.updateNum(jkHistoryOrderInfoVoCurrent.getHistoryId(), endNum);
                     //下一流程增加数据
                     JkHistoryOrderInfoVo jkHistoryOrderInfoVoNext = jkHistoryOrderInfoService.queryNextHistory(jkHistoryOrderInfoVoCurrent.getOrderId(),jkHistoryOrderInfoVoCurrent.getHistoryId());
-                    int nextNum = jkHistoryOrderInfoVoNext.getProductNum().intValue() + add.getApplicantNum();
-                    jkHistoryOrderInfoService.updateNum(jkHistoryOrderInfoVoNext.getHistoryId(), nextNum);
+                    if(jkHistoryOrderInfoVoNext != null) {
+                        int nextNum = jkHistoryOrderInfoVoNext.getProductNum().intValue() + add.getApplicantNum();
+                        jkHistoryOrderInfoService.updateNum(jkHistoryOrderInfoVoNext.getHistoryId(), nextNum);
+                    }
                     //根据jkAgentInfo中的historySchemeId查询当前流程是否属于入库流程
                     //判断是否为最后一流程即入库审核是则还需执行入库操作
                     if (jkHistoryOrderInfoVo.getSchemeName().matches("入库")) {

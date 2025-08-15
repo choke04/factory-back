@@ -69,4 +69,9 @@ public class JkHistoryOrderInfo extends BaseEntity {
      */
     private Long productNum;
 
+    /**
+     * 删除标记（0-未删除，1-已删除）
+     */
+    @TableLogic
+    private String delFlag;
 }
