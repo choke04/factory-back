@@ -73,6 +73,7 @@ public class JkProductServiceImpl implements IJkProductService {
         LambdaQueryWrapper<JkProduct> lqw = Wrappers.lambdaQuery();
         lqw.orderByAsc(JkProduct::getProductId);
         lqw.like(StringUtils.isNotBlank(bo.getProductName()), JkProduct::getProductName, bo.getProductName());
+        lqw.eq(true,JkProduct::getDelFlag, "1");
         return lqw;
     }
 

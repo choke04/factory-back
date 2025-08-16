@@ -76,7 +76,7 @@ public class JkOrderController extends BaseController {
     /**
      * 获取导入模板
      */
-    @SaCheckPermission("system:order:export")
+    @SaCheckPermission("system:order:export2")
     @PostMapping("/importTemplate")
     public void importTemplate(HttpServletResponse response) {
         ExcelUtil.exportExcel(new ArrayList<>(), "订单数据", JkOrderImportVo.class, response);
@@ -88,7 +88,7 @@ public class JkOrderController extends BaseController {
      *
      * @param file          导入文件
      */
-    @SaCheckPermission("system:order:export")
+    @SaCheckPermission("system:order:export2")
     @PostMapping(value = "/importData", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public R<Void> importData(@RequestPart("file") MultipartFile file ) throws Exception {
         List<JkOrderImportVo> result = ExcelUtil.importExcel(file.getInputStream(), JkOrderImportVo.class);
@@ -158,7 +158,7 @@ public class JkOrderController extends BaseController {
     /**
      * 修改俊凯-订单
      */
-    @SaCheckPermission("system:order:edit")
+//    @SaCheckPermission("system:order:edit")
     @Log(title = "俊凯-订单", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -169,7 +169,7 @@ public class JkOrderController extends BaseController {
     /**
      * 订单发货
      */
-    @SaCheckPermission("system:order:edit")
+//    @SaCheckPermission("system:order:edit")
     @Log(title = "订单发货", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/updateByShipments")

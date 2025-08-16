@@ -95,12 +95,12 @@
 
 
           <el-col :span="1.5">
-            <el-button type="warning" plain icon="Download" @click="importTemplate" v-hasPermi="['system:order:export']">
+            <el-button type="warning" plain icon="Download" @click="importTemplate" v-hasPermi="['system:order:export2']">
               下载模板
             </el-button>
           </el-col>
           <el-col :span="1.5">
-            <el-button type="warning" plain icon="Top" @click="handleImport" v-hasPermi="['system:order:export']">
+            <el-button type="warning" plain icon="Top" @click="handleImport" v-hasPermi="['system:order:export2']">
               导入
             </el-button>
           </el-col>
@@ -127,11 +127,11 @@
             </el-tooltip>
             <el-tooltip content="审核" placement="top">
               <el-button link v-if="shouldShowButton2(scope.row)" type="primary" icon="Warning" @click="handleAudit(scope.row)"
-                         v-hasPermi="['system:order:edit']"></el-button>
+                         v-hasPermi="['system:order:edit2']"></el-button>
             </el-tooltip>
             <el-tooltip content="订单加急" placement="top">
               <el-button link v-if="shouldShowButton3(scope.row)" type="primary" icon="Plus" @click="handleAudit2(scope.row)"
-                         v-hasPermi="['system:order:edit']"></el-button>
+                         v-hasPermi="['system:order:edit3']"></el-button>
             </el-tooltip>
             <el-tooltip content="删除" placement="top">
               <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
@@ -416,22 +416,22 @@
     <!--    审核订单-->
     <el-dialog :title="dialog2.title" v-model="dialog2.visible" width="500px" append-to-body>
       <el-form ref="orderFormRef" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="合同编号" prop="contractNumber">
+        <el-form-item label="合同编号" prop="contractNumber" aria-readonly="true">
           <el-input v-model="form.contractNumber" placeholder="请输入合同编号"/>
         </el-form-item>
-        <el-form-item label="商品名称" prop="productName">
+        <el-form-item label="商品名称" prop="productName" aria-readonly="true">
           <el-input v-model="form.productName" placeholder="请输入商品名称"/>
         </el-form-item>
-        <el-form-item label="数量" prop="quantity">
+        <el-form-item label="数量" prop="quantity" aria-readonly="true">
           <el-input v-model="form.quantity" placeholder="请输入数量"/>
         </el-form-item>
-        <el-form-item label="材质" prop="rawMaterials">
+        <el-form-item label="材质" prop="rawMaterials" aria-readonly="true">
           <el-input v-model="form.rawMaterials" placeholder="请输入材质"/>
         </el-form-item>
-        <el-form-item label="材质" prop="encode">
+        <el-form-item label="物料号" prop="encode" aria-readonly="true">
           <el-input v-model="form.encode" placeholder="请输入物料号"/>
         </el-form-item>
-        <el-form-item label="交货时间" prop="deliveryTime">
+        <el-form-item label="交货时间" prop="deliveryTime" aria-readonly="true">
           <el-date-picker clearable
                           v-model="form.deliveryTime"
                           type="datetime"
@@ -439,13 +439,13 @@
                           placeholder="请选择交货时间">
           </el-date-picker>
         </el-form-item>
-        <el-form-item label="单价" prop="contractAmount">
+        <el-form-item label="单价" prop="contractAmount" aria-readonly="true">
           <el-input v-model="form.contractAmount" placeholder="请输入单价"/>
         </el-form-item>
-        <el-form-item label="附件" prop="attachment">
+        <el-form-item label="附件" prop="attachment" aria-readonly="true">
           <fileUpload v-model="form.attachment"/>
         </el-form-item>
-        <el-form-item label="订单类型" prop="orderType">
+        <el-form-item label="订单类型" prop="orderType" aria-readonly="true">
           <el-select v-model="form.orderType" placeholder="请选择订单类型">
             <el-option
               v-for="dict in order_type"

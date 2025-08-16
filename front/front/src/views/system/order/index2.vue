@@ -62,13 +62,45 @@
       <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange">
         <el-table-column label="操作" align="center" width="80">
           <template #default="scope">
-            <el-tooltip content="修改订单状态" placement="top">
+<!--            <el-tooltip content="修改订单状态" placement="top">-->
+<!--              <el-button link-->
+<!--                         type="primary"-->
+<!--                         icon="Edit"-->
+<!--                         @click="handleAudit(scope.row)"-->
+<!--                         v-if="shouldShowButton2(scope.row)"-->
+<!--                         v-hasPermi="['system:order:edit']"></el-button>-->
+<!--            </el-tooltip>-->
+            <el-tooltip content="采购材料" placement="top">
               <el-button link
                          type="primary"
                          icon="Edit"
-                         @click="handleAudit(scope.row)"
+                         @click="submitForm3('采购材料')"
                          v-if="shouldShowButton2(scope.row)"
-                         v-hasPermi="['system:order:edit']"></el-button>
+                         v-hasPermi="['system:order:cgcl']"></el-button>
+            </el-tooltip>
+            <el-tooltip content="来料检验" placement="top">
+              <el-button link
+                         type="primary"
+                         icon="Edit"
+                         @click="submitForm3('来料检验')"
+                         v-if="shouldShowButton2(scope.row)"
+                         v-hasPermi="['system:order:lljy']"></el-button>
+            </el-tooltip>
+            <el-tooltip content="投入生产" placement="top">
+              <el-button link
+                         type="primary"
+                         icon="Edit"
+                         @click="submitForm3('投入生产')"
+                         v-if="shouldShowButton2(scope.row)"
+                         v-hasPermi="['system:order:trsc']"></el-button>
+            </el-tooltip>
+            <el-tooltip content="采购成品" placement="top">
+              <el-button link
+                         type="primary"
+                         icon="Edit"
+                         @click="submitForm3('采购成品')"
+                         v-if="shouldShowButton2(scope.row)"
+                         v-hasPermi="['system:order:cgcp']"></el-button>
             </el-tooltip>
 
             <el-tooltip content="发起采购" placement="top">
@@ -77,7 +109,7 @@
                          type="primary"
                          icon="Plus"
                          @click="handleAdd(scope.row)"
-                         v-hasPermi="['system:order:edit']"></el-button>
+                         v-hasPermi="['system:order:fqcg']"></el-button>
             </el-tooltip>
           </template>
         </el-table-column>
@@ -126,76 +158,76 @@
     </el-card>
 
     <!--    审核订单-->
-    <el-dialog :title="dialog.title" v-model="dialog.visible" width="500px" append-to-body>
-      <el-form ref="orderFormRef" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="合同编号" prop="contractNumber" >
-          <el-input v-model="form.contractNumber" placeholder="请输入合同编号" readonly />
-        </el-form-item>
-        <el-form-item label="商品名称" prop="productName">
-          <el-input v-model="form.productName" placeholder="请输入商品名称" readonly />
-        </el-form-item>
-        <el-form-item label="数量" prop="quantity">
-          <el-input v-model="form.quantity" placeholder="请输入数量" readonly/>
-        </el-form-item>
-        <el-form-item label="材质" prop="rawMaterials">
-          <el-input v-model="form.rawMaterials" placeholder="请输入材质"/>
-        </el-form-item>
-        <el-form-item label="交货时间" prop="deliveryTime">
-          <el-date-picker clearable
-                          v-model="form.deliveryTime"
-                          type="datetime"
-                          value-format="YYYY-MM-DD HH:mm:ss"
-                          placeholder="请选择交货时间" readonly>
-          </el-date-picker>
-        </el-form-item>
-        <el-form-item label="单价" prop="contractAmount">
-          <el-input v-model="form.contractAmount" placeholder="请输入单价" readonly />
-        </el-form-item>
-<!--        <el-form-item label="附件" prop="attachment">-->
-<!--          <image-upload v-model="form.attachment"/>-->
+<!--    <el-dialog :title="dialog.title" v-model="dialog.visible" width="500px" append-to-body>-->
+<!--      <el-form ref="orderFormRef" :model="form" :rules="rules" label-width="80px">-->
+<!--        <el-form-item label="合同编号" prop="contractNumber" >-->
+<!--          <el-input v-model="form.contractNumber" placeholder="请输入合同编号" readonly />-->
 <!--        </el-form-item>-->
-        <el-form-item label="订单类型" prop="orderType">
-          <el-select v-model="form.orderType" placeholder="请选择订单类型" disabled >
-            <el-option
-              v-for="dict in order_type"
-              :key="dict.value"
-              :label="dict.label"
-              :value="parseInt(dict.value)"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="生产线" prop="productionType">
-          <el-select v-model="form.productionType" placeholder="请选择生产线" disabled >
-            <el-option
-              v-for="dict in productList"
-              :key="dict.productId"
-              :label="dict.productName"
-              :value="dict.productId"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="订单状态" prop="reviewStatus">
-          <el-select v-model="form.reviewStatus" placeholder="请选择订单状态">
-            <el-option
-              v-for="item in filteredReviewStatusOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
+<!--        <el-form-item label="商品名称" prop="productName">-->
+<!--          <el-input v-model="form.productName" placeholder="请输入商品名称" readonly />-->
+<!--        </el-form-item>-->
+<!--        <el-form-item label="数量" prop="quantity">-->
+<!--          <el-input v-model="form.quantity" placeholder="请输入数量" readonly/>-->
+<!--        </el-form-item>-->
+<!--        <el-form-item label="材质" prop="rawMaterials">-->
+<!--          <el-input v-model="form.rawMaterials" placeholder="请输入材质"/>-->
+<!--        </el-form-item>-->
+<!--        <el-form-item label="交货时间" prop="deliveryTime">-->
+<!--          <el-date-picker clearable-->
+<!--                          v-model="form.deliveryTime"-->
+<!--                          type="datetime"-->
+<!--                          value-format="YYYY-MM-DD HH:mm:ss"-->
+<!--                          placeholder="请选择交货时间" readonly>-->
+<!--          </el-date-picker>-->
+<!--        </el-form-item>-->
+<!--        <el-form-item label="单价" prop="contractAmount">-->
+<!--          <el-input v-model="form.contractAmount" placeholder="请输入单价" readonly />-->
+<!--        </el-form-item>-->
+<!--&lt;!&ndash;        <el-form-item label="附件" prop="attachment">&ndash;&gt;-->
+<!--&lt;!&ndash;          <image-upload v-model="form.attachment"/>&ndash;&gt;-->
+<!--&lt;!&ndash;        </el-form-item>&ndash;&gt;-->
+<!--        <el-form-item label="订单类型" prop="orderType">-->
+<!--          <el-select v-model="form.orderType" placeholder="请选择订单类型" disabled >-->
+<!--            <el-option-->
+<!--              v-for="dict in order_type"-->
+<!--              :key="dict.value"-->
+<!--              :label="dict.label"-->
+<!--              :value="parseInt(dict.value)"-->
+<!--            ></el-option>-->
+<!--          </el-select>-->
+<!--        </el-form-item>-->
+<!--        <el-form-item label="生产线" prop="productionType">-->
+<!--          <el-select v-model="form.productionType" placeholder="请选择生产线" disabled >-->
+<!--            <el-option-->
+<!--              v-for="dict in productList"-->
+<!--              :key="dict.productId"-->
+<!--              :label="dict.productName"-->
+<!--              :value="dict.productId"-->
+<!--            ></el-option>-->
+<!--          </el-select>-->
+<!--        </el-form-item>-->
+<!--        <el-form-item label="订单状态" prop="reviewStatus">-->
+<!--          <el-select v-model="form.reviewStatus" placeholder="请选择订单状态">-->
+<!--            <el-option-->
+<!--              v-for="item in filteredReviewStatusOptions"-->
+<!--              :key="item.value"-->
+<!--              :label="item.label"-->
+<!--              :value="item.value"-->
+<!--            />-->
+<!--          </el-select>-->
 
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" placeholder="请输入备注"/>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button :loading="buttonLoading" type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
-        </div>
-      </template>
-    </el-dialog>
+<!--        </el-form-item>-->
+<!--        <el-form-item label="备注" prop="remark">-->
+<!--          <el-input v-model="form.remark" placeholder="请输入备注"/>-->
+<!--        </el-form-item>-->
+<!--      </el-form>-->
+<!--      <template #footer>-->
+<!--        <div class="dialog-footer">-->
+<!--          <el-button :loading="buttonLoading" type="primary" @click="submitForm">确 定</el-button>-->
+<!--          <el-button @click="cancel">取 消</el-button>-->
+<!--        </div>-->
+<!--      </template>-->
+<!--    </el-dialog>-->
     <!-- 搜索经办人 -->
     <UserSelect ref="userSelectRef1" :multiple="true" :data="selectUserIds1"
                 @confirm-call-back="userSelectCallBack1"></UserSelect>
@@ -204,10 +236,10 @@
     <!-- 添加或修改采购记录对话框 -->
     <el-dialog :title="dialog2.title" v-model="dialog2.visible" width="500px" append-to-body>
       <el-form ref="purchaseRecordsFormRef" :model="purchaseRecords" :rules="rules2" label-width="80px">
-        <el-form-item label="合同编号" prop="contractNumber">
+        <el-form-item label="合同编号" prop="contractNumber" aria-readonly="true">
           <el-input v-model="purchaseRecords.contractNumber" placeholder="请输入合同编号" readonly/>
         </el-form-item>
-        <el-form-item label="商品名称" prop="productName">
+        <el-form-item label="商品名称" prop="productName" aria-readonly="true">
           <el-input v-model="purchaseRecords.productName" placeholder="请输入商品名称" readonly/>
         </el-form-item>
         <el-form-item label="公司名称" prop="companyName">
@@ -427,11 +459,21 @@ const submitForm = () => {
       if (!form.value.reviewStatus) {
         form.value.reviewStatus = undefined;
       }
-      if (form.value.orderId) {
-        await updateOrder(form.value).finally(() => buttonLoading.value = false);
-      } else {
-        await addOrder(form.value).finally(() => buttonLoading.value = false);
-      }
+      await updateOrder(form.value).finally(() => buttonLoading.value = false);
+      proxy?.$modal.msgSuccess("操作成功");
+      dialog.visible = false;
+      await getList();
+    }
+  });
+}
+
+/** 提交按钮 */
+const submitForm3 = async( reviewStatus: string) => {
+  orderFormRef.value?.validate(async (valid: boolean) => {
+    if (valid) {
+      buttonLoading.value = true;
+      form.value.reviewStatus = reviewStatus;
+      await updateOrder(form.value).finally(() => buttonLoading.value = false);
       proxy?.$modal.msgSuccess("操作成功");
       dialog.visible = false;
       await getList();
