@@ -12,10 +12,6 @@
                 <text class="ml-2">{{ item.contractNumber }}</text>
               </view>
               <view class="texts flex">
-                <text class="text-grey1">合同金额：</text>
-                <text class="ml-2">{{ item.contractAmount }} 元</text>
-              </view>
-              <view class="texts flex">
                 <text class="text-grey1">产品名称：</text>
                 <text class="ml-2">{{ item.productName }}</text>
               </view>
@@ -71,6 +67,8 @@
   </view>
 </template>
 
+<!-- 1. 引入官方 JS-SDK（必须） -->
+<script src="https://res.wx.qq.com/wwopen/js/jsapi/jweixin-1.2.0.js"></script>
 <script>
 import {getMyOrderList} from "@/api/myOrder/myOrder";
 import modal from "@/plugins/modal";
