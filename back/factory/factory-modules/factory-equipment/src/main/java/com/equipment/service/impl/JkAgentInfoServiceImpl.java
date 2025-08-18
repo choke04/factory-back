@@ -180,10 +180,10 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
                         int nextNum = jkHistoryOrderInfoVoNext.getProductNum().intValue() + add.getApplicantNum();
                         jkHistoryOrderInfoService.updateNum(jkHistoryOrderInfoVoNext.getHistoryId(), nextNum);
                     }
-                    //根据jkAgentInfo中的historySchemeId查询当前流程是否属于入库流程
-                    //判断是否为最后一流程即入库审核是则还需执行入库操作
-                    if (jkHistoryOrderInfoVo.getSchemeName().matches("入库")) {
-                        //当前为入库操作且审核通过则查询订单信息
+                    //根据jkAgentInfo中的historySchemeId查询当前流程是否属于打包流程
+                    //判断是否为最后一流程即打包审核是则还需执行入库操作
+                    if (jkHistoryOrderInfoVo.getSchemeName().matches("打包")) {
+                        //当前为打包操作且审核通过则查询订单信息
                         if (jkOrderVo != null) {
                             //执行入库操作 先查询是否已有库存信息
                             JkProductWarehouse jkProductWarehouse = jkProductWarehouseMapper.selectOne(new LambdaQueryWrapper<JkProductWarehouse>()

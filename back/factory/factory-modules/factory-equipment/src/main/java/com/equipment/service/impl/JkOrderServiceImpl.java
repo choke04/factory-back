@@ -395,6 +395,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
                 entity.setOrderStatus(10L);
                 break;
             case "生产":
+                //第一步：根据物料编号查询物料表是否存在物料编码
                 entity.setReviewStatus("审核通过");
                 entity.setOrderStatus(4L);
                 //编辑历史

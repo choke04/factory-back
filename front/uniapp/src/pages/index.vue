@@ -67,13 +67,12 @@
   </view>
 </template>
 
-<!-- 1. 引入官方 JS-SDK（必须） -->
-<script src="https://res.wx.qq.com/wwopen/js/jsapi/jweixin-1.2.0.js"></script>
 <script>
 import {getMyOrderList} from "@/api/myOrder/myOrder";
 import modal from "@/plugins/modal";
 import index from "vuex";
 import {parseTime} from "@/utils/ruoyi";
+import { Base64 } from 'js-base64';
 
 export default {
   computed: {
@@ -123,56 +122,13 @@ export default {
     parseTime,
     // 打开链接
     openLink(url) {
-      //截取url最后一个.后的数据作为类型名称
-      let typeName = url.substring(url.lastIndexOf('.') + 1);
-      console.log('e =====> 预览', url, 'typeName', typeName);
-      //支持预览的文件类型
-      //微信小程序
-      let fileType = ['doc', 'xls', 'ppt', 'pdf', 'docx', 'xlsx', 'pptx'];
-      if (!fileType.includes(typeName)) {
-        return uni.showToast({
-          title: '不支持预览当前文件类型',
-          icon: 'none'
-        })
-      }
-      uni.showLoading({
-        title: '加载中',
-        mask: true
-      })
-      //下载文件资源到本地
-      uni.downloadFile({
-        url: url,
-        success: function (res) {
-          console.log('downloadFile ==> ', res)
-          uni.hideLoading();
-          var filePath = res.tempFilePath;
-          if (!fileType.includes(typeName)) {
-            return false;
-          }
-          uni.showLoading({
-            title: '正在打开',
-            mask: true
-          })
-          // 新开页面打开文档，支持格式：doc, xls, ppt, pdf, docx, xlsx, pptx。
-          uni.openDocument({
-            filePath: filePath,
-            fileType: typeName,// 文件类型，指定文件类型打开文件，有效值 doc, xls, ppt, pdf, docx, xlsx, pptx
-            // showMenu: true, // 允许出现分享功能
-            success: res => {
-              uni.hideLoading();
-              console.log('打开文档成功', res);
-            },
-            fail: openError => {
-              uni.hideLoading();
-              console.log('fail:' + JSON.stringify(openError));
-            }
-          });
-        },
-        fail: function (err) {
-          uni.hideLoading();
-          console.log('fail:' + JSON.stringify(err));
+      if (!url) {
+          return;
         }
-      });
+        window.open(
+          "http://175.27.240.51:8012/onlinePreview?url=" +
+            encodeURIComponent(Base64.encode(url))
+        );
     },
     // 页面数据
     getOrderList(current) {

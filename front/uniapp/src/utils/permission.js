@@ -55,7 +55,7 @@ import { getToken } from '@/utils/auth'
 
 const loginPage = "/pages/login"
 const whiteList = [
-  '/pages/login','/pages/AuthCallback', '/pages/register', '/pages/common/webview/index', '/pages/resetPassword'
+  '/pages/login','/pages/loginbak','/pages/AuthCallback', '/pages/register', '/pages/common/webview/index', '/pages/resetPassword'
 ]
 
 function checkWhite(url) {

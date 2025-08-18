@@ -44,6 +44,12 @@
       }
     },
     {
+      "path": "pages/loginbak",
+      "style": {
+        "navigationBarTitleText": "测试登录"
+      }
+    },
+    {
       "path": "pages/AuthCallback",
       "style": {
         "navigationBarTitleText": "登录"
