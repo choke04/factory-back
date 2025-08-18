@@ -383,7 +383,7 @@ const userSelectCallBack1 = (data: UserVO[]) => {
 // 判断是否显示按钮的逻辑
 const shouldShowButton = (row?: OrderVO) => {
   // 仅当订单状态为 "已发货" 或 开票数量少于订单数量
-  return row.orderStatus === 7 || row.payNumber <row.quantity;
+  return (row.orderStatus === 7||row.orderStatus === 8) && row.payNumber <row.quantity;
 };
 const shouldShowButton2 = (row?: OrderVO) => {
   // 仅当订单状态为 "已开票"

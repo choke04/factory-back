@@ -157,7 +157,6 @@
                   v-model:limit="queryParams.pageSize" @pagination="getList"/>
     </el-card>
 
-        审核订单
     <el-dialog :title="dialog.title" v-model="dialog.visible" width="500px" append-to-body>
       <el-form ref="orderFormRef" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="合同编号" prop="contractNumber" >
