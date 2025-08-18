@@ -30,10 +30,6 @@
                 :default-time="[new Date(2000, 1, 1, 0, 0, 0), new Date(2000, 1, 1, 23, 59, 59)]"
               />
             </el-form-item>
-            <el-form-item label="单价" prop="contractAmount">
-              <el-input v-model="queryParams.contractAmount" placeholder="请输入单价" clearable
-                        @keyup.enter="handleQuery"/>
-            </el-form-item>
             <el-form-item label="订单状态" prop="orderStatus">
               <el-select v-model="queryParams.orderStatus" placeholder="请选择订单状态" clearable>
                 <el-option v-for="dict in order_status" :key="dict.value" :label="dict.label" :value="dict.value"/>

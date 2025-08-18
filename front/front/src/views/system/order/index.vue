@@ -316,7 +316,7 @@
             </span>
           </template>
         </el-table-column>
-        <el-table-column label="发货数量" prop="shipmentsNumber">
+        <el-table-column label="发货数量" align="center" prop="shipmentsNumber">
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
               {{ (scope.row.shipmentsNumber) }}
@@ -330,14 +330,14 @@
             </span>
           </template>
         </el-table-column>
-        <el-table-column label="开票数量" prop="payNumber">
+        <el-table-column label="开票数量" align="center" prop="payNumber">
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
               {{ (scope.row.payNumber) }}
             </span>
           </template>
         </el-table-column>
-        <el-table-column label="开票金额" prop="payMoney">
+        <el-table-column label="开票金额" align="center" prop="payMoney">
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
               {{ (scope.row.payMoney) }}

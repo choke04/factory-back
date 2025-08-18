@@ -265,9 +265,9 @@ public class JkOrderServiceImpl implements IJkOrderService {
             entity.setHandlerName(userService.appendUserName(entity.getHandlerId()));
         }
         //设置默认审核人
-        if(StringUtils.isEmpty(entity.getReviewerId())){
-            entity.setReviewerId("1943688784415068161");
-        }
+//        if(StringUtils.isEmpty(entity.getReviewerId())){
+//            entity.setReviewerId("1943688784415068161");
+//        }
         //将reviewerId拼接
         if (StringUtils.isNotEmpty(entity.getReviewerId())) {
             entity.setReviewer(userService.appendUserName(entity.getReviewerId()));
@@ -344,7 +344,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
         String nickname = LoginHelper.getLoginUser().getNickname();
         switch (entity.getReviewStatus()){
             case "待审核":
-                entity.setReviewStatus("待【"+entity.getReviewer()+"】审核");
+                entity.setReviewStatus("待审核");
                 //订单默认未审核
                 entity.setOrderStatus(1L);
                 break;
@@ -358,9 +358,10 @@ public class JkOrderServiceImpl implements IJkOrderService {
 //                //如果是系统管理员直接审核通过
 //                if(LoginHelper.isSuperAdmin()){
 //                    if(!entity.getReviewerId().equals(userId)){
-//                        entity.setReviewerId(userId);
+                entity.setReviewerId(LoginHelper.getLoginUser().getUserId().toString());
+                entity.setReviewer(userService.appendUserName(entity.getReviewerId()));
 //                    }
-                    entity.setReviewStatus("审核通过");
+                entity.setReviewStatus("审核通过");
 //                    //审核通过则启用历史订单表中的流程
 //                    jkHistoryOrderInfoService.enableByOrderId(entity.getOrderId());
                     //修改订单状态
