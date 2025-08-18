@@ -40,7 +40,7 @@
 <!--        <el-table-column label="订单ID" align="center" prop="orderId" />-->
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template #default="scope">
-            <el-tooltip content="入库" placement="top">
+            <el-tooltip content="检验入库" placement="top">
               <el-button
                 link
                 v-if="shouldShowButton(scope.row)"

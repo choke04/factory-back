@@ -82,11 +82,11 @@
             <el-button type="primary" plain icon="Plus" @click="handleAdd" v-hasPermi="['system:order:add']">新增
             </el-button>
           </el-col>
-          <el-col :span="1.5">
-            <el-button type="success" plain icon="Edit" :disabled="single" @click="handleUpdate()"
-                       v-hasPermi="['system:order:edit']">修改
-            </el-button>
-          </el-col>
+<!--          <el-col :span="1.5">-->
+<!--            <el-button type="success" plain icon="Edit" :disabled="single" @click="handleUpdate()"-->
+<!--                       v-hasPermi="['system:order:edit']">修改-->
+<!--            </el-button>-->
+<!--          </el-col>-->
 <!--          <el-col :span="1.5">-->
 <!--            <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete()"-->
 <!--                       v-hasPermi="['system:order:remove']">删除-->
@@ -228,7 +228,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="材质" align="center" prop="rawMaterials" width="120">
+        <el-table-column label="材质" align="center" prop="rawMaterials" width="140">
         <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
               {{ (scope.row.rawMaterials) }}
@@ -417,21 +417,21 @@
     <el-dialog :title="dialog2.title" v-model="dialog2.visible" width="500px" append-to-body>
       <el-form ref="orderFormRef" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="合同编号" prop="contractNumber" aria-readonly="true">
-          <el-input v-model="form.contractNumber" placeholder="请输入合同编号"/>
+          <el-input v-model="form.contractNumber" placeholder="请输入合同编号" readonly/>
         </el-form-item>
         <el-form-item label="商品名称" prop="productName" aria-readonly="true">
-          <el-input v-model="form.productName" placeholder="请输入商品名称"/>
+          <el-input v-model="form.productName" placeholder="请输入商品名称" readonly/>
         </el-form-item>
         <el-form-item label="数量" prop="quantity" aria-readonly="true">
-          <el-input v-model="form.quantity" placeholder="请输入数量"/>
+          <el-input v-model="form.quantity" placeholder="请输入数量" readonly/>
         </el-form-item>
         <el-form-item label="材质" prop="rawMaterials" aria-readonly="true">
-          <el-input v-model="form.rawMaterials" placeholder="请输入材质"/>
+          <el-input v-model="form.rawMaterials" placeholder="请输入材质" readonly/>
         </el-form-item>
         <el-form-item label="物料号" prop="encode" aria-readonly="true">
-          <el-input v-model="form.encode" placeholder="请输入物料号"/>
+          <el-input v-model="form.encode" placeholder="请输入物料号" readonly/>
         </el-form-item>
-        <el-form-item label="交货时间" prop="deliveryTime" aria-readonly="true">
+        <el-form-item label="交货时间" prop="deliveryTime" aria-readonly="true" >
           <el-date-picker clearable
                           v-model="form.deliveryTime"
                           type="datetime"
@@ -440,13 +440,13 @@
           </el-date-picker>
         </el-form-item>
         <el-form-item label="单价" prop="contractAmount" aria-readonly="true">
-          <el-input v-model="form.contractAmount" placeholder="请输入单价"/>
+          <el-input v-model="form.contractAmount" placeholder="请输入单价" readonly/>
         </el-form-item>
         <el-form-item label="附件" prop="attachment" aria-readonly="true">
-          <fileUpload v-model="form.attachment"/>
+          <fileUpload v-model="form.attachment" aria-readonly="true"/>
         </el-form-item>
         <el-form-item label="订单类型" prop="orderType" aria-readonly="true">
-          <el-select v-model="form.orderType" placeholder="请选择订单类型">
+          <el-select v-model="form.orderType" placeholder="请选择订单类型" aria-readonly="true">
             <el-option
               v-for="dict in order_type"
               :key="dict.value"
@@ -455,8 +455,8 @@
             ></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="生产线" prop="productionType">
-          <el-select v-model="form.productionType" placeholder="请选择生产线">
+        <el-form-item label="生产线" prop="productionType" aria-readonly="true">
+          <el-select v-model="form.productionType" placeholder="请选择生产线" aria-readonly="true">
             <el-option
               v-for="dict in productList"
               :key="dict.productId"
@@ -1023,6 +1023,11 @@ const handleFileSuccess = (response: any, file: UploadFile) => {
   });
   getList();
 };
+
+setInterval(function(){
+  getList();
+  getProductList();
+}, 5000); // 每5秒刷新一次
 
 /** 提交上传文件 */
 function submitFileForm() {
