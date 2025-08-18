@@ -47,6 +47,10 @@ public class JkOrderBo extends BaseEntity {
     private Long quantity;
 
     private Long shipmentsNumber;
+    /**
+     * 发货时间
+     */
+    private Date shipmentsTime;
 
     /**
      * 经办人
@@ -73,7 +77,10 @@ public class JkOrderBo extends BaseEntity {
      * 交货时间
      */
     private Date deliveryTime;
-
+    /**
+     * 开票数量
+     */
+    private Long payNumber;
     /**
      * 开票金额
      */

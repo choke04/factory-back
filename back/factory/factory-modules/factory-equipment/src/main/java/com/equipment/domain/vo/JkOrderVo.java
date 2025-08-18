@@ -132,6 +132,8 @@ public class JkOrderVo implements Serializable {
      */
     @ExcelProperty(value = "发货数量")
     private Long shipmentsNumber;
+    @ExcelProperty(value = "发货时间")
+    private Date shipmentsTime;
 
 
     private String handlerId;
@@ -182,10 +184,16 @@ public class JkOrderVo implements Serializable {
     @ExcelProperty(value = "附件")
     private String attachmentUrl;
 
+    /**
+     * 开票数量
+     */
+    @ExcelProperty(value = "开票数量")
+    private Long payNumber;
 
     /**
      * 开票金额
      */
+    @ExcelProperty(value = "开票金额")
     private Long payMoney;
     /**
      * 付款截止时间

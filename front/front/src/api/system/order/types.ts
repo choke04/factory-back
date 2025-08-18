@@ -18,7 +18,10 @@ export interface OrderVO {
    * 数量
    */
   quantity: number;
-
+  /**
+   * 开票数量
+   */
+  payNumber?: number;
   /**
    * 付款金额
    */
@@ -28,6 +31,10 @@ export interface OrderVO {
    * 付款时间
    */
   payMoneyTime?: string;
+  /**
+   * 发货时间
+   */
+  shipmentsTime?: string;
 
   /**
    * 发货数量
@@ -157,17 +164,23 @@ export interface OrderForm extends BaseEntity {
   * 单个重量
   * */
   weight?: number;
-
+  /**
+   * 开票数量
+   */
+  payNumber?: number;
   /**
    * 付款金额
    */
   payMoney?: number;
 
   /**
-   * 交货时间
+   * 付款时间
    */
   payMoneyTime?: string;
-
+  /**
+   * 发货时间
+   */
+  shipmentsTime?: string;
   /**
    * 发货数量
    */
@@ -283,19 +296,27 @@ export interface OrderQuery extends PageQuery {
   * */
   weight?: number;
   /**
+   * 开票数量
+   */
+  payNumber?: number;
+  /**
    * 付款金额
    */
   payMoney?: number;
 
   /**
-   * 交货时间
+   * 付款时间
    */
   payMoneyTime?: string;
-
+  /**
+   * 发货时间
+   */
+  shipmentsTime?: string;
   /**
    * 发货数量
    */
   shipmentsNumber?: number;
+
 
   /**
    * 经办人

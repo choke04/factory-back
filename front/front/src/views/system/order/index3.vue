@@ -104,6 +104,7 @@
           </template>
         </el-table-column>
         <el-table-column label="已发货" align="center" prop="shipmentsNumber" />
+        <el-table-column label="发货时间" align="center" prop="shipmentsTime" />
 
       </el-table>
 
@@ -140,9 +141,6 @@
         <el-form-item label="单价" prop="contractAmount">
           <el-input v-model="form.contractAmount" placeholder="请输入单价" readonly />
         </el-form-item>
-<!--        <el-form-item label="附件" prop="attachment">-->
-<!--          <image-upload v-model="form.attachment" readonly />-->
-<!--        </el-form-item>-->
         <el-form-item label="订单类型" prop="orderType">
           <el-select v-model="form.orderType" placeholder="请选择订单类型" disabled>
             <el-option v-for="dict in order_type" :key="dict.value" :label="dict.label" :value="parseInt(dict.value)"></el-option>
@@ -155,6 +153,16 @@
         </el-form-item>
         <el-form-item label="发货数量" prop="shipmentsNumber">
           <el-input v-model="form.shipmentsNumber" placeholder="请输入发货数量" type="number" />
+        </el-form-item>
+        <el-form-item label="发货时间" prop="shipmentsTime">
+          <el-date-picker
+            clearable
+            v-model="form.shipmentsTime"
+            type="datetime"
+            value-format="YYYY-MM-DD HH:mm:ss"
+            placeholder="请选择发货时间"
+          >
+          </el-date-picker>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" placeholder="请输入备注" />
@@ -252,6 +260,9 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
   rules: {
     shipmentsNumber: [
       { required: true, message: "发货数量不能为空", trigger: "blur" }
+    ],
+    shipmentsTime: [
+      { required: true, message: "发货时间不能为空", trigger: "blur" }
     ],
  }
 });
@@ -358,7 +369,7 @@ const options = [
 
 // 判断是否显示按钮的逻辑
 const shouldShowButton = (row?: OrderVO) => {
-  // 仅当订单状态为 "已入库"或者"已发货"
+  // 仅当订单状态为 "已入库"或者"已发货" 发货数量小于订单数量
   return (row.orderStatus === 5 || row.orderStatus === 7)&&row.shipmentsNumber<row.quantity;
 };
 </script>

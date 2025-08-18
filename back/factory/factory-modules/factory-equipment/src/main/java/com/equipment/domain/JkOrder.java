@@ -132,7 +132,10 @@ public class JkOrder extends BaseEntity {
      */
     private String attachmentUrl;
 
-
+    /**
+     * 开票数量
+     */
+    private Long payNumber;
     /**
      * 开票金额
      */
@@ -155,7 +158,10 @@ public class JkOrder extends BaseEntity {
      * 发货单价
      */
     private BigDecimal shipmentsPrice;
-
+    /**
+     * 发货时间
+     */
+    private Date shipmentsTime;
     /**
      * 行号
      */

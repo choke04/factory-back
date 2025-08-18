@@ -71,12 +71,6 @@
     <el-card shadow="never">
 
       <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange">
-<!--        <el-table-column type="selection" width="55" align="center"/>-->
-<!--        <el-table-column label="序号" width="50" type="index" align="center">-->
-<!--          <template #default="scope">-->
-<!--            <span>{{ (queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1 }}</span>-->
-<!--          </template>-->
-<!--        </el-table-column>-->
         <el-table-column label="操作" align="center" width="60">
           <template #default="scope">
             <el-tooltip content="开发票" placement="top">
@@ -101,21 +95,11 @@
             <span>{{ parseTime(scope.row.deliveryTime, '{y}-{m}-{d}') }}</span>
           </template>
         </el-table-column>
-<!--        <el-table-column label="附件" align="center" prop="attachmentUrl" width="100">-->
-<!--          <template #default="scope">-->
-<!--            <image-preview :src="scope.row.attachmentUrl" :width="50" :height="50"/>-->
-<!--          </template>-->
-<!--        </el-table-column>-->
         <el-table-column label="订单状态" align="center" prop="orderStatus">
           <template #default="scope">
             <dict-tag :options="order_status" :value="scope.row.orderStatus"/>
           </template>
         </el-table-column>
-<!--        <el-table-column label="订单类型" align="center" prop="orderType">-->
-<!--          <template #default="scope">-->
-<!--            <dict-tag :options="order_type" :value="scope.row.orderType"/>-->
-<!--          </template>-->
-<!--        </el-table-column>-->
         <el-table-column label="开票金额" align="center" prop="payMoney"/>
         <el-table-column label="付款截止时间" align="center" prop="payMoneyTime" width="120">
           <template #default="scope">
@@ -157,21 +141,9 @@
         <el-form-item label="单价" prop="contractAmount">
           <el-input v-model="form.contractAmount" placeholder="请输入单价" type="number" readonly/>
         </el-form-item>
-<!--        <el-form-item label="附件" prop="attachment" readonly >-->
-<!--          <image-upload v-model="form.attachment" readonly disabled/>-->
-<!--        </el-form-item>-->
-<!--        <el-form-item label="生产线" prop="productionType">-->
-<!--          <el-select v-model="form.productionType" placeholder="请选择生产线" disabled>-->
-<!--            <el-option-->
-<!--              v-for="dict in productList"-->
-<!--              :key="dict.productId"-->
-<!--              :label="dict.productName"-->
-<!--              :value="dict.productId"-->
-<!--            ></el-option>-->
-<!--          </el-select>-->
-<!--        </el-form-item>-->
         <el-form-item label="开票金额" prop="payMoney">
-          <el-input v-model="form.payMoney" placeholder="请输入开票金额" type="number"/>
+          <el-input v-model="payMoney" placeholder="请输入开票金额" type="number" readonly>
+          </el-input>
         </el-form-item>
         <el-form-item label="付款时间" prop="payMoneyTime">
           <el-date-picker clearable
@@ -410,12 +382,18 @@ const userSelectCallBack1 = (data: UserVO[]) => {
 
 // 判断是否显示按钮的逻辑
 const shouldShowButton = (row?: OrderVO) => {
-  // 仅当订单状态为 "已发货"
-  return row.orderStatus === 7;
+  // 仅当订单状态为 "已发货" 或 开票数量少于订单数量
+  return row.orderStatus === 7 || row.payNumber <row.quantity;
 };
 const shouldShowButton2 = (row?: OrderVO) => {
   // 仅当订单状态为 "已开票"
-  return row.orderStatus === 8;
+  return row.orderStatus === 8 ;
 };
+
+// 计算属性，用于计算开票金额
+const payMoney = computed(() => {
+  return (form.value.quantity * form.value.contractAmount).toFixed(2)
+})
+
 
 </script>

@@ -62,46 +62,46 @@
       <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange">
         <el-table-column label="操作" align="center" width="180">
           <template #default="scope">
-            <el-tooltip content="修改订单状态" placement="top">
+<!--            <el-tooltip content="修改订单状态" placement="top">-->
+<!--              <el-button link-->
+<!--                         type="primary"-->
+<!--                         icon="Edit"-->
+<!--                         @click="handleAudit(scope.row)"-->
+<!--                         v-if="shouldShowButton2(scope.row)"-->
+<!--                         v-hasPermi="['system:order:edit']"></el-button>-->
+<!--            </el-tooltip>-->
+            <el-tooltip content="采购材料" placement="top">
               <el-button link
                          type="primary"
                          icon="Edit"
                          @click="handleAudit(scope.row)"
                          v-if="shouldShowButton2(scope.row)"
-                         v-hasPermi="['system:order:edit']"></el-button>
+                         v-hasPermi="['system:order:cgcl']"></el-button>
             </el-tooltip>
-<!--            <el-tooltip content="采购材料" placement="top">-->
-<!--              <el-button link-->
-<!--                         type="primary"-->
-<!--                         icon="Edit"-->
-<!--                         @click="submitForm3('采购材料')"-->
-<!--                         v-if="shouldShowButton2(scope.row)"-->
-<!--                         v-hasPermi="['system:order:cgcl']"></el-button>-->
-<!--            </el-tooltip>-->
-<!--            <el-tooltip content="来料检验" placement="top">-->
-<!--              <el-button link-->
-<!--                         type="primary"-->
-<!--                         icon="Edit"-->
-<!--                         @click="submitForm3('来料检验')"-->
-<!--                         v-if="shouldShowButton2(scope.row)"-->
-<!--                         v-hasPermi="['system:order:lljy']"></el-button>-->
-<!--            </el-tooltip>-->
-<!--            <el-tooltip content="投入生产" placement="top">-->
-<!--              <el-button link-->
-<!--                         type="primary"-->
-<!--                         icon="Edit"-->
-<!--                         @click="submitForm3('投入生产')"-->
-<!--                         v-if="shouldShowButton2(scope.row)"-->
-<!--                         v-hasPermi="['system:order:trsc']"></el-button>-->
-<!--            </el-tooltip>-->
-<!--            <el-tooltip content="采购成品" placement="top">-->
-<!--              <el-button link-->
-<!--                         type="primary"-->
-<!--                         icon="Edit"-->
-<!--                         @click="submitForm3('采购成品')"-->
-<!--                         v-if="shouldShowButton2(scope.row)"-->
-<!--                         v-hasPermi="['system:order:cgcp']"></el-button>-->
-<!--            </el-tooltip>-->
+            <el-tooltip content="来料检验" placement="top">
+              <el-button link
+                         type="primary"
+                         icon="Edit"
+                         @click="handleAudit(scope.row)"
+                         v-if="shouldShowButton3(scope.row)"
+                         v-hasPermi="['system:order:lljy']"></el-button>
+            </el-tooltip>
+            <el-tooltip content="投入生产" placement="top">
+              <el-button link
+                         type="primary"
+                         icon="Edit"
+                         @click="handleAudit(scope.row)"
+                         v-if="shouldShowButton10(scope.row)"
+                         v-hasPermi="['system:order:trsc']"></el-button>
+            </el-tooltip>
+            <el-tooltip content="采购成品" placement="top">
+              <el-button link
+                         type="primary"
+                         icon="Edit"
+                         @click="handleAudit(scope.row)"
+                         v-if="shouldShowButton1(scope.row)"
+                         v-hasPermi="['system:order:cgcp']"></el-button>
+            </el-tooltip>
 
             <el-tooltip content="发起采购" placement="top">
               <el-button link
@@ -519,11 +519,27 @@ const reviewStatusOptions = {
   ],
   typeB: [
     {value: '采购成品', label: '采购成品'}
-  ]
+  ],
+  typeC: [
+    {value: '来料检验', label: '来料检验'},
+  ],
+  typeD: [
+    {value: '生产', label: '生产'},
+  ],
 };
 // 动态过滤订单状态选项
 const filteredReviewStatusOptions = computed(() => {
   if (form.value.orderType === 1) {
+    //审核通过
+    if(form.value.orderStatus === 2){
+      return reviewStatusOptions.typeA;
+    }
+    if(form.value.orderStatus === 3){
+      return reviewStatusOptions.typeC;
+    }
+    if(form.value.orderStatus === 10){
+      return reviewStatusOptions.typeD;
+    }
     return reviewStatusOptions.typeA;
   } else if (form.value.orderType === 2) {
     return reviewStatusOptions.typeB;
@@ -537,9 +553,21 @@ const shouldShowButton = (row?: OrderVO) => {
   // 示例：仅当订单状态为 "采购中"且是“外协订单” 时显示按钮
   return row.orderStatus === 3&&row.orderType===2;
 };
+const shouldShowButton1 = (row?: OrderVO) => {
+  // 示例：仅当订单状态为 "审核通过"且是“外协订单” 时显示按钮
+  return row.orderStatus === 2&&row.orderType===2;
+};
 const shouldShowButton2 = (row?: OrderVO) => {
-  // 示例：仅当订单状态为 审核通过，"采购中"，来料检验，时显示按钮
-  return row.orderStatus === 2||row.orderStatus===3||row.orderStatus===10;
+  // 示例：仅当订单状态为 审核通过，且是自制订单 时显示按钮
+  return row.orderStatus === 2 &&row.orderType===1;
+};
+const shouldShowButton3 = (row?: OrderVO) => {
+  // 示例：仅当订单状态为 "采购中"时显示按钮
+  return row.orderStatus === 3;
+};
+const shouldShowButton10 = (row?: OrderVO) => {
+  // 示例：仅当订单状态为 来料检验时显示按钮
+  return row.orderStatus === 10;
 };
 
 
@@ -577,6 +605,12 @@ const cancel2 = () => {
   reset();
   dialog2.visible = false;
 }
+
+setInterval(function(){
+  getList();
+  getProductList();
+}, 5000); // 每5秒刷新一次
+
 
 
 </script>

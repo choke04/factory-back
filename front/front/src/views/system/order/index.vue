@@ -252,11 +252,9 @@
         </el-table-column>
         <el-table-column label="附件" align="center" prop="attachmentUrl" width="100">
           <template #default="scope" >
-<!--            <PdfThumbnail :pdf-url="scope.row.attachmentUrl" />-->
             <fileUpload2 v-model="scope.row.attachment"/>
           </template>
         </el-table-column>
-        <!-- <el-table-column label="附件id" align="center" prop="attachment" /> -->
         <el-table-column label="审核人" align="center" prop="reviewer">
         <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
@@ -318,7 +316,34 @@
             </span>
           </template>
         </el-table-column>
-
+        <el-table-item label="发货数量" prop="shipmentsNumber">
+          <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ (scope.row.shipmentsNumber) }}
+            </span>
+          </template>
+        </el-table-item>
+        <el-table-column label="发货时间" align="center" prop="shipmentsTime" >
+          <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ parseTime(scope.row.shipmentsTime, '{y}-{m}-{d}') }}
+            </span>
+          </template>
+        </el-table-column>
+        <el-table-item label="开票数量" prop="payNumber">
+          <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ (scope.row.payNumber) }}
+            </span>
+          </template>
+        </el-table-item>
+        <el-table-item label="开票金额" prop="payMoney">
+          <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ (scope.row.payMoney) }}
+            </span>
+          </template>
+        </el-table-item>
       </el-table>
 
       <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
