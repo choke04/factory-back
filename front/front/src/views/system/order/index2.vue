@@ -250,8 +250,8 @@
         <el-form-item label="单价" prop="unitPrice">
           <el-input v-model="purchaseRecords.unitPrice" placeholder="请输入单价" />
         </el-form-item>
-        <el-form-item label="总价" prop="price">
-          <el-input v-model="purchaseRecords.price" placeholder="请输入总价" />
+        <el-form-item label="总价" prop="price" aria-readonly="true">
+          <el-input v-model="computedPrice" placeholder="正在计算。。。" readonly/>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -611,5 +611,8 @@ setInterval(function(){
 }, 5000); // 每5秒刷新一次
 
 
-
+// 计算属性，用于计算开票金额
+const computedPrice = computed(() => {
+  return (purchaseRecords.value.quantity * purchaseRecords.value.unitPrice).toFixed(2)
+})
 </script>
