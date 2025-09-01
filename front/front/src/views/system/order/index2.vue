@@ -73,7 +73,7 @@
             <el-tooltip content="采购材料" placement="top">
               <el-button link
                          type="primary"
-                         icon="Edit"
+                         icon="Plus"
                          @click="handleAudit(scope.row)"
                          v-if="shouldShowButton2(scope.row)"
                          v-hasPermi="['system:order:cgcl']"></el-button>
@@ -169,7 +169,7 @@
           <el-input v-model="form.quantity" placeholder="请输入数量" readonly/>
         </el-form-item>
         <el-form-item label="材质" prop="rawMaterials">
-          <el-input v-model="form.rawMaterials" placeholder="请输入材质"/>
+          <el-input v-model="form.rawMaterials" placeholder="请输入材质" readonly/>
         </el-form-item>
         <el-form-item label="交货时间" prop="deliveryTime">
           <el-date-picker clearable
@@ -383,15 +383,12 @@ const data2 = reactive<PageData<PurchaseRecordsForm, PurchaseRecordsQuery>>({
     unitPrice: [
       { required: true, message: "单价不能为空", trigger: "blur" }
     ],
-    price: [
-      { required: true, message: "总价不能为空", trigger: "blur" }
-    ],
   }
 });
 
 
 const {queryParams, form, rules} = toRefs(data);
-const { purchaseRecords, rules2} = toRefs(data2);
+const {purchaseRecords, rules2} = toRefs(data2);
 /**
  * 获取所有产品列表
  */
@@ -513,17 +510,18 @@ const options = [
 const reviewStatusOptions = {
   typeA: [
     {value: '采购材料', label: '采购材料'},
-    {value: '来料检验', label: '来料检验'},
-    {value: '生产', label: '生产'}
+    // {value: '来料检验', label: '来料检验'},
+    // {value: '生产', label: '生产'}
   ],
   typeB: [
     {value: '采购成品', label: '采购成品'}
   ],
   typeC: [
-    {value: '来料检验', label: '来料检验'},
+    {value: '检验通过', label: '检验通过'},
+    {value: '检验不通过', label: '检验不通过'},
   ],
   typeD: [
-    {value: '生产', label: '生产'},
+    {value: '开始生产', label: '开始生产'},
   ],
 };
 // 动态过滤订单状态选项
@@ -558,15 +556,15 @@ const shouldShowButton1 = (row?: OrderVO) => {
 };
 const shouldShowButton2 = (row?: OrderVO) => {
   // 示例：仅当订单状态为 审核通过，且是自制订单 时显示按钮
-  return row.orderStatus === 2 &&row.orderType===1;
+  return (row.orderStatus === 2 || row.orderStatus === 12 ) &&row.orderType===1;
 };
 const shouldShowButton3 = (row?: OrderVO) => {
   // 示例：仅当订单状态为 "采购中"时显示按钮
-  return row.orderStatus === 3;
+  return row.orderStatus === 3&&row.orderType===1;
 };
 const shouldShowButton10 = (row?: OrderVO) => {
   // 示例：仅当订单状态为 来料检验时显示按钮
-  return row.orderStatus === 10;
+  return (row.orderStatus === 2 || row.orderStatus === 10) &&row.orderType===1;
 };
 
 

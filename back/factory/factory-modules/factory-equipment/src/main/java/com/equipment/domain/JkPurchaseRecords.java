@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
+import java.math.BigDecimal;
 
 /**
  * 采购记录对象 jk_purchase_records
@@ -56,12 +57,12 @@ public class JkPurchaseRecords extends BaseEntity {
     /**
      * 单价
      */
-    private Long unitPrice;
+    private BigDecimal unitPrice;
 
     /**
      * 总价
      */
-    private Long price;
+    private BigDecimal price;
 
     /**
      * 是否入库

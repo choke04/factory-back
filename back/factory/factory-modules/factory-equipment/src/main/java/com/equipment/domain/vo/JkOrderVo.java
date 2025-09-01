@@ -80,7 +80,7 @@ public class JkOrderVo implements Serializable {
      * 单个重量
      */
     @ExcelProperty(value = "单个重量")
-    private Long weight;
+    private BigDecimal weight;
 
 
     /**
@@ -194,7 +194,7 @@ public class JkOrderVo implements Serializable {
      * 开票金额
      */
     @ExcelProperty(value = "开票金额")
-    private Long payMoney;
+    private BigDecimal payMoney;
     /**
      * 付款截止时间
      */

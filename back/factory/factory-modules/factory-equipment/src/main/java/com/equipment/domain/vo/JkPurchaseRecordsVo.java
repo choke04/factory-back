@@ -10,6 +10,7 @@ import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 
@@ -66,13 +67,13 @@ public class JkPurchaseRecordsVo implements Serializable {
      * 单价
      */
     @ExcelProperty(value = "单价")
-    private Long unitPrice;
+    private BigDecimal unitPrice;
 
     /**
      * 总价
      */
     @ExcelProperty(value = "总价")
-    private Long price;
+    private BigDecimal price;
 
     /**
      * 是否入库

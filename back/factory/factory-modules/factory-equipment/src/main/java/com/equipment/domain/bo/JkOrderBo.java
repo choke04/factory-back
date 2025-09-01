@@ -84,7 +84,7 @@ public class JkOrderBo extends BaseEntity {
     /**
      * 开票金额
      */
-    private Long payMoney;
+    private BigDecimal payMoney;
     /**
      * 付款截止时间
      */
@@ -151,7 +151,7 @@ public class JkOrderBo extends BaseEntity {
     /**
      * 单个重量
      */
-    private Long weight;
+    private BigDecimal weight;
 
     /**
      * 单价

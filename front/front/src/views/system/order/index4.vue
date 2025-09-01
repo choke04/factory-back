@@ -50,11 +50,6 @@
                 ></el-option>
               </el-select>
             </el-form-item>
-            <el-form-item label="生产状态" prop="productionStatus">
-              <el-select v-model="queryParams.productionStatus" placeholder="请选择生产状态" clearable>
-                <el-option v-for="dict in production_status" :key="dict.value" :label="dict.label" :value="dict.value"/>
-              </el-select>
-            </el-form-item>
             <el-form-item>
               <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
               <el-button icon="Refresh" @click="resetQuery">重置</el-button>
@@ -71,11 +66,11 @@
           <template #default="scope">
             <el-tooltip content="开发票" placement="top">
               <el-button link v-if="shouldShowButton(scope.row)" type="primary" icon="Plus" @click="handleAudit(scope.row)"
-                         v-hasPermi="['system:order:edit']"></el-button>
+                         v-hasPermi="['system:fp:kp']"></el-button>
             </el-tooltip>
             <el-tooltip content="已付款" placement="top">
               <el-button link v-if="shouldShowButton2(scope.row)" type="primary" icon="SuccessFilled" @click="success(scope.row)"
-                         v-hasPermi="['system:order:edit']"></el-button>
+                         v-hasPermi="['system:fp:sk']"></el-button>
             </el-tooltip>
           </template>
         </el-table-column>
@@ -121,8 +116,8 @@
         <el-form-item label="商品名称" prop="productName">
           <el-input v-model="form.productName" placeholder="请输入商品名称" readonly/>
         </el-form-item>
-        <el-form-item label="数量" prop="quantity">
-          <el-input v-model="form.quantity" placeholder="请输入数量" readonly/>
+        <el-form-item label="开票数量" prop="payNumber">
+          <el-input v-model="form.payNumber" placeholder="请输入数量"/>
         </el-form-item>
 
         <el-form-item label="交货时间" prop="deliveryTime">
@@ -332,7 +327,7 @@ const success = async (row?: OrderVO) => {
   const _contractNumber = row?.contractNumber;
   const _productName = row?.productName;
   const _payMoney = row?.payMoney;
-  await proxy?.$modal.confirm('是否确认-订单【' + _contractNumber + '的'+_productName+'】的'+_payMoney+'已经收到款项！').finally(() => loading.value = false);
+  await proxy?.$modal.confirm('是否确认-订单【' + _contractNumber + '-'+_productName+'】的'+_payMoney+'已经收到款项！').finally(() => loading.value = false);
   row.orderStatus = 11;
   await updateOrder(row);
   proxy?.$modal.msgSuccess("收款成功");
@@ -345,7 +340,7 @@ const submitForm = () => {
     if (valid) {
       buttonLoading.value = true;
       form.value.orderStatus = 8;
-      console.log(form.value);
+      form.value.payMoney = (form.value.payNumber * form.value.contractAmount).toFixed(2);
       await updateOrder(form.value).finally(() => buttonLoading.value = false);
       proxy?.$modal.msgSuccess("操作成功");
       dialog.visible = false;
@@ -388,7 +383,7 @@ const shouldShowButton2 = (row?: OrderVO) => {
 
 // 计算属性，用于计算开票金额
 const payMoney = computed(() => {
-  return (form.value.quantity * form.value.contractAmount).toFixed(2)
+  return (form.value.payNumber * form.value.contractAmount).toFixed(2);
 })
 
 

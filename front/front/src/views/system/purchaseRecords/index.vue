@@ -41,14 +41,7 @@
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template #default="scope">
             <el-tooltip content="检验入库" placement="top">
-              <el-button
-                link
-                v-if="shouldShowButton(scope.row)"
-                type="primary"
-                icon="Plus"
-                @click="handlePlus(scope.row)"
-                v-hasPermi="['system:purchaseRecords:edit']">
-              </el-button>
+              <el-button link v-if="shouldShowButton(scope.row)" type="primary" icon="Plus" @click="handlePlus(scope.row)" v-hasPermi="['system:purchaseRecords:rk']"></el-button>
             </el-tooltip>
             <el-tooltip content="修改" placement="top">
               <el-button link v-if="shouldShowButton(scope.row)" type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['system:purchaseRecords:edit']"></el-button>
@@ -79,17 +72,17 @@
         <el-form-item label="商品名称" prop="productName">
           <el-input v-model="form.productName" placeholder="请输入商品名称" readonly/>
         </el-form-item>
-        <el-form-item label="数量" prop="quantity">
-          <el-input v-model="form.quantity" placeholder="请输入数量" />
-        </el-form-item>
         <el-form-item label="公司名称" prop="companyName">
           <el-input v-model="form.companyName" placeholder="请输入公司名称" />
+        </el-form-item>
+        <el-form-item label="数量" prop="quantity">
+          <el-input v-model="form.quantity" placeholder="请输入数量" />
         </el-form-item>
         <el-form-item label="单价" prop="unitPrice">
           <el-input v-model="form.unitPrice" placeholder="请输入单价" />
         </el-form-item>
         <el-form-item label="总价" prop="price">
-          <el-input v-model="form.price" placeholder="请输入总价" />
+          <el-input v-model="price" placeholder="正在计算中。。。" readonly/>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -149,12 +142,6 @@ const data = reactive<PageData<PurchaseRecordsForm, PurchaseRecordsQuery>>({
     }
   },
   rules: {
-    purchaseRecordsId: [
-      { required: true, message: "采购记录id不能为空", trigger: "blur" }
-    ],
-    orderId: [
-      { required: true, message: "订单ID不能为空", trigger: "blur" }
-    ],
     contractNumber: [
       { required: true, message: "合同编号不能为空", trigger: "blur" }
     ],
@@ -228,6 +215,7 @@ const submitForm = () => {
   purchaseRecordsFormRef.value?.validate(async (valid: boolean) => {
     if (valid) {
       buttonLoading.value = true;
+      form.value.price = (form.value.quantity * form.value.unitPrice).toFixed(2);
       if (form.value.purchaseRecordsId) {
         await updatePurchaseRecords(form.value).finally(() =>  buttonLoading.value = false);
       } else {
@@ -285,4 +273,9 @@ const shouldShowButton = (row?: PurchaseRecordsVO) => {
   // 示例："未入库之前可以修改"
   return row.flag === '未入库'|| row.flag === ''|| row.flag === undefined|| row.flag === null;
 };
+
+// 计算属性，用于计算采购金额
+const price = computed(() => {
+  return (form.value.quantity * form.value.unitPrice).toFixed(2)
+})
 </script>

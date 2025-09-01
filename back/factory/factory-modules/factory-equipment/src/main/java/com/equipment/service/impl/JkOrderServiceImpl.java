@@ -51,7 +51,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
     private final JkProductWarehouseServiceImpl jkProductWarehouseService;
 
     // 声明并初始化字段
-    private List<String> status = new ArrayList<>(List.of("订单总量","待审核", "审核通过","审核不通过","采购中","来料检验中","生产中","已入库","已发货","已开票"));
+    private List<String> status = new ArrayList<>(List.of("订单总量","待审核", "审核通过","审核不通过","采购中","来料检验中","生产中","已入库","已发货","已开票","已结款"));
 
     /**
      * 查询俊凯-订单
@@ -390,11 +390,15 @@ public class JkOrderServiceImpl implements IJkOrderService {
                 entity.setReviewStatus("审核通过");
                 entity.setOrderStatus(3L);
                 break;
-            case "来料检验":
+            case "检验通过":
                 entity.setReviewStatus("审核通过");
                 entity.setOrderStatus(10L);
                 break;
-            case "生产":
+            case "检验不通过":
+                entity.setReviewStatus("审核通过");
+                entity.setOrderStatus(12L);
+                break;
+            case "开始生产":
                 //第一步：根据物料编号查询物料表是否存在物料编码
                 entity.setReviewStatus("审核通过");
                 entity.setOrderStatus(4L);

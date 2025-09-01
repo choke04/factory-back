@@ -71,7 +71,7 @@ public class JkOrderImportVo implements Serializable {
      * 单个重量
      */
     @ExcelProperty(value = "单个重量")
-    private Long weight;
+    private BigDecimal weight;
 
 
     /**

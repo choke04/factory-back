@@ -124,7 +124,7 @@ public class JkPurchaseRecordsServiceImpl implements IJkPurchaseRecordsService {
                 List<JkProductWarehouseVo> jkProductWarehouseVoList = jkProductWarehouseService.queryList(bo2);
                 if(jkProductWarehouseVoList.size() > 0){
                     //更新库存
-                    bo2.setInventoryQuantity(jkProductWarehouseVoList.get(1).getInventoryQuantity() + bo.getQuantity());
+                    bo2.setInventoryQuantity(jkProductWarehouseVoList.get(0).getInventoryQuantity() + bo.getQuantity());
                     return jkProductWarehouseService.updateByBo(bo2);
                 }else {
                     bo2.setInventoryQuantity(bo.getQuantity());

@@ -60,7 +60,7 @@
                 type="primary"
                 icon="Edit"
                 @click="handleAudit(scope.row)"
-                v-hasPermi="['system:order:edit']"
+                v-hasPermi="['system:fh:edit']"
               ></el-button>
             </el-tooltip>
           </template>
@@ -78,14 +78,6 @@
           </template>
         </el-table-column>
         <el-table-column label="备注" align="center" prop="remark" />
-        <!--        <el-table-column label="材质" align="center" prop="rawMaterials"/>-->
-<!--        <el-table-column label="附件" align="center" prop="attachmentUrl" width="100">-->
-<!--          <template #default="scope">-->
-<!--            <image-preview :src="scope.row.attachmentUrl" :width="50" :height="50" />-->
-<!--          </template>-->
-<!--        </el-table-column>-->
-        <!--        <el-table-column label="审核人" align="center" prop="reviewer"/>-->
-        <!--        <el-table-column label="审核状态" align="center" prop="reviewStatus"/>-->
         <el-table-column label="订单状态" align="center" prop="orderStatus">
           <template #default="scope">
             <dict-tag :options="order_status" :value="scope.row.orderStatus" />
@@ -114,15 +106,14 @@
     <!--    订单发货-->
     <el-dialog :title="dialog.title" v-model="dialog.visible" width="500px" append-to-body>
       <el-form ref="orderFormRef" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="审核状态" align="center" prop="reviewStatus" />
         <el-form-item label="合同编号" prop="contractNumber">
           <el-input v-model="form.contractNumber" placeholder="请输入合同编号" readonly />
         </el-form-item>
         <el-form-item label="商品名称" prop="productName">
           <el-input v-model="form.productName" placeholder="请输入商品名称" readonly />
         </el-form-item>
-        <el-form-item label="数量" prop="quantity">
-          <el-input v-model="form.quantity" placeholder="请输入数量" readonly />
+        <el-form-item label="数量" prop="shipmentsNumber">
+          <el-input v-model="form.shipmentsNumber" placeholder="请输入数量" readonly />
         </el-form-item>
         <el-form-item label="材质" prop="rawMaterials">
           <el-input v-model="form.rawMaterials" placeholder="..." readonly />
@@ -229,7 +220,6 @@ const initFormData: OrderForm = {
   contractAmount: undefined,
   attachment: undefined,
   reviewerId: undefined,
-  reviewStatus: '',
   orderStatus: undefined,
   orderType: undefined,
   productionType: undefined,
@@ -248,7 +238,6 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
     rawMaterials: undefined,
     contractAmount: undefined,
     reviewerId: undefined,
-    reviewStatus: '',
     orderStatus: undefined,
     orderType: undefined,
     productionType: undefined,
@@ -319,7 +308,6 @@ const handleAudit = async (row?: OrderVO) => {
   reset();
   const _orderId = row?.orderId || ids.value[0];
   const res = await getOrder(_orderId);
-  res.data.reviewStatus = '';
   Object.assign(form.value, res.data);
   dialog.visible = true;
   dialog.title = '订单发货';

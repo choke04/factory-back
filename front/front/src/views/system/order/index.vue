@@ -118,7 +118,7 @@
         <el-table-column label="操作" align="center" width="180">
           <template #default="scope">
             <el-tooltip content="生产详情" placement="top">
-              <el-button link type="primary" icon="View" @click="handleView(scope.row)"
+              <el-button link v-if="shouldShowButton4(scope.row)" type="primary" icon="View" @click="handleView(scope.row)"
                          v-hasPermi="['system:historyOrderInfo:list']"></el-button>
             </el-tooltip>
             <el-tooltip content="修改" placement="top">
@@ -997,7 +997,12 @@ const shouldShowButton2 = (row?: OrderVO) => {
 };
 const shouldShowButton3 = (row?: OrderVO) => {
   // 仅当订单，未加急过
-  return row.flag === "" || row.flag === null || row.flagTime === "" || row.flagTime === null;
+  return (row.flag === "" || row.flag === null || row.flagTime === "" || row.flagTime === null) && row.orderStatus !=11  && row.orderStatus !=8 && row.orderStatus != 7;
+};
+
+const shouldShowButton4 = (row?: OrderVO) => {
+  // 仅当订单状态为 "待审核"
+  return row.orderStatus === 1;
 };
 
 import { globalHeaders } from '@/utils/request';
