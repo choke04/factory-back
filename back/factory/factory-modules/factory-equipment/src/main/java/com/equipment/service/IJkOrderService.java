@@ -65,6 +65,11 @@ public interface IJkOrderService {
     R updateByShipments(JkOrderBo bo);
 
     /**
+     * 订单开票
+     */
+    R updateByPay(JkOrderBo bo);
+
+    /**
      * 校验并批量删除俊凯-订单信息
      *
      * @param ids     待删除的主键集合

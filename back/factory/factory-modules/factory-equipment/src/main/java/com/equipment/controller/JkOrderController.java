@@ -177,6 +177,13 @@ public class JkOrderController extends BaseController {
         return jkOrderService.updateByShipments(bo);
     }
 
+    @Log(title = "订单开票", businessType = BusinessType.UPDATE)
+    @RepeatSubmit()
+    @PutMapping("/updateByPay")
+    public R updateByPay(@Validated(EditGroup.class) @RequestBody JkOrderBo bo) {
+        return jkOrderService.updateByPay(bo);
+    }
+
     /**
      * 删除俊凯-订单
      *

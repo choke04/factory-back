@@ -252,6 +252,30 @@ public class JkOrderServiceImpl implements IJkOrderService {
     }
 
     /**
+     *订单开票
+     * @param bo
+     * @return 是否修改成功
+     */
+    @Override
+    @Transactional(rollbackFor = {RuntimeException.class, Exception.class})
+    public R updateByPay(JkOrderBo bo) {
+        JkOrder update = MapstructUtils.convert(bo, JkOrder.class);
+        Long payNumber = update.getPayNumber();
+        //查询已经开票的数量
+        JkOrderVo vo= baseMapper.selectVoById(update.getOrderId());
+        if(vo.getQuantity().compareTo(vo.getPayNumber()+update.getPayNumber())<0){
+            return R.fail("开票失败~！开票数量超过订单数量，请核实！");
+        }
+        update.setPayNumber(vo.getPayNumber()+update.getPayNumber());
+        update.setPayMoney(vo.getPayMoney().add(update.getPayMoney()));
+        if(baseMapper.updateById(update) > 0){
+            return R.ok();
+        }else {
+            return R.fail();
+        }
+    }
+
+    /**
      * 保存前的数据校验
      */
     private void validEntityBeforeSave(JkOrder entity){
