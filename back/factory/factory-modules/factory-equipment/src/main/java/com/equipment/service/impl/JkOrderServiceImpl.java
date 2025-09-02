@@ -352,39 +352,12 @@ public class JkOrderServiceImpl implements IJkOrderService {
                 entity.setReviewStatus("【"+nickname+"】审核不通过");
                 entity.setOrderStatus(9L);
                 break;
-            case "审核通过"://z只要s审核t通过j就t通过
-//                String reviewStatus = baseMapper.selectVoById(entity.getOrderId()).getReviewStatus();
-//                String userId = LoginHelper.getLoginUser().getUserId().toString();
-//                //如果是系统管理员直接审核通过
-//                if(LoginHelper.isSuperAdmin()){
-//                    if(!entity.getReviewerId().equals(userId)){
+            case "审核通过":
                 entity.setReviewerId(LoginHelper.getLoginUser().getUserId().toString());
                 entity.setReviewer(userService.appendUserName(entity.getReviewerId()));
-//                    }
                 entity.setReviewStatus("审核通过");
-//                    //审核通过则启用历史订单表中的流程
-//                    jkHistoryOrderInfoService.enableByOrderId(entity.getOrderId());
-                    //修改订单状态
-//                    entity.setOrderStatus(2L);
-//                    return;
-//                }
-//                reviewStatus = reviewStatus.replace(nickname,"");
-//                reviewStatus = reviewStatus.replace(",,",",");
-//                reviewStatus = reviewStatus.replace(",】","】");
-//                reviewStatus = reviewStatus.replace("【,","【");
-//                if(reviewStatus.matches("待【】审核")||reviewStatus.indexOf("不通过")>0){
-                    entity.setReviewStatus("审核通过");
-//                    //编辑历史
-//                    Boolean b = editHistory(entity);
-//                    if(b){
-//                        //启用历史订单表中的流程
-//                        jkHistoryOrderInfoService.enableByOrderId(entity.getOrderId());
-//                    }
-                    //修改订单状态
-                    entity.setOrderStatus(2L);
-//                }else {
-//                    entity.setReviewStatus(reviewStatus);
-//                }
+                entity.setReviewStatus("审核通过");
+//                entity.setOrderStatus(2L);
                 break;
             case "采购材料":
                 entity.setReviewStatus("审核通过");

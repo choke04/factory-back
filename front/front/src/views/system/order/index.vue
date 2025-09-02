@@ -863,6 +863,12 @@ const submitForm = () => {
       if (!form.value.reviewStatus) {
         form.value.reviewStatus = "待审核";
       }
+      if(form.value.reviewStatus === "审核通过"||form.value.reviewStatus === "通过"){
+        form.value.orderStatus = 2;
+      }
+      if(form.value.reviewStatus === "审核不通过"||form.value.reviewStatus === "不通过"){
+        form.value.orderStatus = 9;
+      }
       if (form.value.orderId) {
         await updateOrder(form.value).finally(() => buttonLoading.value = false);
       } else {
@@ -1001,8 +1007,8 @@ const shouldShowButton3 = (row?: OrderVO) => {
 };
 
 const shouldShowButton4 = (row?: OrderVO) => {
-  // 仅当订单状态为 "待审核"
-  return row.orderStatus === 1;
+  // 仅当订单状态为 "自制"
+  return row.orderType === 1;
 };
 
 import { globalHeaders } from '@/utils/request';
