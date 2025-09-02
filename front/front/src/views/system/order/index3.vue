@@ -112,8 +112,8 @@
         <el-form-item label="商品名称" prop="productName">
           <el-input v-model="form.productName" placeholder="请输入商品名称" readonly />
         </el-form-item>
-        <el-form-item label="数量" prop="shipmentsNumber">
-          <el-input v-model="form.shipmentsNumber" placeholder="请输入数量" readonly />
+        <el-form-item label="数量" prop="quantity">
+          <el-input v-model="form.quantity" placeholder="请输入数量" readonly />
         </el-form-item>
         <el-form-item label="材质" prop="rawMaterials">
           <el-input v-model="form.rawMaterials" placeholder="..." readonly />

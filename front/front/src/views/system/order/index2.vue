@@ -74,7 +74,7 @@
               <el-button link
                          type="primary"
                          icon="Plus"
-                         @click="handleAudit(scope.row)"
+                         @click="handleAudit(scope.row,'采购材料')"
                          v-if="shouldShowButton2(scope.row)"
                          v-hasPermi="['system:order:cgcl']"></el-button>
             </el-tooltip>
@@ -82,7 +82,7 @@
               <el-button link
                          type="primary"
                          icon="Edit"
-                         @click="handleAudit(scope.row)"
+                         @click="handleAudit(scope.row,'来料检验')"
                          v-if="shouldShowButton3(scope.row)"
                          v-hasPermi="['system:order:lljy']"></el-button>
             </el-tooltip>
@@ -90,7 +90,7 @@
               <el-button link
                          type="primary"
                          icon="Edit"
-                         @click="handleAudit(scope.row)"
+                         @click="handleAudit(scope.row,'投入生产')"
                          v-if="shouldShowButton10(scope.row)"
                          v-hasPermi="['system:order:trsc']"></el-button>
             </el-tooltip>
@@ -98,7 +98,7 @@
               <el-button link
                          type="primary"
                          icon="Edit"
-                         @click="handleAudit(scope.row)"
+                         @click="handleAudit(scope.row,'采购成品')"
                          v-if="shouldShowButton1(scope.row)"
                          v-hasPermi="['system:order:cgcp']"></el-button>
             </el-tooltip>
@@ -437,14 +437,17 @@ const resetQuery = () => {
 
 
 /** 审核按钮操作 */
-const handleAudit = async (row?: OrderVO) => {
+const handleAudit = async (row?: OrderVO,orderStatus?:string) => {
   reset();
   const _orderId = row?.orderId || ids.value[0]
   const res = await getOrder(_orderId);
   res.data.reviewStatus = '';
+  if(orderStatus==="投入生产"){
+    res.data.orderStatus = 10;
+  }
   Object.assign(form.value, res.data);
   dialog.visible = true;
-  dialog.title = "审核订单";
+  dialog.title = orderStatus;
 }
 
 /** 提交按钮 */
