@@ -165,6 +165,7 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
             JkHistoryOrderInfoVo jkHistoryOrderInfoVo1 = jkHistoryOrderInfoService.queryOrderOne(add.getOrderId());
             if (StringUtils.isNotEmpty(jkHistoryOrderInfoVo1.getSchemeName())) {
                 JkOrderBo jkOrderBo = new JkOrderBo();
+                jkOrderBo.setLine(jkOrderVo.getLine());
                 jkOrderBo.setOrderId(add.getOrderId());
                 jkOrderBo.setProductionStatus(jkHistoryOrderInfoVo1.getSchemeName());
                 if (flag) {

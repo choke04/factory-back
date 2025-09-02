@@ -148,7 +148,7 @@ export default {
     chooseImage() {
       uni.chooseImage({
         count: 1 - this.fileList.length, // 允许选择的图片数量，最多9张
-        sizeType: ['original'], // 只允许选择原图
+        sizeType: ['original','compressed'], // 允许选择原图或缩略图
         sourceType: ['album', 'camera'], // 可以指定来源是相册还是相机
         success: async (res) => {
           console.log('选择图片成功:', res);
