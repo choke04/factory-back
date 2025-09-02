@@ -162,7 +162,7 @@
 </template>
 
 <script setup name="Order" lang="ts">
-import {listOrder, getOrder, delOrder, updateOrder} from '@/api/system/order';
+import { listOrder, getOrder, delOrder, updateOrder, updateByPay } from '@/api/system/order';
 import {OrderVO, OrderQuery, OrderForm} from '@/api/system/order/types';
 import {listProduct} from '@/api/system/product';
 import {ProductVO} from '@/api/system/product/types';
@@ -341,7 +341,7 @@ const submitForm = () => {
       buttonLoading.value = true;
       form.value.orderStatus = 8;
       form.value.payMoney = (form.value.payNumber * form.value.contractAmount).toFixed(2);
-      await updateOrder(form.value).finally(() => buttonLoading.value = false);
+      await updateByPay(form.value).finally(() => buttonLoading.value = false);
       proxy?.$modal.msgSuccess("操作成功");
       dialog.visible = false;
       await getList();

@@ -66,12 +66,23 @@ export const updateOrder = (data: OrderForm) => {
 };
 
 /**
- * 修改俊凯-订单
+ * 订单发货
  * @param data
  */
 export const updateByShipments = (data: OrderForm) => {
   return request({
     url: '/system/order/updateByShipments',
+    method: 'put',
+    data: data
+  });
+};
+/**
+ * 订单开票
+ * @param data
+ */
+export const updateByPay = (data: OrderForm) => {
+  return request({
+    url: '/system/order/updateByPay',
     method: 'put',
     data: data
   });
