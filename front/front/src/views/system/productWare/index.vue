@@ -256,6 +256,7 @@ const handlePlus = async (row?: ProductWareVO) => {
   const _productName = row?.productName;
   await proxy?.$modal.confirm('是否确认【合同编号】为【' + _contractNumber + '】生产的【' + _productName + '】要入库！').finally(() => loading.value = false);
   row.flag = '已入库';
+
   await updateProductWare(row).finally(() =>  buttonLoading.value = false);
   proxy?.$modal.msgSuccess("入库成功");
   await getList();

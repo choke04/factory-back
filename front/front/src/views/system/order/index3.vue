@@ -176,8 +176,6 @@ import { listOrder, getOrder, updateByShipments} from '@/api/system/order';
 import { OrderVO, OrderQuery, OrderForm } from '@/api/system/order/types';
 import { listProduct } from '@/api/system/product';
 import { ProductVO } from '@/api/system/product/types';
-import ImagePreview from '@/components/ImagePreview/index.vue';
-import { useRouter } from 'vue-router';
 import UserSelect from '@/components/UserSelect/index.vue';
 import { UserVO } from '@/api/system/user/types';
 
@@ -265,11 +263,12 @@ const getProductList = async () => {
   productList.value = res.rows;
 };
 
+
 /** 查询俊凯-订单列表 */
 const getList = async () => {
   loading.value = true;
-  queryParams.value.params = {};
-  queryParams.value.orderStatus = 5;
+  queryParams.value.params = { 'flag':"2"};
+  // queryParams.value.orderStatus = 5;
   proxy?.addDateRange(queryParams.value, dateRangeDeliveryTime.value, 'DeliveryTime');
   const res = await listOrder(queryParams.value);
   orderList.value = res.rows;

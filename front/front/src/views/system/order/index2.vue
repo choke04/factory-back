@@ -582,9 +582,6 @@ const handleAdd = (row?: OrderVO) => {
   purchaseRecords.value.productName = row?.productName;
   purchaseRecords.value.flag = '未入库';
 
-  console.log(purchaseRecords.value);
-  console.log(row);
-
 
 }
 
@@ -593,6 +590,7 @@ const submitForm2 = () => {
   purchaseRecordsFormRef.value?.validate(async (valid: boolean) => {
     if (valid) {
       buttonLoading.value = true;
+      purchaseRecords.value.price = (purchaseRecords.value.quantity * purchaseRecords.value.unitPrice).toFixed(2);
       await addPurchaseRecords(purchaseRecords.value).finally(() =>  buttonLoading.value = false);
       proxy?.$modal.msgSuccess("操作成功");
       dialog2.visible = false;
@@ -614,6 +612,6 @@ setInterval(function(){
 
 // 计算属性，用于计算开票金额
 const computedPrice = computed(() => {
-  return (purchaseRecords.value.quantity * purchaseRecords.value.unitPrice).toFixed(2)
+  return (purchaseRecords.value.quantity * purchaseRecords.value.unitPrice).toFixed(2);
 })
 </script>
