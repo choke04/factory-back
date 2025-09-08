@@ -163,6 +163,7 @@ public class JkOrderController extends BaseController {
     @RepeatSubmit()
     @PutMapping()
     public R<Void> edit(@Validated(EditGroup.class) @RequestBody JkOrderBo bo) {
+        bo.setLine(null);
         return toAjax(jkOrderService.updateByBo(bo));
     }
 

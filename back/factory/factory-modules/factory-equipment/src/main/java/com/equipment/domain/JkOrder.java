@@ -165,7 +165,7 @@ public class JkOrder extends BaseEntity {
     /**
      * 行号
      */
-    private long line;
+    private Long line;
 
     /**
      * 加急

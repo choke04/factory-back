@@ -167,7 +167,7 @@ public class JkOrderBo extends BaseEntity {
      * 行号
      */
     @ExcelProperty(value = "行号")
-    private long line;
+    private Long line;
 
     /**
      * 加急

@@ -141,13 +141,22 @@ public class JkOrderServiceImpl implements IJkOrderService {
             lqw.apply("("+sql+")");
         }
         if(params.get("beginDeliveryTime") != null && params.get("endDeliveryTime") != null){
-            String sql ="";
             lqw.apply("( delivery_time BETWEEN CAST('"+params.get("beginDeliveryTime") +"'AS DATE) AND CAST('"+params.get("endDeliveryTime")+ "'AS DATE) )");
         }
-//        lqw.between(params.get("beginDeliveryTime") != null && params.get("endDeliveryTime") != null,
-//            JkOrder::getDeliveryTime ,params.get("beginDeliveryTime"), params.get("endDeliveryTime"));
-//        lqw.between(params.get("beginContractAmount") != null && params.get("endContractAmount") != null,
-//            JkOrder::getContractAmount ,params.get("beginContractAmount"), params.get("endContractAmount"));
+
+        if(params.get("flag") != null ){
+            switch (params.get("flag").toString()) {
+                //查询发货数量小于订单数量的订单
+                case "1":
+                    lqw.apply(" quantity > shipments_number");
+                    break;
+                //查询开票数量小于订单数量的订单
+                case "2":
+                    lqw.apply(" quantity > pay_number");
+                    break;
+            }
+        }
+
         lqw.eq(StringUtils.isNotBlank(bo.getReviewer()), JkOrder::getReviewer, bo.getReviewer());
         lqw.eq(StringUtils.isNotBlank(bo.getReviewStatus()), JkOrder::getReviewStatus, bo.getReviewStatus());
         lqw.eq(bo.getOrderStatus() != null, JkOrder::getOrderStatus, bo.getOrderStatus());

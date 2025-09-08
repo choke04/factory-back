@@ -44,7 +44,7 @@ public class JkOrderVo implements Serializable {
      * 行号
      */
     @ExcelProperty(value = "行号")
-    private long line;
+    private Long line;
 
     /**
      * 物料号
