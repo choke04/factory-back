@@ -75,8 +75,8 @@ public class JkPurchaseRecordsController extends BaseController {
     @Log(title = "采购记录", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
-    public R<Void> add(@Validated(AddGroup.class) @RequestBody JkPurchaseRecordsBo bo) {
-        return toAjax(jkPurchaseRecordsService.insertByBo(bo));
+    public R add(@Validated(AddGroup.class) @RequestBody JkPurchaseRecordsBo bo) {
+        return jkPurchaseRecordsService.insertByBo(bo);
     }
 
     /**

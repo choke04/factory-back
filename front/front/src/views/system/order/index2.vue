@@ -234,21 +234,21 @@
 
     <!-- 添加或修改采购记录对话框 -->
     <el-dialog :title="dialog2.title" v-model="dialog2.visible" width="500px" append-to-body>
-      <el-form ref="purchaseRecordsFormRef" :model="purchaseRecords" :rules="rules2" label-width="80px">
+      <el-form ref="purchaseRecordsFormRef" :model="queryParams2" :rules="rules2" label-width="80px">
         <el-form-item label="合同编号" prop="contractNumber" aria-readonly="true">
-          <el-input v-model="purchaseRecords.contractNumber" placeholder="请输入合同编号" readonly/>
+          <el-input v-model="queryParams2.contractNumber" placeholder="请输入合同编号" readonly/>
         </el-form-item>
         <el-form-item label="商品名称" prop="productName" aria-readonly="true">
-          <el-input v-model="purchaseRecords.productName" placeholder="请输入商品名称" readonly/>
+          <el-input v-model="queryParams2.productName" placeholder="请输入商品名称" readonly/>
         </el-form-item>
         <el-form-item label="公司名称" prop="companyName">
-          <el-input v-model="purchaseRecords.companyName" placeholder="请输入公司名称" />
+          <el-input v-model="queryParams2.companyName" placeholder="请输入公司名称" />
         </el-form-item>
         <el-form-item label="数量" prop="quantity">
-          <el-input v-model="purchaseRecords.quantity" placeholder="请输入数量" />
+          <el-input v-model="queryParams2.quantity" placeholder="请输入数量" />
         </el-form-item>
         <el-form-item label="单价" prop="unitPrice">
-          <el-input v-model="purchaseRecords.unitPrice" placeholder="请输入单价" />
+          <el-input v-model="queryParams2.unitPrice" placeholder="请输入单价" />
         </el-form-item>
         <el-form-item label="总价" prop="price" aria-readonly="true">
           <el-input v-model="computedPrice" placeholder="正在计算。。。" readonly/>
@@ -267,14 +267,13 @@
 </template>
 
 <script setup name="Order" lang="ts">
-import {listOrder, getOrder, addOrder, updateOrder} from '@/api/system/order';
+import {listOrder, getOrder, updateOrder} from '@/api/system/order';
 import {OrderVO, OrderQuery, OrderForm} from '@/api/system/order/types';
 import {listProduct} from '@/api/system/product';
 import {ProductVO} from '@/api/system/product/types';
-import ImagePreview from '@/components/ImagePreview/index.vue';
 import UserSelect from '@/components/UserSelect/index.vue';
 import {UserVO} from '@/api/system/user/types';
-import { listPurchaseRecords, getPurchaseRecords, delPurchaseRecords, addPurchaseRecords, updatePurchaseRecords } from '@/api/system/purchaseRecords';
+import { listPurchaseRecords, addPurchaseRecords } from '@/api/system/purchaseRecords';
 import { PurchaseRecordsVO, PurchaseRecordsQuery, PurchaseRecordsForm } from '@/api/system/purchaseRecords/types';
 
 
@@ -372,7 +371,21 @@ const initFormData2: PurchaseRecordsForm = {
   flag: undefined,
 }
 const data2 = reactive<PageData<PurchaseRecordsForm, PurchaseRecordsQuery>>({
-  purchaseRecords: {...initFormData2},
+  from2: {...initFormData2},
+  queryParams2: {
+    pageNum: 1,
+    pageSize: 10,
+    orderId: undefined,
+    contractNumber: undefined,
+    productName: undefined,
+    quantity: undefined,
+    companyName: undefined,
+    unitPrice: undefined,
+    price: undefined,
+    flag: undefined,
+    params: {
+    }
+  },
   rules2: {
     companyName: [
       { required: true, message: "公司名称不能为空", trigger: "blur" }
@@ -388,7 +401,7 @@ const data2 = reactive<PageData<PurchaseRecordsForm, PurchaseRecordsQuery>>({
 
 
 const {queryParams, form, rules} = toRefs(data);
-const {purchaseRecords, rules2} = toRefs(data2);
+const {queryParams2, form2,rules2} = toRefs(data2);
 /**
  * 获取所有产品列表
  */
@@ -400,7 +413,7 @@ const getProductList = async () => {
 /** 查询俊凯-订单列表 */
 const getList = async () => {
   loading.value = true;
-  queryParams.value.params = {};
+  queryParams.value.params = {'flag':'3'};
   proxy?.addDateRange(queryParams.value, dateRangeDeliveryTime.value, 'DeliveryTime');
   const res = await listOrder(queryParams.value);
   orderList.value = res.rows;
@@ -549,9 +562,19 @@ const filteredReviewStatusOptions = computed(() => {
 });
 
 // 判断是否显示按钮的逻辑
-const shouldShowButton = (row?: OrderVO) => {
+const shouldShowButton = async (row?: OrderVO) => {
   // 示例：仅当订单状态为 "采购中"且是“外协订单” 时显示按钮
-  return row.orderStatus === 3&&row.orderType===2;
+  if(row.orderStatus === 3&&row.orderType===2){
+    //并且没有已经发起采购的订单
+    queryParams2.value.orderId = row?.orderId;
+    queryParams2.value.contractNumber = row?.contractNumber;
+    queryParams2.value.productName = row?.productName;
+    const res = await listPurchaseRecords(queryParams2.value);
+    if(res.total>0){
+      return true;
+    }
+  }
+  return false;
 };
 const shouldShowButton1 = (row?: OrderVO) => {
   // 示例：仅当订单状态为 "审核通过"且是“外协订单” 时显示按钮
@@ -577,11 +600,10 @@ const handleAdd = (row?: OrderVO) => {
   reset();
   dialog2.visible = true;
   dialog2.title = "添加采购记录";
-  purchaseRecords.value.orderId = row?.orderId;
-  purchaseRecords.value.contractNumber = row?.contractNumber;
-  purchaseRecords.value.productName = row?.productName;
-  purchaseRecords.value.flag = '未入库';
-
+  queryParams2.value.orderId = row?.orderId;
+  queryParams2.value.contractNumber = row?.contractNumber;
+  queryParams2.value.productName = row?.productName;
+  queryParams2.value.flag = '未入库';
 
 }
 
@@ -590,8 +612,8 @@ const submitForm2 = () => {
   purchaseRecordsFormRef.value?.validate(async (valid: boolean) => {
     if (valid) {
       buttonLoading.value = true;
-      purchaseRecords.value.price = (purchaseRecords.value.quantity * purchaseRecords.value.unitPrice).toFixed(2);
-      await addPurchaseRecords(purchaseRecords.value).finally(() =>  buttonLoading.value = false);
+      queryParams2.value.price = (queryParams2.value.quantity * queryParams2.value.unitPrice).toFixed(2);
+      await addPurchaseRecords(queryParams2.value).finally(() =>  buttonLoading.value = false);
       proxy?.$modal.msgSuccess("操作成功");
       dialog2.visible = false;
       await getList();
@@ -612,6 +634,6 @@ setInterval(function(){
 
 // 计算属性，用于计算开票金额
 const computedPrice = computed(() => {
-  return (purchaseRecords.value.quantity * purchaseRecords.value.unitPrice).toFixed(2);
+  return (queryParams2.value.quantity * queryParams2.value.unitPrice).toFixed(2);
 })
 </script>

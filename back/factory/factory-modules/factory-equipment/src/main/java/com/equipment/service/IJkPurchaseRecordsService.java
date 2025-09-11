@@ -1,5 +1,6 @@
 package com.equipment.service;
 
+import com.equipment.common.core.domain.R;
 import com.equipment.domain.vo.JkPurchaseRecordsVo;
 import com.equipment.domain.bo.JkPurchaseRecordsBo;
 import com.equipment.common.mybatis.core.page.TableDataInfo;
@@ -47,7 +48,7 @@ public interface IJkPurchaseRecordsService {
      * @param bo 采购记录
      * @return 是否新增成功
      */
-    Boolean insertByBo(JkPurchaseRecordsBo bo);
+    R insertByBo(JkPurchaseRecordsBo bo);
 
     /**
      * 修改采购记录

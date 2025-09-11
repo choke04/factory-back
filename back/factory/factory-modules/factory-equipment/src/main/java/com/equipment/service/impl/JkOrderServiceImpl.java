@@ -154,6 +154,9 @@ public class JkOrderServiceImpl implements IJkOrderService {
                 case "2":
                     lqw.apply(" quantity > pay_number");
                     break;
+                case "3":
+                    lqw.apply(" order_status in ('2','3','10','12')");
+                    break;
             }
         }
 
@@ -269,14 +272,17 @@ public class JkOrderServiceImpl implements IJkOrderService {
     @Transactional(rollbackFor = {RuntimeException.class, Exception.class})
     public R updateByPay(JkOrderBo bo) {
         JkOrder update = MapstructUtils.convert(bo, JkOrder.class);
-        Long payNumber = update.getPayNumber();
         //查询已经开票的数量
         JkOrderVo vo= baseMapper.selectVoById(update.getOrderId());
         if(vo.getQuantity().compareTo(vo.getPayNumber()+update.getPayNumber())<0){
             return R.fail("开票失败~！开票数量超过订单数量，请核实！");
         }
-        update.setPayNumber(vo.getPayNumber()+update.getPayNumber());
-        update.setPayMoney(vo.getPayMoney().add(update.getPayMoney()));
+        if(vo.getPayNumber()!=0&&vo.getPayNumber()!=null){
+            update.setPayNumber(vo.getPayNumber()+update.getPayNumber());
+        }
+        if(vo.getPayMoney()!=null){
+            update.setPayMoney(vo.getPayMoney().add(update.getPayMoney()));
+        }
         if(baseMapper.updateById(update) > 0){
             return R.ok();
         }else {

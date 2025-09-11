@@ -1,5 +1,6 @@
 package com.equipment.service.impl;
 
+import com.equipment.common.core.domain.R;
 import com.equipment.common.core.utils.MapstructUtils;
 import com.equipment.common.core.utils.StringUtils;
 import com.equipment.common.mybatis.core.page.TableDataInfo;
@@ -9,6 +10,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.equipment.domain.bo.JkOrderBo;
 import com.equipment.domain.bo.JkProductWarehouseBo;
+import com.equipment.domain.vo.JkOrderVo;
 import com.equipment.domain.vo.JkProductWarehouseVo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -92,14 +94,22 @@ public class JkPurchaseRecordsServiceImpl implements IJkPurchaseRecordsService {
      * @return 是否新增成功
      */
     @Override
-    public Boolean insertByBo(JkPurchaseRecordsBo bo) {
+    public R insertByBo(JkPurchaseRecordsBo bo) {
         JkPurchaseRecords add = MapstructUtils.convert(bo, JkPurchaseRecords.class);
         validEntityBeforeSave(add);
+        //新增数量不能超过订单数量
+        JkOrderBo jkOrderBo = new JkOrderBo();
+        jkOrderBo.setContractNumber(bo.getContractNumber());
+        jkOrderBo.setProductName(bo.getProductName());
+        List<JkOrderVo>  jkOrderVoList = jkOrderService.queryList(jkOrderBo);
+        if(jkOrderVoList.get(0).getQuantity()<bo.getQuantity()){
+            return R.fail("采购失败~！采购数量超过订单数量，请核实！");
+        }
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             bo.setPurchaseRecordsId(add.getPurchaseRecordsId());
         }
-        return flag;
+        return R.ok();
     }
 
     /**
