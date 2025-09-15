@@ -413,7 +413,7 @@ const getProductList = async () => {
 /** 查询俊凯-订单列表 */
 const getList = async () => {
   loading.value = true;
-  queryParams.value.params = {'flag':'3'};
+  queryParams.value.params['flag'] = '3';
   proxy?.addDateRange(queryParams.value, dateRangeDeliveryTime.value, 'DeliveryTime');
   const res = await listOrder(queryParams.value);
   orderList.value = res.rows;
@@ -562,19 +562,9 @@ const filteredReviewStatusOptions = computed(() => {
 });
 
 // 判断是否显示按钮的逻辑
-const shouldShowButton = async (row?: OrderVO) => {
+const shouldShowButton = (row?: OrderVO) => {
   // 示例：仅当订单状态为 "采购中"且是“外协订单” 时显示按钮
-  if(row.orderStatus === 3&&row.orderType===2){
-    //并且没有已经发起采购的订单
-    queryParams2.value.orderId = row?.orderId;
-    queryParams2.value.contractNumber = row?.contractNumber;
-    queryParams2.value.productName = row?.productName;
-    const res = await listPurchaseRecords(queryParams2.value);
-    if(res.total>0){
-      return true;
-    }
-  }
-  return false;
+  return row.orderStatus === 3&&row.orderType===2;
 };
 const shouldShowButton1 = (row?: OrderVO) => {
   // 示例：仅当订单状态为 "审核通过"且是“外协订单” 时显示按钮
@@ -596,15 +586,19 @@ const shouldShowButton10 = (row?: OrderVO) => {
 
 
 /** 新增按钮操作 */
-const handleAdd = (row?: OrderVO) => {
+const handleAdd = async (row?: OrderVO) => {
   reset();
-  dialog2.visible = true;
-  dialog2.title = "添加采购记录";
   queryParams2.value.orderId = row?.orderId;
   queryParams2.value.contractNumber = row?.contractNumber;
   queryParams2.value.productName = row?.productName;
-  queryParams2.value.flag = '未入库';
-
+  const res = await listPurchaseRecords(queryParams2.value);
+  if(res.total>0){
+    proxy?.$modal.msgError("已经存在采购订单，请核实！");
+    dialog2.visible = false;
+  }else {
+    dialog2.visible = true;
+    dialog2.title = "添加采购记录";
+  }
 }
 
 /** 提交按钮 */

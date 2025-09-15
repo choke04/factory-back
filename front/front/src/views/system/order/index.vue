@@ -378,6 +378,12 @@
         <el-form-item label="材质" prop="rawMaterials">
           <el-input v-model="form.rawMaterials" placeholder="请输入材质"/>
         </el-form-item>
+        <el-form-item label="图纸名称" prop="drawingName">
+          <el-input v-model="form.drawingName" placeholder="请输入图纸名称"/>
+        </el-form-item>
+        <el-form-item label="图纸版本" prop="drawingVersion">
+          <el-input v-model="form.drawingVersion" placeholder="请输入图纸版本"/>
+        </el-form-item>
         <el-form-item label="物料号" prop="encode">
           <el-input v-model="form.encode" placeholder="请输入物料号"/>
         </el-form-item>
@@ -452,6 +458,12 @@
         </el-form-item>
         <el-form-item label="材质" prop="rawMaterials" aria-readonly="true">
           <el-input v-model="form.rawMaterials" placeholder="请输入材质" readonly/>
+        </el-form-item>
+        <el-form-item label="图纸名称" prop="drawingName" aria-readonly="true">
+          <el-input v-model="form.drawingName" placeholder="请输入图纸名称" readonly/>
+        </el-form-item>
+        <el-form-item label="图纸版本" prop="drawingVersion" aria-readonly="true">
+          <el-input v-model="form.drawingVersion" placeholder="请输入图纸版本" readonly/>
         </el-form-item>
         <el-form-item label="物料号" prop="encode" aria-readonly="true">
           <el-input v-model="form.encode" placeholder="请输入物料号" readonly/>
@@ -698,6 +710,8 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
     quantity: undefined,
     handlerId: undefined,
     rawMaterials: undefined,
+    drawingName: undefined,
+    drawingVersion: undefined,
     encode: undefined,
     contractAmount: undefined,
     reviewerId: undefined,
