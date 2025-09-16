@@ -37,6 +37,8 @@ public class JkProductWare extends BaseEntity {
      */
     private String contractNumber;
 
+    private String encode;
+
     /**
      * 商品名称
      */

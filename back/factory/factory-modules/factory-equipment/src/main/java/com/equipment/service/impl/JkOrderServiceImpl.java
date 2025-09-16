@@ -119,6 +119,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
         //是否排序
         if(orderAsc){
 //            lqw.orderByAsc(JkOrder::getOrderId);
+            lqw.orderByAsc(JkOrder::getOrderStatus);
             lqw.orderByDesc(JkOrder::getDeliveryTime);
             lqw.orderByDesc(JkOrder::getFlagTime);
         }
@@ -226,6 +227,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
         //核实仓库中是否存在相应数量的货
         JkProductWarehouseBo jkProductWarehouseBo =new JkProductWarehouseBo();
         jkProductWarehouseBo.setOrderId(bo.getOrderId());
+        jkProductWarehouseBo.setContractNumber(bo.getContractNumber());
         List<JkProductWarehouseVo> jkProductWarehouseVoList = jkProductWarehouseService.queryList(jkProductWarehouseBo);
         if(jkProductWarehouseVoList.size()==0||jkProductWarehouseVoList == null){
             return R.fail("发货失败~！仓库无该产品，请核实！");
@@ -276,6 +278,10 @@ public class JkOrderServiceImpl implements IJkOrderService {
         JkOrderVo vo= baseMapper.selectVoById(update.getOrderId());
         if(vo.getQuantity().compareTo(vo.getPayNumber()+update.getPayNumber())<0){
             return R.fail("开票失败~！开票数量超过订单数量，请核实！");
+        }
+        //核实发货数量
+        if(vo.getShipmentsNumber().compareTo(vo.getPayNumber()+update.getPayNumber())<0){
+            return R.fail("开票失败~！开票数量超过发货数量，请核实！");
         }
         if(vo.getPayNumber()!=0&&vo.getPayNumber()!=null){
             update.setPayNumber(vo.getPayNumber()+update.getPayNumber());

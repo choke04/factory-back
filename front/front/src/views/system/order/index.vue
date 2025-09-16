@@ -82,18 +82,6 @@
             <el-button type="primary" plain icon="Plus" @click="handleAdd" v-hasPermi="['system:order:add']">新增
             </el-button>
           </el-col>
-<!--          <el-col :span="1.5">-->
-<!--            <el-button type="success" plain icon="Edit" :disabled="single" @click="handleUpdate()"-->
-<!--                       v-hasPermi="['system:order:edit']">修改-->
-<!--            </el-button>-->
-<!--          </el-col>-->
-<!--          <el-col :span="1.5">-->
-<!--            <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete()"-->
-<!--                       v-hasPermi="['system:order:remove']">删除-->
-<!--            </el-button>-->
-<!--          </el-col>-->
-
-
           <el-col :span="1.5">
             <el-button type="warning" plain icon="Download" @click="importTemplate" v-hasPermi="['system:order:export2']">
               下载模板
@@ -411,7 +399,7 @@
             ></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="生产线" prop="productionType">
+        <el-form-item label="生产线" prop="productionType"  v-if="form.orderType==1">
           <el-select v-model="form.productionType" placeholder="请选择生产线">
             <el-option
               v-for="dict in productList"

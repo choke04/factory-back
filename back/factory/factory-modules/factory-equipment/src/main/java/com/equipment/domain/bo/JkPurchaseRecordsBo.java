@@ -41,6 +41,11 @@ public class JkPurchaseRecordsBo extends BaseEntity {
     private String contractNumber;
 
     /**
+     * 物料号
+     */
+    private String encode;
+
+    /**
      * 商品名称
      */
     private String productName;

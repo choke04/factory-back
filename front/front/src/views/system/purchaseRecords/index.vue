@@ -7,6 +7,9 @@
             <el-form-item label="合同编号" prop="contractNumber">
               <el-input v-model="queryParams.contractNumber" placeholder="请输入合同编号" clearable @keyup.enter="handleQuery" />
             </el-form-item>
+            <el-form-item label="合同编号" prop="encode">
+              <el-input v-model="queryParams.encode" placeholder="请输入物料号" clearable @keyup.enter="handleQuery" />
+            </el-form-item>
             <el-form-item label="商品名称" prop="productName">
               <el-input v-model="queryParams.productName" placeholder="请输入商品名称" clearable @keyup.enter="handleQuery" />
             </el-form-item>
@@ -33,6 +36,17 @@
     </transition>
 
     <el-card shadow="never">
+      <template #header>
+        <el-row :gutter="10" class="mb8">
+          <el-col :span="1.5">
+            <el-button type="warning" plain icon="Download" @click="handleExport" v-hasPermi="['system:purchaseRecords:export']">
+              导出
+            </el-button>
+          </el-col>
+          <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
+        </el-row>
+      </template>
+
 
       <el-table v-loading="loading" :data="purchaseRecordsList" @selection-change="handleSelectionChange">
 <!--        <el-table-column type="selection" width="55" align="center" />-->
@@ -52,6 +66,7 @@
           </template>
         </el-table-column>
         <el-table-column label="合同编号" align="center" prop="contractNumber" />
+        <el-table-column label="物料号" align="center" prop="encode" />
         <el-table-column label="商品名称" align="center" prop="productName" />
         <el-table-column label="采购公司" align="center" prop="companyName" />
         <el-table-column label="数量" align="center" prop="quantity" />
@@ -68,6 +83,9 @@
       <el-form ref="purchaseRecordsFormRef" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="合同编号" prop="contractNumber" >
           <el-input v-model="form.contractNumber" placeholder="请输入合同编号" readonly />
+        </el-form-item>
+        <el-form-item label="物料号" prop="encode" >
+          <el-input v-model="form.encode" placeholder="请输入物料号" readonly />
         </el-form-item>
         <el-form-item label="商品名称" prop="productName">
           <el-input v-model="form.productName" placeholder="请输入商品名称" readonly/>
@@ -122,6 +140,7 @@ const initFormData: PurchaseRecordsForm = {
   purchaseRecordsId: undefined,
   orderId: undefined,
   contractNumber: undefined,
+  encode: undefined,
   productName: undefined,
   quantity: undefined,
   companyName: undefined,
@@ -135,6 +154,7 @@ const data = reactive<PageData<PurchaseRecordsForm, PurchaseRecordsQuery>>({
     pageNum: 1,
     pageSize: 10,
     contractNumber: undefined,
+    encode: undefined,
     productName: undefined,
     companyName: undefined,
     flag: undefined,
@@ -231,8 +251,9 @@ const submitForm = () => {
 /** 删除按钮操作 */
 const handleDelete = async (row?: PurchaseRecordsVO) => {
   const _contractNumber = row?.contractNumber;
+  const _encode = row?.encode;
   const _purchaseRecordsIds = row?.purchaseRecordsId || ids.value;
-  await proxy?.$modal.confirm('是否确认删除【合同编号】为【' + _contractNumber + '】的采购记录？').finally(() => loading.value = false);
+  await proxy?.$modal.confirm('是否确认删除【合同编号】为【' + _contractNumber + '】的【' + _encode + '】采购记录？').finally(() => loading.value = false);
   await delPurchaseRecords(_purchaseRecordsIds);
   proxy?.$modal.msgSuccess("删除成功");
   await getList();
@@ -241,9 +262,10 @@ const handleDelete = async (row?: PurchaseRecordsVO) => {
 /** 入库按钮操作 */
 const handlePlus = async (row?: PurchaseRecordsVO) => {
   const _contractNumber = row?.contractNumber;
+  const _encode = row?.encode;
   const _productName = row?.productName;
   const _purchaseRecordsIds = row?.purchaseRecordsId || ids.value;
-  await proxy?.$modal.confirm('是否确认【合同编号】为【' + _contractNumber + '】采购的【' + _productName + '】要入库！').finally(() => loading.value = false);
+  await proxy?.$modal.confirm('是否确认【合同编号】为【' + _contractNumber + '】采购的【' + _encode + '】要入库！').finally(() => loading.value = false);
   row.flag = '已入库';
   await updatePurchaseRecords(row).finally(() =>  buttonLoading.value = false);
   proxy?.$modal.msgSuccess("入库成功");

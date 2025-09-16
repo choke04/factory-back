@@ -70,5 +70,7 @@ public class JkProductWarehouseVo implements Serializable {
     @ExcelProperty(value = "合同编号")
     private String contractNumber;
 
+    private String encode;
+
 
 }

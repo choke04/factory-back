@@ -46,6 +46,12 @@ public class JkPurchaseRecordsVo implements Serializable {
     private String contractNumber;
 
     /**
+     * 物料号
+     */
+    @ExcelProperty(value = "物料号")
+    private String encode;
+
+    /**
      * 商品名称
      */
     @ExcelProperty(value = "商品名称")

@@ -38,6 +38,8 @@ public class JkProductWareBo extends BaseEntity {
     @NotBlank(message = "合同编号不能为空", groups = { AddGroup.class, EditGroup.class })
     private String contractNumber;
 
+    private String encode;
+
     /**
      * 商品名称
      */

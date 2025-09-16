@@ -15,6 +15,11 @@ export interface PurchaseRecordsVO {
   contractNumber: string;
 
   /**
+   * 物料号
+   */
+  encode: string;
+
+  /**
    * 商品名称
    */
   productName: string;
@@ -62,6 +67,11 @@ export interface PurchaseRecordsForm extends BaseEntity {
   contractNumber?: string;
 
   /**
+   * 物料号
+   */
+  encode?: string;
+
+  /**
    * 商品名称
    */
   productName?: string;
@@ -99,6 +109,11 @@ export interface PurchaseRecordsQuery extends PageQuery {
    * 合同编号
    */
   contractNumber?: string;
+
+  /**
+   * 物料号
+   */
+  encode?: string;
 
   /**
    * 商品名称

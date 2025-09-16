@@ -58,6 +58,7 @@ public class JkProductWarehouseBo extends BaseEntity {
      */
     @NotBlank(message = "合同编号不能为空", groups = { EditGroup.class })
     private String contractNumber;
+    private String encode;
     private Long orderId;
 
 
