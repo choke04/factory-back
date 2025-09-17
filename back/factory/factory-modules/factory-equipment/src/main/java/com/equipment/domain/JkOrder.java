@@ -176,4 +176,23 @@ public class JkOrder extends BaseEntity {
      */
     private Date flagTime;
 
+    /*
+     * 原材料附件
+     * */
+    private String rawMaterialsFile;
+
+    /*
+     * 原材料附件url
+     * */
+    private String rawMaterialsUrl;
+    /*
+     * 成品附件
+     * */
+    private String finishedProductFile;
+
+    /*
+     * 成品附件url
+     * */
+    private String finishedProductUrl;
+
 }

@@ -49,9 +49,6 @@
 
 
       <el-table v-loading="loading" :data="purchaseRecordsList" @selection-change="handleSelectionChange">
-<!--        <el-table-column type="selection" width="55" align="center" />-->
-<!--        <el-table-column label="采购记录id" align="center" prop="purchaseRecordsId" v-if="true" />-->
-<!--        <el-table-column label="订单ID" align="center" prop="orderId" />-->
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template #default="scope">
             <el-tooltip content="检验入库" placement="top">
@@ -73,7 +70,11 @@
         <el-table-column label="单价" align="center" prop="unitPrice" />
         <el-table-column label="总价" align="center" prop="price" />
         <el-table-column label="是否入库" align="center" prop="flag" />
-
+        <el-table-column label="产品合格证" align="center" prop="finishedProductUrl" width="100">
+          <template #default="scope" >
+            <fileUpload2 v-model="scope.row.finishedProductFile"/>
+          </template>
+        </el-table-column>
       </el-table>
 
       <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
@@ -101,6 +102,9 @@
         </el-form-item>
         <el-form-item label="总价" prop="price">
           <el-input v-model="price" placeholder="正在计算中。。。" readonly/>
+        </el-form-item>
+        <el-form-item label="产品合格证" prop="finishedProductFile">
+          <fileUpload v-model="form.finishedProductFile"/>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -158,6 +162,8 @@ const data = reactive<PageData<PurchaseRecordsForm, PurchaseRecordsQuery>>({
     productName: undefined,
     companyName: undefined,
     flag: undefined,
+    finishedProductFile: undefined,
+    finishedProductUrl: undefined,
     params: {
     }
   },
@@ -263,13 +269,16 @@ const handleDelete = async (row?: PurchaseRecordsVO) => {
 const handlePlus = async (row?: PurchaseRecordsVO) => {
   const _contractNumber = row?.contractNumber;
   const _encode = row?.encode;
-  const _productName = row?.productName;
-  const _purchaseRecordsIds = row?.purchaseRecordsId || ids.value;
-  await proxy?.$modal.confirm('是否确认【合同编号】为【' + _contractNumber + '】采购的【' + _encode + '】要入库！').finally(() => loading.value = false);
-  row.flag = '已入库';
-  await updatePurchaseRecords(row).finally(() =>  buttonLoading.value = false);
-  proxy?.$modal.msgSuccess("入库成功");
-  await getList();
+  if(!(row?.finishedProductUrl || row?.finishedProductFile) || (row?.finishedProductUrl === "" && row?.finishedProductFile === "")){
+    proxy?.$modal.msgError("未上传产品合格证无法入库！！！");
+  }else {
+    await proxy?.$modal.confirm('是否确认【合同编号】为【' + _contractNumber + '】采购的【' + _encode + '】要入库！').finally(() => loading.value = false);
+    row.flag = '已入库';
+    await updatePurchaseRecords(row).finally(() =>  buttonLoading.value = false);
+    proxy?.$modal.msgSuccess("入库成功");
+    await getList();
+  }
+
 }
 
 /** 导出按钮操作 */
@@ -291,7 +300,6 @@ const options = [
 
 // 判断是否显示按钮的逻辑
 const shouldShowButton = (row?: PurchaseRecordsVO) => {
-  console.log(row.flag);
   // 示例："未入库之前可以修改"
   return row.flag === '未入库'|| row.flag === ''|| row.flag === undefined|| row.flag === null;
 };

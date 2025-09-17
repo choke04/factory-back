@@ -62,14 +62,6 @@
       <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange">
         <el-table-column label="操作" align="center" width="180">
           <template #default="scope">
-<!--            <el-tooltip content="修改订单状态" placement="top">-->
-<!--              <el-button link-->
-<!--                         type="primary"-->
-<!--                         icon="Edit"-->
-<!--                         @click="handleAudit(scope.row)"-->
-<!--                         v-if="shouldShowButton2(scope.row)"-->
-<!--                         v-hasPermi="['system:order:edit']"></el-button>-->
-<!--            </el-tooltip>-->
             <el-tooltip content="采购材料" placement="top">
               <el-button link
                          type="primary"
@@ -127,9 +119,14 @@
         </el-table-column>
 
         <el-table-column label="材质" align="center" prop="rawMaterials" width="140"/>
-<!--        <el-table-column label="附件" align="center" prop="attachmentUrl" width="100">-->
+        <el-table-column label="原料合格证" align="center" prop="rawMaterialsUrl" width="100">
+          <template #default="scope" >
+            <fileUpload2 v-model="scope.row.rawMaterialsFile"/>
+          </template>
+        </el-table-column>
+<!--        <el-table-column label="产品合格证" align="center" prop="finishedProductUrl" width="100">-->
 <!--          <template #default="scope">-->
-<!--            <image-preview :src="scope.row.attachmentUrl" :width="50" :height="50"/>-->
+<!--            <image-preview :src="scope.row.finishedProductUrl" :width="50" :height="50"/>-->
 <!--          </template>-->
 <!--        </el-table-column>-->
         <el-table-column label="审核人" align="center" prop="reviewer"/>
@@ -182,9 +179,6 @@
         <el-form-item label="单价" prop="contractAmount">
           <el-input v-model="form.contractAmount" placeholder="请输入单价" readonly />
         </el-form-item>
-<!--        <el-form-item label="附件" prop="attachment">-->
-<!--          <image-upload v-model="form.attachment"/>-->
-<!--        </el-form-item>-->
         <el-form-item label="订单类型" prop="orderType">
           <el-select v-model="form.orderType" placeholder="请选择订单类型" disabled >
             <el-option
@@ -216,6 +210,15 @@
           </el-select>
 
         </el-form-item>
+
+        <el-form-item label="原材料合格证" prop="rawMaterialsFile" v-if="dialog.title=='来料检验'">
+          <fileUpload v-model="form.rawMaterialsFile"/>
+        </el-form-item>
+
+<!--        <el-form-item label="产品合格证" prop="finishedProductFile" v-if="dialog.title=='来料检验'">-->
+<!--          <fileUpload v-model="form.finishedProductFile"/>-->
+<!--        </el-form-item>-->
+
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" placeholder="请输入备注"/>
         </el-form-item>
@@ -241,14 +244,14 @@
         <el-form-item label="商品名称" prop="productName" aria-readonly="true">
           <el-input v-model="queryParams2.productName" placeholder="请输入商品名称" readonly/>
         </el-form-item>
-        <el-form-item label="公司名称" prop="companyName">
-          <el-input v-model="queryParams2.companyName" placeholder="请输入公司名称" />
+        <el-form-item label="公司名称" prop="companyName" aria-readonly="true">
+          <el-input v-model="queryParams2.companyName" placeholder="请输入公司名称" readonly/>
+        </el-form-item>
+        <el-form-item label="单价" prop="unitPrice" aria-readonly="true">
+          <el-input v-model="queryParams2.unitPrice" placeholder="请输入单价" readonly/>
         </el-form-item>
         <el-form-item label="数量" prop="quantity">
           <el-input v-model="queryParams2.quantity" placeholder="请输入数量" />
-        </el-form-item>
-        <el-form-item label="单价" prop="unitPrice">
-          <el-input v-model="queryParams2.unitPrice" placeholder="请输入单价" />
         </el-form-item>
         <el-form-item label="总价" prop="price" aria-readonly="true">
           <el-input v-model="computedPrice" placeholder="正在计算。。。" readonly/>
@@ -274,7 +277,9 @@ import {ProductVO} from '@/api/system/product/types';
 import UserSelect from '@/components/UserSelect/index.vue';
 import {UserVO} from '@/api/system/user/types';
 import { listPurchaseRecords, addPurchaseRecords } from '@/api/system/purchaseRecords';
-import { PurchaseRecordsVO, PurchaseRecordsQuery, PurchaseRecordsForm } from '@/api/system/purchaseRecords/types';
+import { PurchaseRecordsQuery, PurchaseRecordsForm } from '@/api/system/purchaseRecords/types';
+import { listCompany } from '@/api/system/company';
+import { CompanyForm, CompanyQuery } from '@/api/system/company/types';
 
 
 //经办人窗口
@@ -331,7 +336,11 @@ const initFormData: OrderForm = {
   orderType: undefined,
   productionType: undefined,
   productionStatus: undefined,
-  attachmentUrl: undefined
+  attachmentUrl: undefined,
+  rawMaterialsFile: undefined,
+  rawMaterialsUrl: undefined,
+  finishedProductFile: undefined,
+  finishedProductUrl: undefined
 }
 const data = reactive<PageData<OrderForm, OrderQuery>>({
   form: {...initFormData},
@@ -399,7 +408,26 @@ const data2 = reactive<PageData<PurchaseRecordsForm, PurchaseRecordsQuery>>({
   }
 });
 
+const initFormData3: CompanyForm = {
+  companyId: undefined,
+  companyName: undefined,
+  unitPrice: undefined,
+  productName: undefined,
+  encode: undefined,
+}
+const data3 = reactive<PageData<CompanyForm, CompanyQuery>>({
+  form3: {...initFormData3},
+  queryParams3: {
+    companyName: undefined,
+    productName: undefined,
+    encode: undefined,
+  },
+  rules: {
 
+  }
+});
+
+const { queryParams3, form3, rules3 } = toRefs(data3);
 const {queryParams, form, rules} = toRefs(data);
 const {queryParams2, form2,rules2} = toRefs(data2);
 /**
@@ -588,6 +616,17 @@ const shouldShowButton10 = (row?: OrderVO) => {
 /** 新增按钮操作 */
 const handleAdd = async (row?: OrderVO) => {
   reset();
+  //根据物料号查询公司相关信息
+
+  queryParams3.value.encode = row?.encode;
+  const res2 = await listCompany(queryParams3.value);
+  if(res2.total<0){
+    proxy?.$modal.msgError(row?.encode+"没有采购公司信息，请核实！");
+    dialog2.visible = false;
+  }else {
+    queryParams2.value.companyName = res2.rows[0].companyName;
+    queryParams2.value.unitPrice = res2.rows[0].unitPrice;
+  }
   queryParams2.value.orderId = row?.orderId;
   queryParams2.value.contractNumber = row?.contractNumber;
   queryParams2.value.productName = row?.productName;

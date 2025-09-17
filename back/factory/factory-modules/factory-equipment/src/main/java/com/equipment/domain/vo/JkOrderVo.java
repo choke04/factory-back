@@ -220,4 +220,25 @@ public class JkOrderVo implements Serializable {
      */
     private Date flagTime;
 
+    /*
+     * 原材料附件
+     * */
+    private String rawMaterialsFile;
+
+    /*
+     * 原材料附件url
+     * */
+    @ExcelProperty(value = "原材料附件")
+    private String rawMaterialsUrl;
+    /*
+     * 成品附件
+     * */
+    private String finishedProductFile;
+
+    /*
+     * 成品附件url
+     * */
+    @ExcelProperty(value = "成品附件")
+    private String finishedProductUrl;
+
 }

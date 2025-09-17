@@ -47,6 +47,15 @@ export interface PurchaseRecordsVO {
    * 是否入库
    */
   flag?: string;
+  /*
+ * 成品附件
+ * */
+  finishedProductFile?:String;
+
+  /*
+   * 成品附件url
+   * */
+  finishedProductUrl?:String;
 
 }
 
@@ -101,6 +110,16 @@ export interface PurchaseRecordsForm extends BaseEntity {
    */
   price?: number;
 
+  /*
+ * 成品附件
+ * */
+  finishedProductFile?:String;
+
+  /*
+   * 成品附件url
+   * */
+  finishedProductUrl?:String;
+
 }
 
 export interface PurchaseRecordsQuery extends PageQuery {
@@ -133,6 +152,16 @@ export interface PurchaseRecordsQuery extends PageQuery {
      * 日期范围参数
      */
     params?: any;
+
+  /*
+* 成品附件
+* */
+  finishedProductFile?:String;
+
+  /*
+   * 成品附件url
+   * */
+  finishedProductUrl?:String;
 }
 
 

@@ -332,6 +332,18 @@
             </span>
           </template>
         </el-table-column>
+
+
+        <el-table-column label="原料合格证" align="center" prop="rawMaterialsUrl" width="100">
+          <template #default="scope" >
+            <fileUpload2 v-model="scope.row.rawMaterialsFile"/>
+          </template>
+        </el-table-column>
+        <el-table-column label="产品合格证" align="center" prop="finishedProductUrl" width="100">
+          <template #default="scope" >
+            <fileUpload2 v-model="scope.row.finishedProductFile"/>
+          </template>
+        </el-table-column>
       </el-table>
 
       <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
@@ -861,28 +873,35 @@ const handleView = async (row?: HistoryOrderInfoVO) => {
 const submitForm = () => {
   orderFormRef.value?.validate(async (valid: boolean) => {
     if (valid) {
-      buttonLoading.value = true;
-      if (!form.value.reviewStatus) {
-        form.value.reviewStatus = "待审核";
+      //校验物料号是否有工价
+      const res = await getType(materialId);
+      if(res.total>0){
+        buttonLoading.value = true;
+        if (!form.value.reviewStatus) {
+          form.value.reviewStatus = "待审核";
+        }
+        if(form.value.reviewStatus === "审核通过"||form.value.reviewStatus === "通过"){
+          form.value.orderStatus = 2;
+        }
+        if(form.value.reviewStatus === "审核不通过"||form.value.reviewStatus === "不通过"){
+          form.value.orderStatus = 9;
+        }
+        if (form.value.orderId) {
+          await updateOrder(form.value).finally(() => buttonLoading.value = false);
+        } else {
+          await addOrder(form.value).finally(() => buttonLoading.value = false);
+        }
+        proxy?.$modal.msgSuccess("操作成功");
+        dialog.visible = false;
+        dialog2.visible = false;
+        dialog3.visible = false;
+        userSelectCount2.value = 0;
+        userSelectCount3.value = 0;
+        await getList();
+      }else {
+        proxy?.$modal.msgError("物料号没有工价，请先设置工价，再操作！！");
       }
-      if(form.value.reviewStatus === "审核通过"||form.value.reviewStatus === "通过"){
-        form.value.orderStatus = 2;
-      }
-      if(form.value.reviewStatus === "审核不通过"||form.value.reviewStatus === "不通过"){
-        form.value.orderStatus = 9;
-      }
-      if (form.value.orderId) {
-        await updateOrder(form.value).finally(() => buttonLoading.value = false);
-      } else {
-        await addOrder(form.value).finally(() => buttonLoading.value = false);
-      }
-      proxy?.$modal.msgSuccess("操作成功");
-      dialog.visible = false;
-      dialog2.visible = false;
-      dialog3.visible = false;
-      userSelectCount2.value = 0;
-      userSelectCount3.value = 0;
-      await getList();
+
     }
   });
 }
@@ -1015,6 +1034,7 @@ const shouldShowButton4 = (row?: OrderVO) => {
 
 import { globalHeaders } from '@/utils/request';
 import useUserStore from '@/store/modules/user';
+import { getType } from '@/api/system/material/type';
 
 /*** 导入参数 */
 const upload = reactive<ImportOption>({

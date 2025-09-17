@@ -138,6 +138,25 @@ export interface OrderVO {
    */
   flagTime?: string;
 
+  /*
+   * 原材料附件
+   * */
+  rawMaterialsFile?:String;
+
+  /*
+   * 原材料附件url
+   * */
+  rawMaterialsUrl?:String;
+  /*
+   * 成品附件
+   * */
+  finishedProductFile?:String;
+
+  /*
+   * 成品附件url
+   * */
+  finishedProductUrl?:String;
+
 }
 
 export interface OrderForm extends BaseEntity {
@@ -273,6 +292,25 @@ export interface OrderForm extends BaseEntity {
    */
   flagTime?: string;
 
+  /*
+  * 原材料附件
+  * */
+  rawMaterialsFile?:String;
+
+  /*
+   * 原材料附件url
+   * */
+  rawMaterialsUrl?:String;
+  /*
+   * 成品附件
+   * */
+  finishedProductFile?:String;
+
+  /*
+   * 成品附件url
+   * */
+  finishedProductUrl?:String;
+
 }
 
 export interface OrderQuery extends PageQuery {
@@ -392,6 +430,25 @@ export interface OrderQuery extends PageQuery {
    * 加急时间
    */
   flagTime?: string;
+
+  /*
+  * 原材料附件
+  * */
+  rawMaterialsFile?:String;
+
+  /*
+   * 原材料附件url
+   * */
+  rawMaterialsUrl?:String;
+  /*
+   * 成品附件
+   * */
+  finishedProductFile?:String;
+
+  /*
+   * 成品附件url
+   * */
+  finishedProductUrl?:String;
 }
 
 
