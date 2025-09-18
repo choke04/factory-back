@@ -128,4 +128,8 @@ public class JkAgentInfoBo extends BaseEntity {
      * */
     private BigDecimal prices;
     private List<Long> createByIds;
+    /**
+     * PDF
+     */
+    private Long pdfOssId;
 }

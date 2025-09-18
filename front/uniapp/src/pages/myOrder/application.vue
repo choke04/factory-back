@@ -58,6 +58,24 @@
             </uni-forms-item>
           </template>
         </view>
+        <!-- 独立 PDF 上传模块：仅当流程名称包含‘下料’时出现 -->
+        <view v-if="application.schemeName && application.schemeName.includes('检验')">
+          <uni-forms-item label="上传检验报告 (PDF)" required>
+            <!-- 已选 PDF 列表 -->
+            <view v-for="(file,index) in pdfList" :key="'pdf'+index" class="file-box">
+              <image src="/static/pdf.png" class="file-icon" @click="openPdf(file.url)"/>
+              <text class="file-name">{{file.name}}</text>
+              <uni-icons type="closeempty" size="16" color="#fa3534" @click="removePdf"/>
+            </view>
+
+            <view v-if="pdfList.length===0" class="btn-box">
+              <button type="primary" plain @click="choosePdf">
+                <uni-icons type="paperclip" size="20" color="#1890ff"/>
+                点击上传
+              </button>
+            </view>
+          </uni-forms-item>
+        </view>
         <view>
           <view class="" style="margin-top: 20rpx;" v-if="mode==='approval' && !signatureStatus">
             <jushi-signature base64 @change="signatureChange" v-if="!this.user.signature"></jushi-signature>
@@ -187,6 +205,8 @@ export default {
       auditOssList: [],
       imageUrls: [],
       imageUrlsId: [],
+      pdfList: [],// 专门存 PDF
+      pdfOssId: '',// 提交时拼成逗号字符串
       userSignature: '', // 用户签名
       user: {
         id: "",
@@ -396,6 +416,17 @@ export default {
               console.error('上传失败:', error);
             }
           }
+          // 原有图片上传完成后
+          if(this.pdfList.length){
+            const pdf = this.pdfList[0];
+            uploadOss(pdf.path, 'pdf').then(ossId=>{
+              this.pdfOssId = ossId;   // 后端单独字段或拼在 applicantOssId 里都行
+              // 继续走原来的提交逻辑
+              this.submit();
+            })
+          }else{
+            this.submit();
+          }
         },
         fail: (err) => {
           console.error('选择图片失败:', err);
@@ -407,7 +438,31 @@ export default {
       });
     },
 
-    //图片上传
+    //PDF上传
+    uploadFilePDF(url, dir = '') {
+      return new Promise((resolve, reject) => {
+        uni.showLoading({ title: '上传中...', mask: true });
+        uni.uploadFile({
+          url: baseUrl + '/resource/oss/upload',
+          filePath: url,
+          name: 'file',
+          header: {
+            Authorization: 'Bearer ' + getToken(),
+            clientid: clientID
+          },
+          formData: { dir },          // 后端若支持目录可直接用
+          success: (res) => {
+            uni.hideLoading();
+            const result = JSON.parse(res.data);
+            resolve(result);          // 原样返回，里面已有 url & ossId
+          },
+          fail: (err) => {
+            uni.hideLoading();
+            reject(err);
+          }
+        });
+      });
+    },
     uploadFilePromise(url) {
       return new Promise((resolve, reject) => {
         // ➜ 上传开始
@@ -498,7 +553,8 @@ export default {
         }
         // 准备提交的数据
         const submitData = {
-          ...this.application
+          ...this.application,
+          pdfOssId: this.pdfOssId
         };
         await addAgentInfo(submitData).then(res => {
           if (res.code === 200) {
@@ -527,7 +583,6 @@ export default {
         this.buttonLoading = false;
       }
     },
-
     goBack() {
       console.log(this.fromPageRoute);
       // 判断是否可以从页面栈返回
@@ -540,11 +595,76 @@ export default {
         });
       }
     },
+    /* 1. 选择 PDF */
+    choosePdf() {
+      uni.chooseFile({
+        count: 1,
+        type: 'file',
+        extension: ['pdf'],
+        success: async (res) => {
+          const file = res.tempFiles[0];
+          uni.showLoading({ title: 'PDF上传中…', mask: true });
+          try {
+            // 2. 直传 MinIO
+            const up = await this.uploadFilePDF(file.path, 'pdf'); // 第二个参数随意标记
+            if (up.code === 200) {
+              this.pdfList = [{ name: file.name, url: up.data.url }];   // 本地预览
+              this.pdfOssId = up.data.ossId;                            // 用于提交
+              uni.showToast({ title: 'PDF上传成功', icon: 'success' });
+            } else {
+              throw new Error(up.msg || '上传失败');
+            }
+          } catch (e) {
+            uni.showToast({ title: e.message || '上传失败', icon: 'none' });
+          } finally {
+            uni.hideLoading();
+          }
+        }
+      });
+    },
+
+    // 删除 PDF
+    removePdf(index){
+      this.pdfList.splice(index,1);
+    },
+    // 打开 PDF（审核/查看时用）
+    openPdf(url) {
+          if (!url) {
+              return;
+            }
+            window.open(
+              "http://175.27.240.51:8012/onlinePreview?url=" +
+                encodeURIComponent(Base64.encode(url))
+            );
+        },
   }
 }
 </script>
 
 <style scoped>
+
+.file-box{
+  display:flex; align-items:center; margin-top:10rpx;
+}
+.file-icon{ width:60rpx; height:60rpx; margin-right:12rpx; }
+.file-name{ flex:1; font-size:28rpx; color:#333; }
+
+.btn-box{
+  margin-top: 20rpx;
+}
+.btn-box button{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+  height: 48rpx;      /* 原 72→48 */
+  padding: 0 20rpx;   /* 原 32→20 */
+  font-size: 24rpx;   /* 原 28→24 */
+  line-height: 1;     /* 去掉默认行高，防止上下留白 */
+}
+.btn-box button .uni-icons{
+  font-size: 18rpx !important; /* 图标同步缩小 */
+}
 .upload-container {
   display: flex;
   flex-wrap: wrap;

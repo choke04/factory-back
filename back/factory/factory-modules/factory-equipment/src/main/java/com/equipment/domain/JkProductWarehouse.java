@@ -62,7 +62,5 @@ public class JkProductWarehouse extends BaseEntity {
      */
     private String contractNumber;
 
-    private String encode;
-
 
 }

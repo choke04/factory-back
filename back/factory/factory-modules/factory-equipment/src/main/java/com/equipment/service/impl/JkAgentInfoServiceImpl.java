@@ -24,6 +24,7 @@ import com.equipment.service.IJkHistoryOrderInfoService;
 import com.equipment.service.IJkMaterialDataService;
 import com.equipment.service.IJkOrderService;
 import com.equipment.system.domain.vo.SysUserVo;
+import com.equipment.system.service.ISysOssService;
 import com.equipment.system.service.ISysUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -50,6 +51,7 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
     private final JkAgentInfoMapper baseMapper;
     private final IJkHistoryOrderInfoService jkHistoryOrderInfoService;
     private final IJkOrderService jkOrderService;
+    private final ISysOssService ossService;
     private final JkProductWarehouseMapper jkProductWarehouseMapper;
     private final ISysUserService sysUserService;
     private final IJkMaterialDataService materialDataService;
@@ -180,6 +182,15 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
                     if(jkHistoryOrderInfoVoNext != null) {
                         int nextNum = jkHistoryOrderInfoVoNext.getProductNum().intValue() + add.getApplicantNum();
                         jkHistoryOrderInfoService.updateNum(jkHistoryOrderInfoVoNext.getHistoryId(), nextNum);
+                    }
+                    /*
+                    判断是否属于检验环节
+                     */
+                    if (jkHistoryOrderInfoVo.getSchemeName().matches("检验")) {
+                        if (jkOrderVo != null) {
+                            jkOrderBo.setFinishedProductFile(bo.getPdfOssId().toString());
+                            jkOrderBo.setFinishedProductUrl(ossService.getById(bo.getPdfOssId()).getUrl());
+                        }
                     }
                     //根据jkAgentInfo中的historySchemeId查询当前流程是否属于打包流程
                     //判断是否为最后一流程即打包审核是则还需执行入库操作
