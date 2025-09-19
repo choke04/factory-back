@@ -88,4 +88,15 @@ public class JkPurchaseRecordsVo implements Serializable {
     private String flag;
 
 
+    /*
+     * 成品附件
+     * */
+    private String finishedProductFile;
+
+    /*
+     * 成品附件url
+     * */
+    private String finishedProductUrl;
+
+
 }

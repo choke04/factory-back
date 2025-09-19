@@ -75,4 +75,15 @@ public class JkPurchaseRecordsBo extends BaseEntity {
      * 是否入库
      */
     private String flag;
+
+    /*
+     * 成品附件
+     * */
+    private String finishedProductFile;
+
+    /*
+     * 成品附件url
+     * */
+    private String finishedProductUrl;
+
 }

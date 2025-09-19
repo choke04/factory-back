@@ -1,6 +1,7 @@
 package com.equipment.service.impl;
 
 import com.equipment.common.core.domain.R;
+import com.equipment.common.core.service.OssService;
 import com.equipment.common.core.utils.MapstructUtils;
 import com.equipment.common.core.utils.StringUtils;
 import com.equipment.common.mybatis.core.page.TableDataInfo;
@@ -38,6 +39,7 @@ public class JkPurchaseRecordsServiceImpl implements IJkPurchaseRecordsService {
     private final JkPurchaseRecordsMapper baseMapper;
     private final JkProductWarehouseServiceImpl jkProductWarehouseService;
     private final JkOrderServiceImpl jkOrderService;
+    private final OssService ossService;
 
     /**
      * 查询采购记录
@@ -79,7 +81,8 @@ public class JkPurchaseRecordsServiceImpl implements IJkPurchaseRecordsService {
     private LambdaQueryWrapper<JkPurchaseRecords> buildQueryWrapper(JkPurchaseRecordsBo bo) {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<JkPurchaseRecords> lqw = Wrappers.lambdaQuery();
-        lqw.orderByAsc(JkPurchaseRecords::getPurchaseRecordsId);
+        lqw.orderByDesc(JkPurchaseRecords::getCreateTime);
+        lqw.orderByAsc(JkPurchaseRecords::getUpdateTime);
         lqw.eq(StringUtils.isNotBlank(bo.getContractNumber()), JkPurchaseRecords::getContractNumber, bo.getContractNumber());
         lqw.eq(StringUtils.isNotBlank(bo.getFlag()), JkPurchaseRecords::getFlag, bo.getFlag());
         lqw.like(StringUtils.isNotBlank(bo.getProductName()), JkPurchaseRecords::getProductName, bo.getProductName());
@@ -124,25 +127,27 @@ public class JkPurchaseRecordsServiceImpl implements IJkPurchaseRecordsService {
         JkPurchaseRecords update = MapstructUtils.convert(bo, JkPurchaseRecords.class);
         validEntityBeforeSave(update);
         if(baseMapper.updateById(update) > 0){
-            if(update.getFlag().equals("已入库")){
+            if(update.getFlag()!=null&&update.getFlag().equals("已入库")){
                 //入库成功则增加库存
                 JkProductWarehouseBo bo2 = new JkProductWarehouseBo();
                 bo2.setContractNumber(update.getContractNumber());
-                bo2.setOrderId(bo.getOrderId());
-                bo2.setProductName(bo.getProductName());
+                bo2.setOrderId(update.getOrderId());
+                bo2.setProductName(update.getProductName());
                 //先查询是否已经有库存
                 List<JkProductWarehouseVo> jkProductWarehouseVoList = jkProductWarehouseService.queryList(bo2);
                 if(jkProductWarehouseVoList.size() > 0){
                     //更新库存
-                    bo2.setInventoryQuantity(jkProductWarehouseVoList.get(0).getInventoryQuantity() + bo.getQuantity());
+                    bo2.setInventoryQuantity(jkProductWarehouseVoList.get(0).getInventoryQuantity() + update.getQuantity());
                     return jkProductWarehouseService.updateByBo(bo2);
                 }else {
-                    bo2.setInventoryQuantity(bo.getQuantity());
+                    bo2.setInventoryQuantity(update.getQuantity());
                     if(jkProductWarehouseService.insertByBo(bo2)){
-                        //库存增加成功，修改订单为已入库
+                        //库存增加成功，修改订单为已入库,并更新产品合格证
                         JkOrderBo jkOrderBo = new JkOrderBo();
-                        jkOrderBo.setOrderId(bo.getOrderId());
+                        jkOrderBo.setOrderId(update.getOrderId());
                         jkOrderBo.setOrderStatus(5L);
+                        jkOrderBo.setFinishedProductFile(update.getFinishedProductFile());
+                        jkOrderBo.setFinishedProductUrl(update.getFinishedProductUrl());
                         return jkOrderService.updateByBo(jkOrderBo);
                     }
                 }
@@ -166,6 +171,11 @@ public class JkPurchaseRecordsServiceImpl implements IJkPurchaseRecordsService {
      */
     private void validEntityBeforeSave(JkPurchaseRecords entity){
         //TODO 做一些数据校验,如唯一约束
+        //根据附件ID设置附件地址
+        if (StringUtils.isNotEmpty(entity.getFinishedProductFile())) {
+            entity.setFinishedProductUrl(ossService.selectUrlByIds(entity.getFinishedProductFile()));
+        }
+
     }
 
     /**
