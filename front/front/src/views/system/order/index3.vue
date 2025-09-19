@@ -67,7 +67,7 @@
         </el-table-column>
         <el-table-column label="合同编号" align="center" prop="contractNumber" />
         <el-table-column label="行号" align="center" prop="line"/>
-        <el-table-column label="物料号" align="center" prop="encode" />
+        <el-table-column label="物料号" align="center" prop="encode" width="110"/>
         <el-table-column label="商品名称" align="center" prop="productName" />
         <el-table-column label="数量" align="center" prop="quantity" />
         <el-table-column label="单价" align="center" prop="contractAmount" width="100" type="number" />
@@ -96,7 +96,22 @@
           </template>
         </el-table-column>
         <el-table-column label="已发货" align="center" prop="shipmentsNumber" />
-        <el-table-column label="发货时间" align="center" prop="shipmentsTime" />
+        <el-table-column label="发货时间" align="center" prop="shipmentsTime" width="100" >
+          <template #default="scope">
+            <span>{{ parseTime(scope.row.shipmentsTime, '{y}-{m}-{d}') }}</span>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="原料合格证" align="center" prop="rawMaterialsUrl" width="100">
+          <template #default="scope" >
+            <fileUpload2 v-model="scope.row.rawMaterialsFile"/>
+          </template>
+        </el-table-column>
+        <el-table-column label="产品合格证" align="center" prop="finishedProductUrl" width="100">
+          <template #default="scope" >
+            <fileUpload2 v-model="scope.row.finishedProductFile"/>
+          </template>
+        </el-table-column>
 
       </el-table>
 
@@ -178,6 +193,7 @@ import { listProduct } from '@/api/system/product';
 import { ProductVO } from '@/api/system/product/types';
 import UserSelect from '@/components/UserSelect/index.vue';
 import { UserVO } from '@/api/system/user/types';
+import fileUpload2 from '@/components/FileUpload/index2.vue';
 
 //经办人窗口
 const userSelectRef1 = ref<InstanceType<typeof UserSelect>>();

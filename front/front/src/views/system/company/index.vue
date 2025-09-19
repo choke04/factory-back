@@ -37,20 +37,15 @@
           <el-col :span="1.5">
             <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete()" v-hasPermi="['system:company:remove']">删除</el-button>
           </el-col>
-          <el-col :span="1.5">
-            <el-button type="warning" plain icon="Download" @click="handleExport" v-hasPermi="['system:company:export']">导出</el-button>
-          </el-col>
+<!--          <el-col :span="1.5">-->
+<!--            <el-button type="warning" plain icon="Download" @click="handleExport" v-hasPermi="['system:company:export']">导出</el-button>-->
+<!--          </el-col>-->
           <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
         </el-row>
       </template>
 
       <el-table v-loading="loading" :data="companyList" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="公司id" align="center" prop="companyId" v-if="true" />
-        <el-table-column label="公司名称" align="center" prop="companyName" />
-        <el-table-column label="单价" align="center" prop="unitPrice" />
-        <el-table-column label="商品名称" align="center" prop="productName" />
-        <el-table-column label="物料编码" align="center" prop="encode" />
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template #default="scope">
             <el-tooltip content="修改" placement="top">
@@ -61,6 +56,10 @@
             </el-tooltip>
           </template>
         </el-table-column>
+        <el-table-column label="公司名称" align="center" prop="companyName" />
+        <el-table-column label="单价" align="center" prop="unitPrice" />
+        <el-table-column label="商品名称" align="center" prop="productName" />
+        <el-table-column label="物料编码" align="center" prop="encode" />
       </el-table>
 
       <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
@@ -134,14 +133,14 @@ const data = reactive<PageData<CompanyForm, CompanyQuery>>({
     }
   },
   rules: {
-    companyId: [
-      { required: true, message: "公司id不能为空", trigger: "blur" }
-    ],
     companyName: [
       { required: true, message: "公司名称不能为空", trigger: "blur" }
     ],
     unitPrice: [
       { required: true, message: "单价不能为空", trigger: "blur" }
+    ],
+    encode: [
+      { required: true, message: "物料号不能为空", trigger: "blur" }
     ],
   }
 });

@@ -172,7 +172,7 @@
             </span>
           </template>
         </el-table-column>
-        <el-table-column label="重量" align="center" prop="weight" width="50">
+        <el-table-column label="重量" align="center" prop="weight" width="100">
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
               {{ (scope.row.weight) }}
@@ -743,7 +743,32 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
   }
 });
 
-const {queryParams, form, rules} = toRefs(data);
+const initFormData2: MaterialDataForm = {
+  materialCode: undefined,
+  materialLabel: '',
+  materialValue: '',
+  cssClass: '',
+  listClass: 'primary',
+  materialSort: 0,
+  remark: ''
+};
+
+
+const data2 = reactive<PageData<MaterialDataForm, MaterialDataQuery>>({
+  form2: { ...initFormData2 },
+  queryParams2: {
+    pageNum: 1,
+    pageSize: 10,
+    materialName: '',
+    materialType: '',
+    materialLabel: ''
+  },
+  rules2: {
+  }
+});
+
+const {queryParams, form, rules } = toRefs(data);
+const {queryParams2, form2, rules2} = toRefs(data2);
 /**
  * 获取所有产品列表
  */
@@ -873,9 +898,41 @@ const handleView = async (row?: HistoryOrderInfoVO) => {
 const submitForm = () => {
   orderFormRef.value?.validate(async (valid: boolean) => {
     if (valid) {
-      //校验物料号是否有工价
-      const res = await getType(materialId);
-      if(res.total>0){
+      if(form.value.orderType==1){
+        //校验物料号是否有工价
+        if(form.value.encode){
+          queryParams2.value.materialType = form.value.encode;
+          const res = await listData(queryParams2.value);
+          if(res.total>0){
+            buttonLoading.value = true;
+            if (!form.value.reviewStatus) {
+              form.value.reviewStatus = "待审核";
+            }
+            if(form.value.reviewStatus === "审核通过"||form.value.reviewStatus === "通过"){
+              form.value.orderStatus = 2;
+            }
+            if(form.value.reviewStatus === "审核不通过"||form.value.reviewStatus === "不通过"){
+              form.value.orderStatus = 9;
+            }
+            if (form.value.orderId) {
+              await updateOrder(form.value).finally(() => buttonLoading.value = false);
+            } else {
+              await addOrder(form.value).finally(() => buttonLoading.value = false);
+            }
+            proxy?.$modal.msgSuccess("操作成功");
+            dialog.visible = false;
+            dialog2.visible = false;
+            dialog3.visible = false;
+            userSelectCount2.value = 0;
+            userSelectCount3.value = 0;
+            await getList();
+          }else {
+            proxy?.$modal.msgError("物料号没有工价，请先设置工价，再操作！！");
+          }
+        }else {
+          proxy?.$modal.msgError("订单没有设置物料号，请先设置物料号，再操作！！");
+        }
+      }else {
         buttonLoading.value = true;
         if (!form.value.reviewStatus) {
           form.value.reviewStatus = "待审核";
@@ -898,8 +955,6 @@ const submitForm = () => {
         userSelectCount2.value = 0;
         userSelectCount3.value = 0;
         await getList();
-      }else {
-        proxy?.$modal.msgError("物料号没有工价，请先设置工价，再操作！！");
       }
 
     }
@@ -1034,7 +1089,9 @@ const shouldShowButton4 = (row?: OrderVO) => {
 
 import { globalHeaders } from '@/utils/request';
 import useUserStore from '@/store/modules/user';
-import { getType } from '@/api/system/material/type';
+import { getType, listType } from '@/api/system/material/type';
+import { listData } from '@/api/system/material/data';
+import { MaterialDataForm, MaterialDataQuery } from '@/api/system/material/data/types';
 
 /*** 导入参数 */
 const upload = reactive<ImportOption>({

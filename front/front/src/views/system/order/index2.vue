@@ -340,6 +340,7 @@ const initFormData: OrderForm = {
   rawMaterialsFile: undefined,
   rawMaterialsUrl: undefined,
   finishedProductFile: undefined,
+  encode: undefined,
   finishedProductUrl: undefined
 }
 const data = reactive<PageData<OrderForm, OrderQuery>>({
@@ -359,6 +360,7 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
     orderType: undefined,
     productionType: undefined,
     productionStatus: undefined,
+    encode: undefined,
     params: {
       deliveryTime: undefined,
     }
@@ -377,6 +379,7 @@ const initFormData2: PurchaseRecordsForm = {
   companyName: undefined,
   unitPrice: undefined,
   price: undefined,
+  encode: undefined,
   flag: undefined,
 }
 const data2 = reactive<PageData<PurchaseRecordsForm, PurchaseRecordsQuery>>({
@@ -391,6 +394,7 @@ const data2 = reactive<PageData<PurchaseRecordsForm, PurchaseRecordsQuery>>({
     companyName: undefined,
     unitPrice: undefined,
     price: undefined,
+    encode: undefined,
     flag: undefined,
     params: {
     }
@@ -620,23 +624,25 @@ const handleAdd = async (row?: OrderVO) => {
 
   queryParams3.value.encode = row?.encode;
   const res2 = await listCompany(queryParams3.value);
-  if(res2.total<0){
+  if(res2.total===0){
     proxy?.$modal.msgError(row?.encode+"没有采购公司信息，请核实！");
     dialog2.visible = false;
   }else {
     queryParams2.value.companyName = res2.rows[0].companyName;
     queryParams2.value.unitPrice = res2.rows[0].unitPrice;
-  }
-  queryParams2.value.orderId = row?.orderId;
-  queryParams2.value.contractNumber = row?.contractNumber;
-  queryParams2.value.productName = row?.productName;
-  const res = await listPurchaseRecords(queryParams2.value);
-  if(res.total>0){
-    proxy?.$modal.msgError("已经存在采购订单，请核实！");
-    dialog2.visible = false;
-  }else {
-    dialog2.visible = true;
-    dialog2.title = "添加采购记录";
+
+    queryParams2.value.encode = row?.encode;
+    queryParams2.value.orderId = row?.orderId;
+    queryParams2.value.contractNumber = row?.contractNumber;
+    queryParams2.value.productName = row?.productName;
+    const res = await listPurchaseRecords(queryParams2.value);
+    if(res.total>0){
+      proxy?.$modal.msgError("已经存在采购订单，请核实！");
+      dialog2.visible = false;
+    }else {
+      dialog2.visible = true;
+      dialog2.title = "添加采购记录";
+    }
   }
 }
 

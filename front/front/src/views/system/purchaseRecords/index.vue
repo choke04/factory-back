@@ -54,7 +54,7 @@
             <el-tooltip content="检验入库" placement="top">
               <el-button link v-if="shouldShowButton(scope.row)" type="primary" icon="Plus" @click="handlePlus(scope.row)" v-hasPermi="['system:purchaseRecords:rk']"></el-button>
             </el-tooltip>
-            <el-tooltip content="修改" placement="top">
+            <el-tooltip content="上传合格证" placement="top">
               <el-button link v-if="shouldShowButton(scope.row)" type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['system:purchaseRecords:edit']"></el-button>
             </el-tooltip>
             <el-tooltip content="删除" placement="top">
@@ -92,13 +92,13 @@
           <el-input v-model="form.productName" placeholder="请输入商品名称" readonly/>
         </el-form-item>
         <el-form-item label="公司名称" prop="companyName">
-          <el-input v-model="form.companyName" placeholder="请输入公司名称" />
+          <el-input v-model="form.companyName" placeholder="请输入公司名称" readonly/>
         </el-form-item>
         <el-form-item label="数量" prop="quantity">
-          <el-input v-model="form.quantity" placeholder="请输入数量" />
+          <el-input v-model="form.quantity" placeholder="请输入数量" readonly/>
         </el-form-item>
         <el-form-item label="单价" prop="unitPrice">
-          <el-input v-model="form.unitPrice" placeholder="请输入单价" />
+          <el-input v-model="form.unitPrice" placeholder="请输入单价" readonly/>
         </el-form-item>
         <el-form-item label="总价" prop="price">
           <el-input v-model="price" placeholder="正在计算中。。。" readonly/>
@@ -120,6 +120,7 @@
 <script setup name="PurchaseRecords" lang="ts">
 import { listPurchaseRecords, getPurchaseRecords, delPurchaseRecords, addPurchaseRecords, updatePurchaseRecords } from '@/api/system/purchaseRecords';
 import { PurchaseRecordsVO, PurchaseRecordsQuery, PurchaseRecordsForm } from '@/api/system/purchaseRecords/types';
+import fileUpload2 from '@/components/FileUpload/index2.vue';
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 
@@ -151,6 +152,8 @@ const initFormData: PurchaseRecordsForm = {
   unitPrice: undefined,
   price: undefined,
   flag: undefined,
+  finishedProductFile: undefined,
+  finishedProductUrl: undefined,
 }
 const data = reactive<PageData<PurchaseRecordsForm, PurchaseRecordsQuery>>({
   form: {...initFormData},
