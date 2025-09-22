@@ -278,7 +278,7 @@ const getProductList = async () => {
 /** 查询俊凯-订单列表 */
 const getList = async () => {
   loading.value = true;
-  queryParams.value.params = {};
+  queryParams.value.params['flag'] = '2';
   proxy?.addDateRange(queryParams.value, dateRangeDeliveryTime.value, 'DeliveryTime');
   const res = await listOrder(queryParams.value);
   orderList.value = res.rows;

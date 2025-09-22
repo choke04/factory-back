@@ -149,11 +149,11 @@ public class JkOrderServiceImpl implements IJkOrderService {
             switch (params.get("flag").toString()) {
                 //查询发货数量小于订单数量的订单
                 case "1":
-                    lqw.apply(" quantity > shipments_number");
+                    lqw.apply(" quantity > shipments_number and order_status in ('5','7','8','11') ");
                     break;
                 //查询开票数量小于订单数量的订单
                 case "2":
-                    lqw.apply(" quantity > pay_number");
+                    lqw.apply(" quantity > pay_number and order_status in ('7','8','11')" );
                     break;
                 case "3":
                     lqw.apply(" order_status in ('2','3','10','12')");
@@ -398,8 +398,10 @@ public class JkOrderServiceImpl implements IJkOrderService {
                 entity.setOrderStatus(9L);
                 break;
             case "审核通过":
-                entity.setReviewerId(LoginHelper.getLoginUser().getUserId().toString());
-                entity.setReviewer(userService.appendUserName(entity.getReviewerId()));
+                if(StringUtils.isEmpty(entity.getReviewerId())){
+                    entity.setReviewerId(LoginHelper.getLoginUser().getUserId().toString());
+                    entity.setReviewer(userService.appendUserName(entity.getReviewerId()));
+                }
                 entity.setReviewStatus("审核通过");
                 entity.setReviewStatus("审核通过");
 //                entity.setOrderStatus(2L);

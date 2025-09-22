@@ -224,7 +224,7 @@
         </template>
         </el-table-column>
 
-        <el-table-column label="图纸名称" align="center" prop="drawingName">
+        <el-table-column label="图纸名称" align="center" prop="drawingName" width="140" show-overflow-tooltip>
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
               {{ (scope.row.drawingName) }}
@@ -411,7 +411,7 @@
             ></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="生产线" prop="productionType"  v-if="form.orderType==1">
+        <el-form-item label="生产线" prop="productionType"  v-if="form.orderType===1">
           <el-select v-model="form.productionType" placeholder="请选择生产线">
             <el-option
               v-for="dict in productList"
@@ -492,7 +492,7 @@
             ></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="生产线" prop="productionType" aria-readonly="true">
+        <el-form-item label="生产线" prop="productionType" aria-readonly="true" v-if="form.orderType===1" >
           <el-select v-model="form.productionType" placeholder="请选择生产线" aria-readonly="true">
             <el-option
               v-for="dict in productList"
