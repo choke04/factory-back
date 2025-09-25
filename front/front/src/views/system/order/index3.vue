@@ -15,10 +15,6 @@
                 <el-button v-model="queryParams.handlerId" type="primary" @click="openUserSelect1">选择经办人 </el-button>
               </el-badge>
             </el-form-item>
-            <!--            <el-form-item label="材质" prop="rawMaterials">-->
-            <!--              <el-input v-model="queryParams.rawMaterials" placeholder="请输入材质" clearable-->
-            <!--                        @keyup.enter="handleQuery"/>-->
-            <!--            </el-form-item>-->
             <el-form-item label="交货时间" style="width: 308px">
               <el-date-picker
                 v-model="dateRangeDeliveryTime"
@@ -50,6 +46,16 @@
     </transition>
 
     <el-card shadow="never">
+      <template #header>
+        <el-row :gutter="10" class="mb8">
+          <el-col :span="1.5">
+            <el-button type="warning" plain icon="Download" @click="handleExport" v-hasPermi="['system:fh:edit']">
+              导出
+            </el-button>
+          </el-col>
+          <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
+        </el-row>
+      </template>
       <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange">
         <el-table-column label="操作" align="center" width="50">
           <template #default="scope">
@@ -238,7 +244,9 @@ const initFormData: OrderForm = {
   orderType: undefined,
   productionType: undefined,
   productionStatus: undefined,
-  attachmentUrl: undefined
+  attachmentUrl: undefined,
+  shipmentsTime: undefined,
+  shipmentsNumber: undefined,
 };
 const data = reactive<PageData<OrderForm, OrderQuery>>({
   form: { ...initFormData },
@@ -256,6 +264,9 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
     orderType: undefined,
     productionType: undefined,
     productionStatus: undefined,
+    shipmentsTime: undefined,
+    shipmentsNumber: undefined,
+    remark: undefined,
     params: {
       deliveryTime: undefined
     }
@@ -375,4 +386,14 @@ const shouldShowButton = (row?: OrderVO) => {
   // 仅当订单状态为 "已入库"或者"已发货" 发货数量小于订单数量
   return (row.orderStatus === 5 || row.orderStatus === 7 || row.orderStatus === 8 )&&row.shipmentsNumber<row.quantity;
 };
+
+
+/** 导出按钮操作 */
+const handleExport = () => {
+  queryParams.value.params['flag'] = '1';
+  proxy?.download('system/order/export', {
+    ...queryParams.value
+  }, `导出发货单_${new Date().getTime()}.xlsx`)
+}
+
 </script>

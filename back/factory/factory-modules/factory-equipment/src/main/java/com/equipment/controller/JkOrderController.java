@@ -68,7 +68,7 @@ public class JkOrderController extends BaseController {
     /**
      * 导出俊凯-订单列表
      */
-    @SaCheckPermission("system:order:export")
+//    @SaCheckPermission("system:order:export")
     @Log(title = "俊凯-订单", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(JkOrderBo bo, HttpServletResponse response) {
