@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.equipment.common.core.utils.MapstructUtils;
+import com.equipment.common.core.utils.StringUtils;
 import com.equipment.common.excel.utils.ExcelUtil;
 import com.equipment.common.idempotent.annotation.RepeatSubmit;
 import com.equipment.common.log.annotation.Log;
@@ -13,6 +14,7 @@ import com.equipment.common.web.core.BaseController;
 import com.equipment.domain.JkOrder;
 import com.equipment.domain.vo.JkOrderImportVo;
 import com.equipment.service.IJkOrderService;
+import com.equipment.system.service.ISysUserService;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -43,6 +45,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class JkOrderController extends BaseController {
 
     private final IJkOrderService jkOrderService;
+    private final ISysUserService userService;
 
     /**
      * 查询俊凯-订单列表
@@ -113,7 +116,15 @@ public class JkOrderController extends BaseController {
             bo.setLine(vo.getLine());
             bo.setDrawingName(vo.getDrawingName());
             bo.setDrawingVersion(vo.getDrawingVersion());
-
+            //处理经办人和审核人
+            bo.setHandlerName(vo.getHandlerName().replace("，",","));
+            bo.setReviewer(vo.getReviewer().replace("，",","));
+            //根据用户名查询用户
+            //根据name将Id拼接在一起
+            if (StringUtils.isNotEmpty(bo.getHandlerName())) {
+                bo.setHandlerId(userService.appendUserId(bo.getHandlerName()));
+                bo.setReviewerId(userService.appendUserId(bo.getReviewer()));
+            }
             if(jkOrderService.insertByBo(bo)){
                 count++;
             }

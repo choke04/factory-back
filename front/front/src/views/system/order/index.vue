@@ -61,11 +61,6 @@
                 ></el-option>
               </el-select>
             </el-form-item>
-<!--            <el-form-item label="生产状态" prop="productionStatus">-->
-<!--              <el-select v-model="queryParams.productionStatus" placeholder="请选择生产状态" clearable>-->
-<!--                <el-option v-for="dict in production_status" :key="dict.value" :label="dict.label" :value="dict.value"/>-->
-<!--              </el-select>-->
-<!--            </el-form-item>-->
             <el-form-item>
               <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
               <el-button icon="Refresh" @click="resetQuery">重置</el-button>
@@ -1089,7 +1084,6 @@ const shouldShowButton4 = (row?: OrderVO) => {
 
 import { globalHeaders } from '@/utils/request';
 import useUserStore from '@/store/modules/user';
-import { getType, listType } from '@/api/system/material/type';
 import { listData } from '@/api/system/material/data';
 import { MaterialDataForm, MaterialDataQuery } from '@/api/system/material/data/types';
 

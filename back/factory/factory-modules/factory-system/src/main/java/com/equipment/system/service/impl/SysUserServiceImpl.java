@@ -830,6 +830,17 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
     }
 
     @Override
+    public String appendUserId(String userNames) {
+        StringBuilder userNameBuilder = new StringBuilder();
+        String[] userName = userNames.split(",");
+        for(int i=0;i<userName.length;i++){
+            SysUserVo sysUserVo = selectUserByUserName(userName[i]);
+            userNameBuilder.append(sysUserVo.getUserId().toString());
+        }
+        return userNameBuilder.toString();
+    }
+
+    @Override
     public SysUserVo selectByOpenUserid(String openUserid) {
         return baseMapper.selectVoOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getOpenUserid, openUserid));
     }

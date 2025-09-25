@@ -1,5 +1,6 @@
 package com.equipment.domain.bo;
 
+
 import com.equipment.domain.JkCompany;
 import com.equipment.common.mybatis.core.domain.BaseEntity;
 import com.equipment.common.core.validate.AddGroup;
@@ -8,6 +9,8 @@ import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
+
+import java.util.Date;
 
 /**
  * 成品采购公司业务对象 jk_company
@@ -47,6 +50,21 @@ public class JkCompanyBo extends BaseEntity {
      * 物料编码
      */
     private String encode;
+
+    /**
+     * 报价时间
+     */
+    private Date dateTime;
+
+    /**
+     * 附件id
+     */
+    private String attachment;
+
+    /**
+     * 报价清单
+     */
+    private String attachmentUrl;
 
 
 }

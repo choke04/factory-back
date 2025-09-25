@@ -1,5 +1,6 @@
 package com.equipment.service.impl;
 
+import com.equipment.common.core.service.OssService;
 import com.equipment.common.core.utils.MapstructUtils;
 import com.equipment.common.core.utils.StringUtils;
 import com.equipment.common.mybatis.core.page.TableDataInfo;
@@ -30,6 +31,7 @@ import java.util.Collection;
 public class JkCompanyServiceImpl implements IJkCompanyService {
 
     private final JkCompanyMapper baseMapper;
+    private final OssService ossService;
 
     /**
      * 查询成品采购公司
@@ -114,6 +116,10 @@ public class JkCompanyServiceImpl implements IJkCompanyService {
      */
     private void validEntityBeforeSave(JkCompany entity){
         //TODO 做一些数据校验,如唯一约束
+        //根据附件ID设置附件地址
+        if (StringUtils.isNotEmpty(entity.getAttachment())) {
+            entity.setAttachmentUrl(ossService.selectUrlByIds(entity.getAttachment()));
+        }
     }
 
     /**

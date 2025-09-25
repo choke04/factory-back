@@ -37,9 +37,21 @@
           <el-col :span="1.5">
             <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete()" v-hasPermi="['system:company:remove']">删除</el-button>
           </el-col>
-<!--          <el-col :span="1.5">-->
-<!--            <el-button type="warning" plain icon="Download" @click="handleExport" v-hasPermi="['system:company:export']">导出</el-button>-->
-<!--          </el-col>-->
+          <el-col :span="1.5">
+            <el-button type="warning" plain icon="Download" @click="importTemplate" v-hasPermi="['system:company:export2']">
+              下载模板
+            </el-button>
+          </el-col>
+          <el-col :span="1.5">
+            <el-button type="warning" plain icon="Top" @click="handleImport" v-hasPermi="['system:company:export2']">
+              导入
+            </el-button>
+          </el-col>
+          <el-col :span="1.5">
+            <el-button type="warning" plain icon="Download" @click="handleExport" v-hasPermi="['system:company:export']">
+              导出
+            </el-button>
+          </el-col>
           <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
         </el-row>
       </template>
@@ -56,10 +68,20 @@
             </el-tooltip>
           </template>
         </el-table-column>
-        <el-table-column label="公司名称" align="center" prop="companyName" />
+        <el-table-column label="公司名称" align="center" prop="companyName" show-overflow-tooltip/>
         <el-table-column label="单价" align="center" prop="unitPrice" />
         <el-table-column label="商品名称" align="center" prop="productName" />
         <el-table-column label="物料编码" align="center" prop="encode" />
+        <el-table-column label="附件" align="center" prop="attachmentUrl" width="150">
+          <template #default="scope" >
+            <fileUpload2 v-model="scope.row.attachment"/>
+          </template>
+        </el-table-column>
+        <el-table-column label="报价时间" align="center" prop="dateTime" width="100">
+          <template #default="scope">
+              {{ parseTime(scope.row.dateTime, '{y}-{m}-{d}') }}
+          </template>
+        </el-table-column>
       </el-table>
 
       <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
@@ -79,6 +101,17 @@
         <el-form-item label="物料编码" prop="encode">
           <el-input v-model="form.encode" placeholder="请输入物料编码" />
         </el-form-item>
+        <el-form-item label="附件" prop="attachment">
+          <file-upload v-model="form.attachment"/>
+        </el-form-item>
+        <el-form-item label="报价时间" prop="dateTime">
+          <el-date-picker clearable
+                          v-model="form.dateTime"
+                          type="datetime"
+                          value-format="YYYY-MM-DD HH:mm:ss"
+                          placeholder="请选择报价时间">
+          </el-date-picker>
+        </el-form-item>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
@@ -87,12 +120,49 @@
         </div>
       </template>
     </el-dialog>
+
+
+    <!-- 导入对话框 -->
+    <el-dialog v-model="upload.open" :title="upload.title" width="400px" append-to-body>
+      <el-upload
+        ref="uploadRef"
+        :limit="1"
+        accept=".xlsx, .xls"
+        :headers="upload.headers"
+        :action="upload.url + '?updateSupport=' + upload.updateSupport"
+        :disabled="upload.isUploading"
+        :on-progress="handleFileUploadProgress"
+        :on-success="handleFileSuccess"
+        :auto-upload="false"
+        drag>
+        <el-icon class="el-icon--upload">
+          <i-ep-upload-filled />
+        </el-icon>
+        <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
+        <template #tip>
+          <div class="text-center el-upload__tip">
+            <span>仅允许导入xls、xlsx格式文件。</span>
+            <el-link type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline" @click="importTemplate">下载模板</el-link>
+          </div>
+        </template>
+      </el-upload>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="submitFileForm">确 定</el-button>
+          <el-button @click="upload.open = false">取 消</el-button>
+        </div>
+      </template>
+    </el-dialog>
+
+
   </div>
 </template>
 
 <script setup name="Company" lang="ts">
 import { listCompany, getCompany, delCompany, addCompany, updateCompany } from '@/api/system/company';
 import { CompanyVO, CompanyQuery, CompanyForm } from '@/api/system/company/types';
+import { globalHeaders } from '@/utils/request';
+import fileUpload2 from '@/components/FileUpload/index2.vue';
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 
@@ -119,6 +189,9 @@ const initFormData: CompanyForm = {
   unitPrice: undefined,
   productName: undefined,
   encode: undefined,
+  attachment: undefined,
+  attachmentUrl: undefined,
+  dateTime: undefined,
 }
 const data = reactive<PageData<CompanyForm, CompanyQuery>>({
   form: {...initFormData},
@@ -129,6 +202,9 @@ const data = reactive<PageData<CompanyForm, CompanyQuery>>({
     unitPrice: undefined,
     productName: undefined,
     encode: undefined,
+    attachment: undefined,
+    attachmentUrl: undefined,
+    dateTime: undefined,
     params: {
     }
   },
@@ -240,4 +316,54 @@ const handleExport = () => {
 onMounted(() => {
   getList();
 });
+
+/** 下载模板操作 */
+const importTemplate = () => {
+  proxy?.download('system/company/importTemplate', {}, `订单模板_${new Date().getTime()}.xlsx`);
+};
+
+
+/*** 导入参数 */
+const upload = reactive<ImportOption>({
+  // 是否显示弹出层（导入）
+  open: false,
+  // 弹出层标题（导入）
+  title: '',
+  // 是否禁用上传
+  isUploading: false,
+  // 是否更新已经存在的数据
+  updateSupport: 0,
+  // 设置上传的请求头部
+  headers: globalHeaders(),
+  // 上传的地址
+  url: import.meta.env.VITE_APP_BASE_API + '/system/company/importData'
+});
+
+const uploadRef = ref<ElUploadInstance>();
+/** 导入按钮操作 */
+const handleImport = () => {
+  upload.title = '订单导入';
+  upload.open = true;
+};
+
+/**文件上传中处理 */
+const handleFileUploadProgress = () => {
+  upload.isUploading = true;
+};
+/** 文件上传成功处理 */
+const handleFileSuccess = (response: any, file: UploadFile) => {
+  upload.open = false;
+  upload.isUploading = false;
+  uploadRef.value?.handleRemove(file);
+  ElMessageBox.alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + '</div>', '导入结果', {
+    dangerouslyUseHTMLString: true
+  });
+  getList();
+};
+
+/** 提交上传文件 */
+function submitFileForm() {
+  uploadRef.value?.submit();
+}
+
 </script>

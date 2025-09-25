@@ -103,12 +103,6 @@ public class JkOrderImportVo implements Serializable {
     @ExcelProperty(value = "交货时间")
     private Date deliveryTime;
 
-    /**
-     * 经办人
-     */
-
-    private String handlerName;
-
 
     /**
      * 订单类型：1自制；2外协
@@ -116,5 +110,18 @@ public class JkOrderImportVo implements Serializable {
     @ExcelProperty(value = "订单类型", converter = ExcelDictConvert.class)
     @ExcelDictFormat(dictType = "order_type")
     private Long orderType;
+
+    /**
+     * 经办人
+     */
+    @ExcelProperty(value = "经办人")
+    private String handlerName;
+
+    /**
+     * 审核人
+     */
+    @ExcelProperty(value = "审核人")
+    private String reviewer;
+
 
 }

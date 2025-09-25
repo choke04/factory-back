@@ -1,11 +1,16 @@
 package com.equipment.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import com.equipment.common.core.utils.StringUtils;
+import com.equipment.domain.bo.JkOrderBo;
+import com.equipment.domain.vo.JkOrderImportVo;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
 import com.equipment.common.idempotent.annotation.RepeatSubmit;
@@ -21,6 +26,7 @@ import com.equipment.domain.vo.JkCompanyVo;
 import com.equipment.domain.bo.JkCompanyBo;
 import com.equipment.service.IJkCompanyService;
 import com.equipment.common.mybatis.core.page.TableDataInfo;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 成品采购公司
@@ -53,7 +59,36 @@ public class JkCompanyController extends BaseController {
     @PostMapping("/export")
     public void export(JkCompanyBo bo, HttpServletResponse response) {
         List<JkCompanyVo> list = jkCompanyService.queryList(bo);
-        ExcelUtil.exportExcel(list, "成品采购公司", JkCompanyVo.class, response);
+        ExcelUtil.exportExcel(list, "报价数据", JkCompanyVo.class, response);
+    }
+
+    /**
+     * 获取导入模板
+     */
+    @SaCheckPermission("system:company:export2")
+    @PostMapping("/importTemplate")
+    public void importTemplate(HttpServletResponse response) {
+        ExcelUtil.exportExcel(new ArrayList<>(), "报价数据", JkCompanyVo.class, response);
+    }
+
+    /**
+     * 导入数据
+     *
+     * @param file          导入文件
+     */
+    @SaCheckPermission("system:company:export2")
+    @PostMapping(value = "/importData", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public R<Void> importData(@RequestPart("file") MultipartFile file ) throws Exception {
+        List<JkCompanyVo> result = ExcelUtil.importExcel(file.getInputStream(), JkCompanyVo.class);
+        int count = 0;
+        for (JkCompanyVo vo : result) {
+            JkCompanyBo bo = new JkCompanyBo();
+
+            if(jkCompanyService.insertByBo(bo)){
+                count++;
+            }
+        }
+        return R.ok("成功导入【"+count+"】条报价！！");
     }
 
     /**

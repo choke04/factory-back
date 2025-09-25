@@ -8,6 +8,7 @@ import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.Date;
 
 
 /**
@@ -27,7 +28,6 @@ public class JkCompanyVo implements Serializable {
     /**
      * 公司id
      */
-    @ExcelProperty(value = "公司id")
     private Long companyId;
 
     /**
@@ -54,5 +54,21 @@ public class JkCompanyVo implements Serializable {
     @ExcelProperty(value = "物料编码")
     private String encode;
 
+    /**
+     * 报价时间
+     */
+    @ExcelProperty(value = "报价时间")
+    private Date dateTime;
+
+    /**
+     * 附件id
+     */
+    private String attachment;
+
+    /**
+     * 报价清单
+     */
+    @ExcelProperty(value = "报价清单")
+    private String attachmentUrl;
 
 }

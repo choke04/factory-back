@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
+import java.util.Date;
 
 /**
  * 成品采购公司对象 jk_company
@@ -47,5 +48,19 @@ public class JkCompany extends BaseEntity {
      */
     private String encode;
 
+    /**
+     * 报价时间
+     */
+    private Date dateTime;
+
+    /**
+     * 附件id
+     */
+    private String attachment;
+
+    /**
+     * 报价清单
+     */
+    private String attachmentUrl;
 
 }

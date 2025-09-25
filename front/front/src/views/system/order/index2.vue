@@ -186,7 +186,7 @@
             <el-option v-for="dict in order_type" :key="dict.value" :label="dict.label" :value="parseInt(dict.value)"></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="生产线" prop="productionType">
+        <el-form-item label="生产线" prop="productionType" v-if="form.orderType===1">
           <el-select v-model="form.productionType" placeholder="请选择生产线" disabled>
             <el-option v-for="dict in productList" :key="dict.productId" :label="dict.productName" :value="dict.productId"></el-option>
           </el-select>

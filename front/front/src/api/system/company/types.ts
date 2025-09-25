@@ -23,7 +23,9 @@ export interface CompanyVO {
    * 物料编码
    */
   encode: string;
-
+  attachment: string;
+  attachmentUrl: string;
+  dateTime: string;
 }
 
 export interface CompanyForm extends BaseEntity {
@@ -51,6 +53,9 @@ export interface CompanyForm extends BaseEntity {
    * 物料编码
    */
   encode?: string;
+  attachment: string;
+  attachmentUrl: string;
+  dateTime: string;
 
 }
 
@@ -80,6 +85,9 @@ export interface CompanyQuery extends PageQuery {
      * 日期范围参数
      */
     params?: any;
+  attachment: string;
+  attachmentUrl: string;
+  dateTime: string;
 }
 
 

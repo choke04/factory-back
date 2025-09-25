@@ -246,6 +246,7 @@ public interface ISysUserService {
      * @return 结果 username , 拼接
      * */
     String appendUserName(String userIds);
+    String appendUserId(String userNames);
 
     SysUserVo selectByOpenUserid(String openUserid);
 
