@@ -147,6 +147,15 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
     public SysUserVo selectUserByUserName(String userName) {
         return baseMapper.selectVoOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getUserName, userName));
     }
+    /**
+     * 通过昵称查询用户
+     *
+     * @param nickName 昵称
+     * @return 用户对象信息
+     */
+    public SysUserVo selectUserByNickName(String nickName) {
+        return baseMapper.selectVoOne(new LambdaQueryWrapper<SysUser>().eq(SysUser::getNickName, nickName));
+    }
 
     /**
      * 通过手机号查询用户
@@ -834,7 +843,7 @@ public class SysUserServiceImpl implements ISysUserService, UserService {
         StringBuilder userNameBuilder = new StringBuilder();
         String[] userName = userNames.split(",");
         for(int i=0;i<userName.length;i++){
-            SysUserVo sysUserVo = selectUserByUserName(userName[i]);
+            SysUserVo sysUserVo = selectUserByNickName(userName[i]);
             userNameBuilder.append(sysUserVo.getUserId().toString());
         }
         return userNameBuilder.toString();

@@ -777,7 +777,6 @@ const getList = async () => {
   loading.value = true;
   queryParams.value.params = {};
   proxy?.addDateRange(queryParams.value, dateRangeDeliveryTime.value, 'DeliveryTime');
-  console.log(queryParams);
   const res = await listOrder(queryParams.value);
   orderList.value = res.rows;
   total.value = res.total;
@@ -859,12 +858,17 @@ const handleUpdate = async (row?: OrderVO) => {
 
 /** 审核按钮操作 */
 const handleAudit = async (row?: OrderVO) => {
-  reset();
-  const _orderId = row?.orderId || ids.value[0]
-  const res = await getOrder(_orderId);
-  Object.assign(form.value, res.data);
-  dialog2.visible = true;
-  dialog2.title = "审核订单";
+  if(form.value.reviewStatus === "审核通过"||form.value.reviewStatus === "通过"){
+    proxy?.$modal.msgError("已经审核通过，无法重复审核！！！");
+    dialog2.visible = false;
+  }else {
+    reset();
+    const _orderId = row?.orderId || ids.value[0]
+    const res = await getOrder(_orderId);
+    Object.assign(form.value, res.data);
+    dialog2.visible = true;
+    dialog2.title = "审核订单";
+  }
 }
 
 /** 加急按钮操作 */

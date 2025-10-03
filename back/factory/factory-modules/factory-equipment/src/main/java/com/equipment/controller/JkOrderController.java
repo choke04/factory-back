@@ -117,8 +117,8 @@ public class JkOrderController extends BaseController {
             bo.setDrawingName(vo.getDrawingName());
             bo.setDrawingVersion(vo.getDrawingVersion());
             //处理经办人和审核人
-            bo.setHandlerName(vo.getHandlerName().replace("，",","));
-            bo.setReviewer(vo.getReviewer().replace("，",","));
+            bo.setHandlerName(vo.getHandlerName().replace("，",",").replace(" ",""));
+            bo.setReviewer(vo.getReviewer().replace("，",",").replace(" ",""));
             //根据用户名查询用户
             //根据name将Id拼接在一起
             if (StringUtils.isNotEmpty(bo.getHandlerName())) {

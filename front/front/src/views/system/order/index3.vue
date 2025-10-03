@@ -391,6 +391,7 @@ const shouldShowButton = (row?: OrderVO) => {
 /** 导出按钮操作 */
 const handleExport = () => {
   queryParams.value.params['flag'] = '1';
+  proxy?.addDateRange(queryParams.value, dateRangeDeliveryTime.value, 'DeliveryTime');
   proxy?.download('system/order/export', {
     ...queryParams.value
   }, `导出发货单_${new Date().getTime()}.xlsx`)
