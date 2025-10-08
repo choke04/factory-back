@@ -27,6 +27,16 @@ export const listMyAgentInfo = (query?: AgentInfoQuery): AxiosPromise<MyAgentInf
     params: query
   });
 }
+/**
+ * 查询我发起的所有任务
+ */
+export const listAllAgentInfo = (query?: AgentInfoQuery): AxiosPromise<MyAgentInfoVO[]> => {
+  return request({
+    url: '/system/agentInfo/allAudit',
+    method: 'get',
+    params: query
+  });
+}
 
 /**
  * 查询我的待办所有任务

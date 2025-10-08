@@ -5,8 +5,11 @@ import com.equipment.common.excel.annotation.ExcelDictFormat;
 import com.equipment.common.excel.convert.ExcelDictConvert;
 import com.equipment.common.translation.annotation.Translation;
 import com.equipment.common.translation.constant.TransConstant;
+import com.equipment.system.domain.SysDictData;
+import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 /**
@@ -15,6 +18,7 @@ import java.util.Date;
  * @author xzl
  */
 @Data
+@AutoMapper(target = JkMyAgentInfoVo.class, reverseConvertGenerate = false)
 public class JkMyAgentInfoExportVo {
     /**
      * 订单合同编号
@@ -34,18 +38,18 @@ public class JkMyAgentInfoExportVo {
     /**
      * 审核原因
      */
-    @ExcelProperty(value = "审核原因",order = 9)
+    @ExcelProperty(value = "复核原因",order = 10)
     private String auditReason;
     /**
      *  流程状态
      */
-    @ExcelProperty(value = "流程状态",order = 7, converter = ExcelDictConvert.class)
+    @ExcelProperty(value = "流程状态",order = 8, converter = ExcelDictConvert.class)
     @ExcelDictFormat(dictType = "wf_business_status")
     private String flowStatus;
     /**
      * 申请时间
      */
-    @ExcelProperty(value = "申请时间",order = 6)
+    @ExcelProperty(value = "申请时间",order = 7)
     private Date applicantTime;
     /**
      * 任务名称
@@ -55,11 +59,16 @@ public class JkMyAgentInfoExportVo {
     /**
      * 申请人
      */
-    @ExcelProperty(value = "申请人",order = 5)
+    @ExcelProperty(value = "申请人",order = 6)
     private String applicantName;
     /**
      * 审核人
      */
-    @ExcelProperty(value = "审核人",order = 8)
+    @ExcelProperty(value = "复核人",order = 9)
     private String auditName;
+    /**
+     * 价格
+     */
+    @ExcelProperty(value = "价格",order = 5)
+    private BigDecimal price;
 }

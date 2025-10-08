@@ -157,6 +157,10 @@ export interface AgentInfoForm extends BaseEntity {
    */
   applicantNum?: number;
   /**
+   单价
+   */
+   price?: number;
+  /**
    * 单件重量
    */
   applicantWeight?: number;

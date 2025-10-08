@@ -7,6 +7,7 @@ import com.equipment.common.translation.annotation.Translation;
 import com.equipment.common.translation.constant.TransConstant;
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 /**
@@ -96,8 +97,13 @@ public class JkMyAgentInfoVo {
     /**
      * 创建时间
      */
-    @ExcelProperty(value = "申请时间",order = 5)
+    @ExcelProperty(value = "申请时间",order = 6)
     private Date createTime;
+
+    /**
+     * 价格
+     */
+    private BigDecimal price;
 
     /**
      * 更新时间

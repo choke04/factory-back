@@ -3,6 +3,7 @@ package com.equipment.controller;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.hutool.core.bean.BeanUtil;
 import com.equipment.common.core.domain.R;
+import com.equipment.common.core.utils.MapstructUtils;
 import com.equipment.common.core.validate.AddGroup;
 import com.equipment.common.core.validate.EditGroup;
 import com.equipment.common.excel.utils.ExcelUtil;
@@ -23,11 +24,13 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 生产审核数据
@@ -39,6 +42,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/system/agentInfo")
+@Slf4j
 public class JkAgentInfoController extends BaseController {
 
     private final IJkAgentInfoService jkAgentInfoService;
@@ -138,7 +142,9 @@ public class JkAgentInfoController extends BaseController {
     public void myDocumentExport(JkAgentInfoBo jkAgentInfoBo, HttpServletResponse response) {
         PageQuery pageQuery = new PageQuery(null, null);
         TableDataInfo<JkMyAgentInfoVo> jkMyAgentInfoVoTableDataInfo = jkAgentInfoService.selectMyDocument(jkAgentInfoBo, pageQuery);
-        List<JkMyAgentInfoExportVo> jkMyAgentInfoExportVoList = Collections.singletonList(BeanUtil.toBean(jkMyAgentInfoVoTableDataInfo.getRows(), JkMyAgentInfoExportVo.class));
+        List<JkMyAgentInfoExportVo> jkMyAgentInfoExportVoList = jkMyAgentInfoVoTableDataInfo.getRows().stream()
+            .map(vo -> BeanUtil.toBean(vo, JkMyAgentInfoExportVo.class))
+            .collect(Collectors.toList());
         ExcelUtil.exportExcel(jkMyAgentInfoExportVoList, "我发起的", JkMyAgentInfoExportVo.class, response);
     }
 
@@ -150,6 +156,29 @@ public class JkAgentInfoController extends BaseController {
     public TableDataInfo<JkMyAgentInfoVo> auditList(JkAgentInfoBo bo, PageQuery pageQuery) {
         return jkAgentInfoService.selectMyAudit(bo, pageQuery);
     }
+    /**
+     * 查询生产审核数据列表
+     */
+    @SaCheckPermission("system:agentInfo:allAudit")
+    @GetMapping("/allAudit")
+    public TableDataInfo<JkMyAgentInfoVo> allAuditList(JkAgentInfoBo bo, PageQuery pageQuery) {
+        return jkAgentInfoService.selectAllAudit(bo, pageQuery);
+    }
+    /**
+     * myDocument
+     */
+    @SaCheckPermission("system:agentInfo:myDocument")
+    @Log(title = "我的待办", businessType = BusinessType.EXPORT)
+    @PostMapping("/allAudit/export")
+    public void allAuditExport(JkAgentInfoBo jkAgentInfoBo, HttpServletResponse response) {
+        PageQuery pageQuery = new PageQuery(null, null);
+        TableDataInfo<JkMyAgentInfoVo> jkMyAgentInfoVoTableDataInfo = jkAgentInfoService.selectAllAudit(jkAgentInfoBo, pageQuery);
+        // 批量转换整个列表
+        List<JkMyAgentInfoExportVo> jkMyAgentInfoExportVoList = jkMyAgentInfoVoTableDataInfo.getRows().stream()
+            .map(vo -> BeanUtil.toBean(vo, JkMyAgentInfoExportVo.class))
+            .collect(Collectors.toList());
+        ExcelUtil.exportExcel(jkMyAgentInfoExportVoList, "我的待办", JkMyAgentInfoExportVo.class, response);
+    }
 
     /**
      * myDocument
@@ -160,7 +189,10 @@ public class JkAgentInfoController extends BaseController {
     public void myAuditExport(JkAgentInfoBo jkAgentInfoBo, HttpServletResponse response) {
         PageQuery pageQuery = new PageQuery(null, null);
         TableDataInfo<JkMyAgentInfoVo> jkMyAgentInfoVoTableDataInfo = jkAgentInfoService.selectMyAudit(jkAgentInfoBo, pageQuery);
-        List<JkMyAgentInfoExportVo> jkMyAgentInfoExportVoList = Collections.singletonList(BeanUtil.toBean(jkMyAgentInfoVoTableDataInfo.getRows(), JkMyAgentInfoExportVo.class));
+        // 批量转换整个列表
+        List<JkMyAgentInfoExportVo> jkMyAgentInfoExportVoList = jkMyAgentInfoVoTableDataInfo.getRows().stream()
+            .map(vo -> BeanUtil.toBean(vo, JkMyAgentInfoExportVo.class))
+            .collect(Collectors.toList());
         ExcelUtil.exportExcel(jkMyAgentInfoExportVoList, "我的待办", JkMyAgentInfoExportVo.class, response);
     }
 }

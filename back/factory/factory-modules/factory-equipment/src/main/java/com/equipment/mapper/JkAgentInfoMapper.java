@@ -1,6 +1,7 @@
 package com.equipment.mapper;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Constants;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.equipment.common.mybatis.core.mapper.BaseMapperPlus;
@@ -21,4 +22,6 @@ public interface JkAgentInfoMapper extends BaseMapperPlus<JkAgentInfo, JkAgentIn
     JkAgentInfoVo selectVoWithSchemeById(@Param("applicantId") Long applicantId);
 
     Page<JkMyAgentInfoVo> selectMyDocument(@Param("page") Page<JkAgentInfo> page, @Param(Constants.WRAPPER) Wrapper<JkAgentInfo> queryWrapper);
+
+    Page<JkMyAgentInfoVo> selectAllDocument(@Param("page") Page<JkAgentInfo> page, @Param(Constants.WRAPPER) Wrapper<JkAgentInfo> queryWrapper);
 }

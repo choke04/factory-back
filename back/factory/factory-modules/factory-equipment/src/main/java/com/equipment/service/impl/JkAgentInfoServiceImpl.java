@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.equipment.common.core.domain.dto.RoleDTO;
 import com.equipment.common.core.utils.DateUtils;
 import com.equipment.common.core.utils.MapstructUtils;
 import com.equipment.common.core.utils.StringUtils;
@@ -33,9 +34,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 生产审核数据Service业务层处理
@@ -309,6 +312,27 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
         queryWrapper.apply(StringUtils.isNotEmpty(jkAgentInfoBo.getProductName()), "product_name like '%" + jkAgentInfoBo.getProductName() + "%'");
         queryWrapper.orderByDesc(JkAgentInfo::getApplicantTime);
         Page<JkMyAgentInfoVo> jkMyAgentInfoVoPage = baseMapper.selectMyDocument(pageQuery.build(), queryWrapper);
+        return TableDataInfo.build(jkMyAgentInfoVoPage);
+    }
+
+    @Override
+    public TableDataInfo<JkMyAgentInfoVo> selectAllAudit(JkAgentInfoBo jkAgentInfoBo, PageQuery pageQuery) {
+        LambdaQueryWrapper<JkAgentInfo> queryWrapper = buildQueryWrapper(jkAgentInfoBo);
+        List<RoleDTO> roles = LoginHelper.getLoginUser().getRoles();
+        String[] roleKeys = roles.stream()
+            .map(RoleDTO::getRoleKey)
+            .toArray(String[]::new);
+        log.error(Arrays.toString(roleKeys));
+        if (!Arrays.asList(roleKeys).contains("admin1")) {
+            queryWrapper.eq(JkAgentInfo::getCreateBy, LoginHelper.getUserId());
+        }
+        queryWrapper.eq(StringUtils.isNotEmpty(jkAgentInfoBo.getAuditStatus()), JkAgentInfo::getAuditStatus, jkAgentInfoBo.getAuditStatus());
+        queryWrapper.in(StringUtils.isNotNull(jkAgentInfoBo.getCreateByIds()), JkAgentInfo::getApplicantId, jkAgentInfoBo.getCreateByIds());
+        queryWrapper.eq(JkAgentInfo::getDelFlag, '0');
+        queryWrapper.apply(StringUtils.isNotEmpty(jkAgentInfoBo.getContractNumber()), "contract_number like '%" + jkAgentInfoBo.getContractNumber() + "%'");
+        queryWrapper.apply(StringUtils.isNotEmpty(jkAgentInfoBo.getProductName()), "product_name like '%" + jkAgentInfoBo.getProductName() + "%'");
+        queryWrapper.orderByDesc(JkAgentInfo::getApplicantTime);
+        Page<JkMyAgentInfoVo> jkMyAgentInfoVoPage = baseMapper.selectAllDocument(pageQuery.build(), queryWrapper);
         return TableDataInfo.build(jkMyAgentInfoVoPage);
     }
 }

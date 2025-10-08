@@ -70,4 +70,6 @@ public interface IJkAgentInfoService {
 
     TableDataInfo<JkMyAgentInfoVo> selectMyDocument(JkAgentInfoBo jkAgentInfoBo, PageQuery pageQuery);
     TableDataInfo<JkMyAgentInfoVo> selectMyAudit(JkAgentInfoBo jkAgentInfoBo, PageQuery pageQuery);
+
+    TableDataInfo<JkMyAgentInfoVo> selectAllAudit(JkAgentInfoBo bo, PageQuery pageQuery);
 }
