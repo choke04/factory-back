@@ -897,49 +897,53 @@ const handleView = async (row?: HistoryOrderInfoVO) => {
 const submitForm = () => {
   orderFormRef.value?.validate(async (valid: boolean) => {
     if (valid) {
-      if(form.value.orderType==1){
-        //校验物料号是否有工价
-        if(form.value.encode){
-          queryParams2.value.materialType = form.value.encode;
-          const res = await listData(queryParams2.value);
-          if(res.total>0){
-            buttonLoading.value = true;
-            if (!form.value.reviewStatus) {
-              form.value.reviewStatus = "待审核";
-            }
-            if(form.value.reviewStatus === "审核通过"||form.value.reviewStatus === "通过"){
-              form.value.orderStatus = 2;
-            }
-            if(form.value.reviewStatus === "审核不通过"||form.value.reviewStatus === "不通过"){
-              form.value.orderStatus = 9;
-            }
-            if (form.value.orderId) {
-              await updateOrder(form.value).finally(() => buttonLoading.value = false);
-            } else {
-              await addOrder(form.value).finally(() => buttonLoading.value = false);
-            }
-            proxy?.$modal.msgSuccess("操作成功");
-            dialog.visible = false;
-            dialog2.visible = false;
-            dialog3.visible = false;
-            userSelectCount2.value = 0;
-            userSelectCount3.value = 0;
-            await getList();
-          }else {
-            proxy?.$modal.msgError("物料号没有工价，请先设置工价，再操作！！");
-          }
-        }else {
+      if(form.value.orderType == 1){
+        // 校验是否有物料号
+        if(!form.value.encode){
           proxy?.$modal.msgError("订单没有设置物料号，请先设置物料号，再操作！！");
+          return;
         }
-      }else {
         buttonLoading.value = true;
         if (!form.value.reviewStatus) {
           form.value.reviewStatus = "待审核";
         }
-        if(form.value.reviewStatus === "审核通过"||form.value.reviewStatus === "通过"){
+
+        if(form.value.reviewStatus === "审核通过" || form.value.reviewStatus === "通过"){
+          form.value.orderStatus = 2;
+          // 如果是审核通过再校验//校验物料号是否有工价
+          queryParams2.value.materialType = form.value.encode;
+          const res = await listData(queryParams2.value);
+          if(res.total > 0){
+            proxy?.$modal.msgError("物料号没有工价，请先设置工价，再操作！！");
+            buttonLoading.value = false; // 确保加载状态被重置
+            return; // 这里添加return以阻止后续代码执行
+          }
+        }
+        if(form.value.reviewStatus === "审核不通过" || form.value.reviewStatus === "不通过"){
+          form.value.orderStatus = 9;
+        }
+
+        if (form.value.orderId) {
+          await updateOrder(form.value).finally(() => buttonLoading.value = false);
+        } else {
+          await addOrder(form.value).finally(() => buttonLoading.value = false);
+        }
+        proxy?.$modal.msgSuccess("操作成功");
+        dialog.visible = false;
+        dialog2.visible = false;
+        dialog3.visible = false;
+        userSelectCount2.value = 0;
+        userSelectCount3.value = 0;
+        await getList();
+      } else {
+        buttonLoading.value = true;
+        if (!form.value.reviewStatus) {
+          form.value.reviewStatus = "待审核";
+        }
+        if(form.value.reviewStatus === "审核通过" || form.value.reviewStatus === "通过"){
           form.value.orderStatus = 2;
         }
-        if(form.value.reviewStatus === "审核不通过"||form.value.reviewStatus === "不通过"){
+        if(form.value.reviewStatus === "审核不通过" || form.value.reviewStatus === "不通过"){
           form.value.orderStatus = 9;
         }
         if (form.value.orderId) {
@@ -955,7 +959,6 @@ const submitForm = () => {
         userSelectCount3.value = 0;
         await getList();
       }
-
     }
   });
 }
@@ -1074,7 +1077,7 @@ const shouldShowButton = (row?: OrderVO) => {
 };
 const shouldShowButton2 = (row?: OrderVO) => {
   // 仅当订单状态为 "待审核"
-  return (row.orderStatus === 1||row.orderStatus === 9) && row.reviewerId.includes(userId.value.toString());
+  return (row.orderStatus === 1||row.orderStatus === 9) && row.reviewerId.includes(userId.value.toString())&& row.reviewStatus ==='待审核';
 };
 const shouldShowButton3 = (row?: OrderVO) => {
   // 仅当订单，未加急过
@@ -1140,7 +1143,7 @@ const handleFileSuccess = (response: any, file: UploadFile) => {
 setInterval(function(){
   getList();
   getProductList();
-}, 5000); // 每5秒刷新一次
+}, 3000); // 每3秒刷新一次
 
 /** 提交上传文件 */
 function submitFileForm() {

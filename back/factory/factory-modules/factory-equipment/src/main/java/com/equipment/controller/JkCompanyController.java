@@ -83,7 +83,11 @@ public class JkCompanyController extends BaseController {
         int count = 0;
         for (JkCompanyVo vo : result) {
             JkCompanyBo bo = new JkCompanyBo();
-
+            bo.setCompanyName(vo.getCompanyName());
+            bo.setUnitPrice(vo.getUnitPrice());
+            bo.setEncode(vo.getEncode());
+            bo.setProductName(vo.getProductName());
+            bo.setDateTime(vo.getDateTime());
             if(jkCompanyService.insertByBo(bo)){
                 count++;
             }

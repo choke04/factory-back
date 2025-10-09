@@ -425,7 +425,6 @@ const getList = async () => {
       orderList.value.push(res.rows[n]);
     }
   }
-  // total.value = res.total;
   loading.value = false;
 };
 
@@ -532,8 +531,6 @@ const options = [
 const reviewStatusOptions = {
   typeA: [
     { value: '采购材料', label: '采购材料' }
-    // {value: '来料检验', label: '来料检验'},
-    // {value: '生产', label: '生产'}
   ],
   typeB: [{ value: '采购成品', label: '采购成品' }],
   typeC: [
@@ -636,7 +633,7 @@ const cancel2 = () => {
 setInterval(function () {
   getList();
   getProductList();
-}, 5000); // 每5秒刷新一次
+}, 3000); // 每3秒刷新一次
 
 // 计算属性，用于计算开票金额
 const computedPrice = computed(() => {
