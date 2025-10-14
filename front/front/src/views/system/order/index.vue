@@ -858,7 +858,7 @@ const handleUpdate = async (row?: OrderVO) => {
 
 /** 审核按钮操作 */
 const handleAudit = async (row?: OrderVO) => {
-  if(form.value.reviewStatus === "审核通过"||form.value.reviewStatus === "通过"){
+  if(row.reviewStatus === "审核通过"||row.reviewStatus === "通过"){
     proxy?.$modal.msgError("已经审核通过，无法重复审核！！！");
     dialog2.visible = false;
   }else {
@@ -913,7 +913,7 @@ const submitForm = () => {
           // 如果是审核通过再校验//校验物料号是否有工价
           queryParams2.value.materialType = form.value.encode;
           const res = await listData(queryParams2.value);
-          if(res.total > 0){
+          if(res.total === 0||res.total<0){
             proxy?.$modal.msgError("物料号没有工价，请先设置工价，再操作！！");
             buttonLoading.value = false; // 确保加载状态被重置
             return; // 这里添加return以阻止后续代码执行
@@ -1072,12 +1072,12 @@ const userStore = useUserStore();
 const userId = ref(userStore.userId);
 // 判断是否显示按钮的逻辑
 const shouldShowButton = (row?: OrderVO) => {
-  // 仅当订单状态为 "待审核"
+  // 仅当订单状态为 "待审核"或以拒绝
   return row.orderStatus === 1||row.orderStatus === 9;
 };
 const shouldShowButton2 = (row?: OrderVO) => {
   // 仅当订单状态为 "待审核"
-  return (row.orderStatus === 1||row.orderStatus === 9) && row.reviewerId.includes(userId.value.toString())&& row.reviewStatus ==='待审核';
+  return (row.orderStatus === 1||row.orderStatus === 9) && row.reviewerId.includes(userId.value.toString())&& row.reviewStatus ==='待审核'&& !['审核通过', '通过'].includes(row.reviewStatus);
 };
 const shouldShowButton3 = (row?: OrderVO) => {
   // 仅当订单，未加急过
@@ -1143,7 +1143,7 @@ const handleFileSuccess = (response: any, file: UploadFile) => {
 setInterval(function(){
   getList();
   getProductList();
-}, 3000); // 每3秒刷新一次
+}, 5000); // 每5秒刷新一次
 
 /** 提交上传文件 */
 function submitFileForm() {

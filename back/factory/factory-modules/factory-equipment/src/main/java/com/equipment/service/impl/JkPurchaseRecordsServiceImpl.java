@@ -102,10 +102,14 @@ public class JkPurchaseRecordsServiceImpl implements IJkPurchaseRecordsService {
         validEntityBeforeSave(add);
         //新增数量不能超过订单数量
         JkOrderBo jkOrderBo = new JkOrderBo();
-        jkOrderBo.setContractNumber(bo.getContractNumber());
-        jkOrderBo.setProductName(bo.getProductName());
+        jkOrderBo.setContractNumber(add.getContractNumber());
+        jkOrderBo.setProductName(add.getProductName());
+        jkOrderBo.setEncode(add.getEncode());
         List<JkOrderVo>  jkOrderVoList = jkOrderService.queryList(jkOrderBo);
-        if(jkOrderVoList.get(0).getQuantity()<bo.getQuantity()){
+        if(jkOrderVoList.isEmpty()){
+            return R.fail("采购失败~！未查询到相关订单数据，请核实【合同号、商品名称、物料号】是否一致！");
+        }
+        if(jkOrderVoList.get(0).getQuantity()<add.getQuantity()){
             return R.fail("采购失败~！采购数量超过订单数量，请核实！");
         }
         boolean flag = baseMapper.insert(add) > 0;

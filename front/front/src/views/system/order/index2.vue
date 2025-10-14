@@ -633,7 +633,7 @@ const cancel2 = () => {
 setInterval(function () {
   getList();
   getProductList();
-}, 3000); // 每3秒刷新一次
+}, 10000); // 每10秒刷新一次
 
 // 计算属性，用于计算开票金额
 const computedPrice = computed(() => {

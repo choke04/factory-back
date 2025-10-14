@@ -77,7 +77,7 @@
               <el-button link v-if="shouldShowButton(scope.row)" type="primary" icon="Plus" @click="handleAudit(scope.row)"
                          v-hasPermi="['system:fp:kp']"></el-button>
             </el-tooltip>
-            <el-tooltip content="已付款" placement="top">
+            <el-tooltip content="收款" placement="top">
               <el-button link v-if="shouldShowButton2(scope.row)" type="primary" icon="SuccessFilled" @click="success(scope.row)"
                          v-hasPermi="['system:fp:sk']"></el-button>
             </el-tooltip>
@@ -88,6 +88,8 @@
         <el-table-column label="物料号" align="center" prop="encode" />
         <el-table-column label="商品名称" align="center" prop="productName"/>
         <el-table-column label="数量" align="center" prop="quantity"/>
+        <el-table-column label="发货数量" align="center" prop="shipmentsNumber"/>
+        <el-table-column label="开票数量" align="center" prop="payNumber"/>
         <el-table-column label="单价" align="center" prop="contractAmount" width="100"/>
         <el-table-column label="经办人" align="center" prop="handlerName"/>
         <el-table-column label="交货时间" align="center" prop="deliveryTime" width="100">
@@ -404,5 +406,9 @@ const handleExport = () => {
   }, `导出开票单_${new Date().getTime()}.xlsx`)
 }
 
+setInterval(function(){
+  getList();
+  getProductList();
+}, 5000); // 每5秒刷新一次
 
 </script>
