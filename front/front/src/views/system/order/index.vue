@@ -120,10 +120,6 @@
               <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
                          v-hasPermi="['system:order:remove']"></el-button>
             </el-tooltip>
-            <!--            <el-tooltip content="开发票" placement="top">-->
-            <!--              <el-button link v-if="shouldShowButton(scope.row)" type="primary" icon="SuccessFilled" @click="handleAudit(scope.row)"-->
-            <!--                         v-hasPermi="['system:order:edit']"></el-button>-->
-            <!--            </el-tooltip>-->
           </template>
         </el-table-column>
 <!--        <el-table-column label="序号" width="50" type="index" align="center" >-->
@@ -781,6 +777,10 @@ const getList = async () => {
   orderList.value = res.rows;
   total.value = res.total;
   loading.value = false;
+
+  // 计算总页数
+  const totalPages = Math.ceil(total.value / queryParams.value.pageSize);
+  queryParams.value.pageNum = totalPages; // 设置为最后一页
 }
 
 // /** 查询俊凯-订单详细 */
@@ -959,8 +959,11 @@ const submitForm = () => {
         userSelectCount3.value = 0;
         await getList();
       }
+      getList();
     }
+    getList();
   });
+  getList();
 }
 
 /** 提交按钮 */
@@ -977,7 +980,9 @@ const submitForm2 = () => {
       userSelectCount3.value = 0;
       await getList();
     }
+    getList();
   });
+  getList();
 }
 
 
@@ -1076,8 +1081,19 @@ const shouldShowButton = (row?: OrderVO) => {
   return row.orderStatus === 1||row.orderStatus === 9;
 };
 const shouldShowButton2 = (row?: OrderVO) => {
+  if (!row) return false;
+
+  // 确保 reviewerId 和 userId 都是字符串
+  const reviewerId = row.reviewerId.toString();
+  const userIdStr = userId.value.toString();
+
   // 仅当订单状态为 "待审核"
-  return (row.orderStatus === 1||row.orderStatus === 9) && row.reviewerId.includes(userId.value.toString())&& row.reviewStatus ==='待审核'&& !['审核通过', '通过'].includes(row.reviewStatus);
+  return (
+    (row.orderStatus === 1 || row.orderStatus === 9) &&
+    reviewerId.includes(userIdStr) &&
+    (row.reviewStatus === '待审核' || row.reviewStatus.includes('不通过')) &&
+    !['审核通过'].includes(row.reviewStatus)
+  );
 };
 const shouldShowButton3 = (row?: OrderVO) => {
   // 仅当订单，未加急过

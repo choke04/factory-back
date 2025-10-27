@@ -189,6 +189,10 @@ const getList = async () => {
   purchaseRecordsList.value = res.rows;
   total.value = res.total;
   loading.value = false;
+
+  // 计算总页数
+  const totalPages = Math.ceil(total.value / queryParams.value.pageSize);
+  queryParams.value.pageNum = totalPages; // 设置为最后一页
 }
 
 /** 取消按钮 */
