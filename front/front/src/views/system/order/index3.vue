@@ -56,7 +56,10 @@
           <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
         </el-row>
       </template>
-      <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange">
+      <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange"
+                header-row-class-name="sticky-header"
+                :max-height="tableMaxHeight"
+                style="overflow: auto;">
         <el-table-column label="操作" align="center" width="50">
           <template #default="scope">
             <el-tooltip content="订单发货" placement="top">
@@ -200,6 +203,9 @@ import { ProductVO } from '@/api/system/product/types';
 import UserSelect from '@/components/UserSelect/index.vue';
 import { UserVO } from '@/api/system/user/types';
 import fileUpload2 from '@/components/FileUpload/index2.vue';
+//设置表格的最大高度
+import { ref, onMounted } from 'vue';
+const tableMaxHeight = ref('700px'); // 可以根据需要调整最大高度
 
 //经办人窗口
 const userSelectRef1 = ref<InstanceType<typeof UserSelect>>();

@@ -92,11 +92,17 @@
               导出
             </el-button>
           </el-col>
+          <el-col :span="1.5">
+            <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete()" v-hasPermi="['system:order:remove']">删除</el-button>
+          </el-col>
           <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
         </el-row>
       </template>
 
-      <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange">
+      <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange"
+                header-row-class-name="sticky-header"
+                :max-height="tableMaxHeight"
+                style="overflow: auto;">
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="操作" align="center" width="180">
           <template #default="scope">
@@ -122,12 +128,12 @@
             </el-tooltip>
           </template>
         </el-table-column>
-<!--        <el-table-column label="序号" width="50" type="index" align="center" >-->
-<!--          <template #default="scope">-->
-<!--            <span :class="getDeliveryTimeColor(scope.row)">{{ (queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1 }}</span>-->
-<!--          </template>-->
-<!--        </el-table-column>-->
-        <!-- <el-table-column label="订单ID" align="center" prop="orderId" v-if="true" /> -->
+        <el-table-column label="序号" width="50" type="index" align="center" >
+          <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">{{ (queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1 }}</span>
+          </template>
+        </el-table-column>
+<!--         <el-table-column label="订单ID" align="center" prop="orderId" v-if="true" /> -->
         <el-table-column label="合同编号" align="center" prop="contractNumber">
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
@@ -600,6 +606,11 @@ import { defineComponent } from 'vue';
 import PdfThumbnail from './PdfThumbnail.vue';
 import fileUpload2 from '@/components/FileUpload/index2.vue';
 
+//设置表格的最大高度
+import { ref, onMounted } from 'vue';
+const tableMaxHeight = ref('700px'); // 可以根据需要调整最大高度
+
+
 const defineComponent2 = defineComponent({
   components: {
     PdfThumbnail
@@ -779,8 +790,8 @@ const getList = async () => {
   loading.value = false;
 
   // 计算总页数
-  const totalPages = Math.ceil(total.value / queryParams.value.pageSize);
-  queryParams.value.pageNum = totalPages; // 设置为最后一页
+  // const totalPages = Math.ceil(total.value / queryParams.value.pageSize);
+  // queryParams.value.pageNum = totalPages; // 设置为最后一页
 }
 
 // /** 查询俊凯-订单详细 */
@@ -1194,6 +1205,12 @@ const getDeliveryTimeColor = (row?: OrderVO)=> {
 }
 .orange {
   color: orange;
+}
+.sticky-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: #fff; /* 可以根据需要调整背景颜色 */
 }
 </style>
 
