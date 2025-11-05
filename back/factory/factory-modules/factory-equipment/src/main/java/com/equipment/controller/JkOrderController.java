@@ -50,7 +50,7 @@ public class JkOrderController extends BaseController {
     /**
      * 查询俊凯-订单列表
      */
-    @SaCheckPermission("system:order:list")
+//    @SaCheckPermission("system:order:list")
     @GetMapping("/list")
     public TableDataInfo<JkOrderVo> list(JkOrderBo bo, PageQuery pageQuery) {
         return jkOrderService.queryPageList(bo, pageQuery);
@@ -79,7 +79,7 @@ public class JkOrderController extends BaseController {
     /**
      * 获取导入模板
      */
-    @SaCheckPermission("system:order:export2")
+//    @SaCheckPermission("system:order:export2")
     @PostMapping("/importTemplate")
     public void importTemplate(HttpServletResponse response) {
         ExcelUtil.exportExcel(new ArrayList<>(), "订单数据", JkOrderImportVo.class, response);
@@ -91,7 +91,7 @@ public class JkOrderController extends BaseController {
      *
      * @param file          导入文件
      */
-    @SaCheckPermission("system:order:export2")
+//    @SaCheckPermission("system:order:export2")
     @PostMapping(value = "/importData", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public R<Void> importData(@RequestPart("file") MultipartFile file ) throws Exception {
         List<JkOrderImportVo> result = ExcelUtil.importExcel(file.getInputStream(), JkOrderImportVo.class);
@@ -137,7 +137,7 @@ public class JkOrderController extends BaseController {
      *
      * @param orderId 主键
      */
-    @SaCheckPermission("system:order:query")
+//    @SaCheckPermission("system:order:query")
     @GetMapping("/{orderId}")
     public R<JkOrderVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long orderId) {
@@ -147,7 +147,7 @@ public class JkOrderController extends BaseController {
     /**
      * 查询当前用户所参与的订单信息
      */
-    @SaCheckPermission("system:order:myOrder")
+//    @SaCheckPermission("system:order:myOrder")
     @GetMapping("/myOrder")
     public TableDataInfo<JkOrderVo> myOrder(PageQuery pageQuery) {
         Long userId = LoginHelper.getUserId();
@@ -160,7 +160,7 @@ public class JkOrderController extends BaseController {
     /**
      * 新增俊凯-订单
      */
-    @SaCheckPermission("system:order:add")
+//    @SaCheckPermission("system:order:add")
     @Log(title = "俊凯-订单", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -203,7 +203,7 @@ public class JkOrderController extends BaseController {
      *
      * @param orderIds 主键串
      */
-    @SaCheckPermission("system:order:remove")
+//    @SaCheckPermission("system:order:remove")
     @Log(title = "俊凯-订单", businessType = BusinessType.DELETE)
     @DeleteMapping("/{orderIds}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

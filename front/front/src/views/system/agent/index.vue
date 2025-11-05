@@ -111,7 +111,6 @@ const getInfo = () => {
 };
 
 onMounted(() => {
-  console.log("wojinlailo")
   nextTick(() => {
     routeParams.value = reactive(proxy.$route.query);
     approvalForm.applicantId = routeParams.value.id || '';

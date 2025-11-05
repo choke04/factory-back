@@ -39,7 +39,7 @@ public class JkProductWarehouseController extends BaseController {
     /**
      * 查询产品仓库列表
      */
-    @SaCheckPermission("system:productWarehouse:list")
+//    @SaCheckPermission("system:productWarehouse:list")
     @GetMapping("/list")
     public TableDataInfo<JkProductWarehouseVo> list(JkProductWarehouseBo bo, PageQuery pageQuery) {
         return jkProductWarehouseService.queryPageList(bo, pageQuery);
@@ -48,7 +48,7 @@ public class JkProductWarehouseController extends BaseController {
     /**
      * 导出产品仓库列表
      */
-    @SaCheckPermission("system:productWarehouse:export")
+//    @SaCheckPermission("system:productWarehouse:export")
     @Log(title = "产品仓库", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(JkProductWarehouseBo bo, HttpServletResponse response) {
@@ -61,7 +61,7 @@ public class JkProductWarehouseController extends BaseController {
      *
      * @param productId 主键
      */
-    @SaCheckPermission("system:productWarehouse:query")
+//    @SaCheckPermission("system:productWarehouse:query")
     @GetMapping("/{productId}")
     public R<JkProductWarehouseVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long productId) {
@@ -71,7 +71,7 @@ public class JkProductWarehouseController extends BaseController {
     /**
      * 新增产品仓库
      */
-    @SaCheckPermission("system:productWarehouse:add")
+//    @SaCheckPermission("system:productWarehouse:add")
     @Log(title = "产品仓库", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -82,7 +82,7 @@ public class JkProductWarehouseController extends BaseController {
     /**
      * 修改产品仓库
      */
-    @SaCheckPermission("system:productWarehouse:edit")
+//    @SaCheckPermission("system:productWarehouse:edit")
     @Log(title = "产品仓库", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -95,7 +95,7 @@ public class JkProductWarehouseController extends BaseController {
      *
      * @param productIds 主键串
      */
-    @SaCheckPermission("system:productWarehouse:remove")
+//    @SaCheckPermission("system:productWarehouse:remove")
     @Log(title = "产品仓库", businessType = BusinessType.DELETE)
     @DeleteMapping("/{productIds}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

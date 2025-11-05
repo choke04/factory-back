@@ -46,7 +46,7 @@ public class JkProductSchemeController extends BaseController {
     /**
      * 查询产品生产流程列表
      */
-    @SaCheckPermission("system:productScheme:list")
+//    @SaCheckPermission("system:productScheme:list")
     @GetMapping("/list")
     public TableDataInfo<JkProductSchemeVo> list(JkProductSchemeBo bo, PageQuery pageQuery) {
         return jkProductSchemeService.queryPageList(bo, pageQuery);
@@ -55,7 +55,7 @@ public class JkProductSchemeController extends BaseController {
     /**
      * 导出产品生产流程列表
      */
-    @SaCheckPermission("system:productScheme:export")
+//    @SaCheckPermission("system:productScheme:export")
     @Log(title = "产品生产流程", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(JkProductSchemeBo bo, HttpServletResponse response) {
@@ -66,7 +66,7 @@ public class JkProductSchemeController extends BaseController {
     /**
      * 获取导入模板
      */
-    @SaCheckPermission("system:productScheme:export")
+//    @SaCheckPermission("system:productScheme:export")
     @PostMapping("/importTemplate")
     public void importTemplate(HttpServletResponse response) {
         ExcelUtil.exportExcel(new ArrayList<>(), "生产流程", JkProductSchemeVo.class, response);
@@ -77,7 +77,7 @@ public class JkProductSchemeController extends BaseController {
      *
      * @param file 导入文件
      */
-    @SaCheckPermission("system:productScheme:export")
+//    @SaCheckPermission("system:productScheme:export")
     @PostMapping(value = "/importData", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public R<Void> importData(@RequestPart("file") MultipartFile file) throws Exception {
         List<JkProductSchemeImportVo> result = ExcelUtil.importExcel(file.getInputStream(), JkProductSchemeImportVo.class);
@@ -104,7 +104,7 @@ public class JkProductSchemeController extends BaseController {
      *
      * @param schemeId 主键
      */
-    @SaCheckPermission("system:productScheme:query")
+//    @SaCheckPermission("system:productScheme:query")
     @GetMapping("/{schemeId}")
     public R<JkProductSchemeVo> getInfo(@NotNull(message = "主键不能为空")
                                         @PathVariable Long schemeId) {
@@ -114,7 +114,7 @@ public class JkProductSchemeController extends BaseController {
     /**
      * 新增产品生产流程
      */
-    @SaCheckPermission("system:productScheme:add")
+//    @SaCheckPermission("system:productScheme:add")
     @Log(title = "产品生产流程", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -125,7 +125,7 @@ public class JkProductSchemeController extends BaseController {
     /**
      * 修改产品生产流程
      */
-    @SaCheckPermission("system:productScheme:edit")
+//    @SaCheckPermission("system:productScheme:edit")
     @Log(title = "产品生产流程", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -138,7 +138,7 @@ public class JkProductSchemeController extends BaseController {
      *
      * @param schemeIds 主键串
      */
-    @SaCheckPermission("system:productScheme:remove")
+//    @SaCheckPermission("system:productScheme:remove")
     @Log(title = "产品生产流程", businessType = BusinessType.DELETE)
     @DeleteMapping("/{schemeIds}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

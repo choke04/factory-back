@@ -34,7 +34,7 @@ public class JkMaterialTypeController extends BaseController {
     /**
      * 查询物料类型列表
      */
-    @SaCheckPermission("system:material:list")
+//    @SaCheckPermission("system:material:list")
     @GetMapping("/list")
     public TableDataInfo<JkMaterialTypeVo> list(JkMaterialTypeBo materialType, PageQuery pageQuery) {
         return materialTypeService.selectPageMaterialTypeList(materialType, pageQuery);
@@ -44,7 +44,7 @@ public class JkMaterialTypeController extends BaseController {
      * 导出物料类型列表
      */
     @Log(title = "物料类型", businessType = BusinessType.EXPORT)
-    @SaCheckPermission("system:material:export")
+//    @SaCheckPermission("system:material:export")
     @PostMapping("/export")
     public void export(JkMaterialTypeBo materialType, HttpServletResponse response) {
         List<JkMaterialTypeVo> list = materialTypeService.selectMaterialTypeList(materialType);
@@ -56,7 +56,7 @@ public class JkMaterialTypeController extends BaseController {
      *
      * @param materialId 物料ID
      */
-    @SaCheckPermission("system:material:query")
+//    @SaCheckPermission("system:material:query")
     @GetMapping(value = "/{materialId}")
     public R<JkMaterialTypeVo> getInfo(@PathVariable Long materialId) {
         return R.ok(materialTypeService.selectMaterialTypeById(materialId));
@@ -65,7 +65,7 @@ public class JkMaterialTypeController extends BaseController {
     /**
      * 新增物料类型
      */
-    @SaCheckPermission("system:material:add")
+//    @SaCheckPermission("system:material:add")
     @Log(title = "物料类型", businessType = BusinessType.INSERT)
     @PostMapping
     public R<Void> add(@Validated @RequestBody JkMaterialTypeBo material) {
@@ -79,7 +79,7 @@ public class JkMaterialTypeController extends BaseController {
     /**
      * 修改物料类型
      */
-    @SaCheckPermission("system:material:edit")
+//    @SaCheckPermission("system:material:edit")
     @Log(title = "物料类型", businessType = BusinessType.UPDATE)
     @PutMapping
     public R<Void> edit(@Validated @RequestBody JkMaterialTypeBo material) {
@@ -95,7 +95,7 @@ public class JkMaterialTypeController extends BaseController {
      *
      * @param materialIds 物料ID串
      */
-    @SaCheckPermission("system:material:remove")
+//    @SaCheckPermission("system:material:remove")
     @Log(title = "物料类型", businessType = BusinessType.DELETE)
     @DeleteMapping("/{materialIds}")
     public R<Void> remove(@PathVariable Long[] materialIds) {
@@ -106,7 +106,7 @@ public class JkMaterialTypeController extends BaseController {
     /**
      * 刷新物料缓存
      */
-    @SaCheckPermission("system:material:remove")
+//    @SaCheckPermission("system:material:remove")
     @Log(title = "物料类型", businessType = BusinessType.CLEAN)
     @DeleteMapping("/refreshCache")
     public R<Void> refreshCache() {

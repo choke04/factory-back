@@ -39,7 +39,7 @@ public class JkPurchaseRecordsController extends BaseController {
     /**
      * 查询采购记录列表
      */
-    @SaCheckPermission("system:purchaseRecords:list")
+//    @SaCheckPermission("system:purchaseRecords:list")
     @GetMapping("/list")
     public TableDataInfo<JkPurchaseRecordsVo> list(JkPurchaseRecordsBo bo, PageQuery pageQuery) {
         return jkPurchaseRecordsService.queryPageList(bo, pageQuery);
@@ -48,7 +48,7 @@ public class JkPurchaseRecordsController extends BaseController {
     /**
      * 导出采购记录列表
      */
-    @SaCheckPermission("system:purchaseRecords:export")
+//    @SaCheckPermission("system:purchaseRecords:export")
     @Log(title = "采购记录", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(JkPurchaseRecordsBo bo, HttpServletResponse response) {
@@ -61,7 +61,7 @@ public class JkPurchaseRecordsController extends BaseController {
      *
      * @param purchaseRecordsId 主键
      */
-    @SaCheckPermission("system:purchaseRecords:query")
+//    @SaCheckPermission("system:purchaseRecords:query")
     @GetMapping("/{purchaseRecordsId}")
     public R<JkPurchaseRecordsVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long purchaseRecordsId) {
@@ -71,7 +71,7 @@ public class JkPurchaseRecordsController extends BaseController {
     /**
      * 新增采购记录
      */
-    @SaCheckPermission("system:purchaseRecords:add")
+//    @SaCheckPermission("system:purchaseRecords:add")
     @Log(title = "采购记录", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -82,7 +82,7 @@ public class JkPurchaseRecordsController extends BaseController {
     /**
      * 修改采购记录
      */
-    @SaCheckPermission("system:purchaseRecords:edit")
+//    @SaCheckPermission("system:purchaseRecords:edit")
     @Log(title = "采购记录", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -95,7 +95,7 @@ public class JkPurchaseRecordsController extends BaseController {
      *
      * @param purchaseRecordsIds 主键串
      */
-    @SaCheckPermission("system:purchaseRecords:remove")
+//    @SaCheckPermission("system:purchaseRecords:remove")
     @Log(title = "采购记录", businessType = BusinessType.DELETE)
     @DeleteMapping("/{purchaseRecordsIds}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

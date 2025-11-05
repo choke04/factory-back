@@ -45,7 +45,7 @@ public class JkCompanyController extends BaseController {
     /**
      * 查询成品采购公司列表
      */
-    @SaCheckPermission("system:company:list")
+//    @SaCheckPermission("system:company:list")
     @GetMapping("/list")
     public TableDataInfo<JkCompanyVo> list(JkCompanyBo bo, PageQuery pageQuery) {
         return jkCompanyService.queryPageList(bo, pageQuery);
@@ -54,7 +54,7 @@ public class JkCompanyController extends BaseController {
     /**
      * 导出成品采购公司列表
      */
-    @SaCheckPermission("system:company:export")
+//    @SaCheckPermission("system:company:export")
     @Log(title = "成品采购公司", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(JkCompanyBo bo, HttpServletResponse response) {
@@ -65,7 +65,7 @@ public class JkCompanyController extends BaseController {
     /**
      * 获取导入模板
      */
-    @SaCheckPermission("system:company:export2")
+//    @SaCheckPermission("system:company:export2")
     @PostMapping("/importTemplate")
     public void importTemplate(HttpServletResponse response) {
         ExcelUtil.exportExcel(new ArrayList<>(), "报价数据", JkCompanyVo.class, response);
@@ -76,7 +76,7 @@ public class JkCompanyController extends BaseController {
      *
      * @param file          导入文件
      */
-    @SaCheckPermission("system:company:export2")
+//    @SaCheckPermission("system:company:export2")
     @PostMapping(value = "/importData", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public R<Void> importData(@RequestPart("file") MultipartFile file ) throws Exception {
         List<JkCompanyVo> result = ExcelUtil.importExcel(file.getInputStream(), JkCompanyVo.class);
@@ -100,7 +100,7 @@ public class JkCompanyController extends BaseController {
      *
      * @param companyId 主键
      */
-    @SaCheckPermission("system:company:query")
+//    @SaCheckPermission("system:company:query")
     @GetMapping("/{companyId}")
     public R<JkCompanyVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long companyId) {
@@ -110,7 +110,7 @@ public class JkCompanyController extends BaseController {
     /**
      * 新增成品采购公司
      */
-    @SaCheckPermission("system:company:add")
+//    @SaCheckPermission("system:company:add")
     @Log(title = "成品采购公司", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -121,7 +121,7 @@ public class JkCompanyController extends BaseController {
     /**
      * 修改成品采购公司
      */
-    @SaCheckPermission("system:company:edit")
+//    @SaCheckPermission("system:company:edit")
     @Log(title = "成品采购公司", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -134,7 +134,7 @@ public class JkCompanyController extends BaseController {
      *
      * @param companyIds 主键串
      */
-    @SaCheckPermission("system:company:remove")
+//    @SaCheckPermission("system:company:remove")
     @Log(title = "成品采购公司", businessType = BusinessType.DELETE)
     @DeleteMapping("/{companyIds}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

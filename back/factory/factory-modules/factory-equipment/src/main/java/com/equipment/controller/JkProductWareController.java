@@ -39,7 +39,7 @@ public class JkProductWareController extends BaseController {
     /**
      * 查询生产待入库列表
      */
-    @SaCheckPermission("system:productWare:list")
+//    @SaCheckPermission("system:productWare:list")
     @GetMapping("/list")
     public TableDataInfo<JkProductWareVo> list(JkProductWareBo bo, PageQuery pageQuery) {
         return jkProductWareService.queryPageList(bo, pageQuery);
@@ -48,7 +48,7 @@ public class JkProductWareController extends BaseController {
     /**
      * 导出生产待入库列表
      */
-    @SaCheckPermission("system:productWare:export")
+//    @SaCheckPermission("system:productWare:export")
     @Log(title = "生产待入库", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(JkProductWareBo bo, HttpServletResponse response) {
@@ -61,7 +61,7 @@ public class JkProductWareController extends BaseController {
      *
      * @param productSchemeId 主键
      */
-    @SaCheckPermission("system:productWare:query")
+//    @SaCheckPermission("system:productWare:query")
     @GetMapping("/{productSchemeId}")
     public R<JkProductWareVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long productSchemeId) {
@@ -71,7 +71,7 @@ public class JkProductWareController extends BaseController {
     /**
      * 新增生产待入库
      */
-    @SaCheckPermission("system:productWare:add")
+//    @SaCheckPermission("system:productWare:add")
     @Log(title = "生产待入库", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -82,7 +82,7 @@ public class JkProductWareController extends BaseController {
     /**
      * 修改生产待入库
      */
-    @SaCheckPermission("system:productWare:edit")
+//    @SaCheckPermission("system:productWare:edit")
     @Log(title = "生产待入库", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -95,7 +95,7 @@ public class JkProductWareController extends BaseController {
      *
      * @param productSchemeIds 主键串
      */
-    @SaCheckPermission("system:productWare:remove")
+//    @SaCheckPermission("system:productWare:remove")
     @Log(title = "生产待入库", businessType = BusinessType.DELETE)
     @DeleteMapping("/{productSchemeIds}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

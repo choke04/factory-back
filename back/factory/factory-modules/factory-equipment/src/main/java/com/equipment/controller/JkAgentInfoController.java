@@ -51,7 +51,7 @@ public class JkAgentInfoController extends BaseController {
     /**
      * 查询生产审核数据列表
      */
-    @SaCheckPermission("system:agentInfo:list")
+//    @SaCheckPermission("system:agentInfo:list")
     @GetMapping("/list")
     public TableDataInfo<JkAgentInfoVo> list(JkAgentInfoBo bo, PageQuery pageQuery) {
         return jkAgentInfoService.queryPageList(bo, pageQuery);
@@ -60,7 +60,7 @@ public class JkAgentInfoController extends BaseController {
     /**
      * 导出生产审核数据列表
      */
-    @SaCheckPermission("system:agentInfo:export")
+//    @SaCheckPermission("system:agentInfo:export")
     @Log(title = "生产审核数据", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(JkAgentInfoBo bo, HttpServletResponse response) {
@@ -73,7 +73,7 @@ public class JkAgentInfoController extends BaseController {
      *
      * @param applicantId 主键
      */
-    @SaCheckPermission("system:agentInfo:query")
+//    @SaCheckPermission("system:agentInfo:query")
     @GetMapping("/{applicantId}")
     public R<JkAgentInfoVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long applicantId) {
@@ -83,7 +83,7 @@ public class JkAgentInfoController extends BaseController {
     /**
      * 新增生产审核数据
      */
-    @SaCheckPermission("system:agentInfo:add")
+//    @SaCheckPermission("system:agentInfo:add")
     @Log(title = "生产审核数据", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -103,7 +103,7 @@ public class JkAgentInfoController extends BaseController {
     /**
      * 修改生产审核数据
      */
-    @SaCheckPermission("system:agentInfo:edit")
+//    @SaCheckPermission("system:agentInfo:edit")
     @Log(title = "生产审核数据", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -116,7 +116,7 @@ public class JkAgentInfoController extends BaseController {
      *
      * @param applicantIds 主键串
      */
-    @SaCheckPermission("system:agentInfo:remove")
+//    @SaCheckPermission("system:agentInfo:remove")
     @Log(title = "生产审核数据", businessType = BusinessType.DELETE)
     @DeleteMapping("/{applicantIds}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")
@@ -127,7 +127,7 @@ public class JkAgentInfoController extends BaseController {
     /**
      * myDocument
      */
-    @SaCheckPermission("system:agentInfo:myDocument")
+//    @SaCheckPermission("system:agentInfo:myDocument")
     @GetMapping("/myDocument")
     public TableDataInfo<JkMyAgentInfoVo> myDocument(JkAgentInfoBo jkAgentInfoBo, PageQuery pageQuery) {
         return jkAgentInfoService.selectMyDocument(jkAgentInfoBo, pageQuery);
@@ -136,7 +136,7 @@ public class JkAgentInfoController extends BaseController {
     /**
      * myDocument
      */
-    @SaCheckPermission("system:agentInfo:myDocument")
+//    @SaCheckPermission("system:agentInfo:myDocument")
     @Log(title = "我发起的", businessType = BusinessType.EXPORT)
     @PostMapping("/document/export")
     public void myDocumentExport(JkAgentInfoBo jkAgentInfoBo, HttpServletResponse response) {
@@ -151,7 +151,7 @@ public class JkAgentInfoController extends BaseController {
     /**
      * 查询生产审核数据列表
      */
-    @SaCheckPermission("system:agentInfo:myAudit")
+//    @SaCheckPermission("system:agentInfo:myAudit")
     @GetMapping("/myAudit")
     public TableDataInfo<JkMyAgentInfoVo> auditList(JkAgentInfoBo bo, PageQuery pageQuery) {
         return jkAgentInfoService.selectMyAudit(bo, pageQuery);
@@ -159,7 +159,7 @@ public class JkAgentInfoController extends BaseController {
     /**
      * 查询生产审核数据列表
      */
-    @SaCheckPermission("system:agentInfo:allAudit")
+//    @SaCheckPermission("system:agentInfo:allAudit")
     @GetMapping("/allAudit")
     public TableDataInfo<JkMyAgentInfoVo> allAuditList(JkAgentInfoBo bo, PageQuery pageQuery) {
         return jkAgentInfoService.selectAllAudit(bo, pageQuery);
@@ -167,7 +167,7 @@ public class JkAgentInfoController extends BaseController {
     /**
      * myDocument
      */
-    @SaCheckPermission("system:agentInfo:myDocument")
+//    @SaCheckPermission("system:agentInfo:myDocument")
     @Log(title = "我的待办", businessType = BusinessType.EXPORT)
     @PostMapping("/allAudit/export")
     public void allAuditExport(JkAgentInfoBo jkAgentInfoBo, HttpServletResponse response) {
@@ -183,7 +183,7 @@ public class JkAgentInfoController extends BaseController {
     /**
      * myDocument
      */
-    @SaCheckPermission("system:agentInfo:myDocument")
+//    @SaCheckPermission("system:agentInfo:myDocument")
     @Log(title = "我的待办", businessType = BusinessType.EXPORT)
     @PostMapping("/audit/export")
     public void myAuditExport(JkAgentInfoBo jkAgentInfoBo, HttpServletResponse response) {

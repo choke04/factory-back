@@ -43,7 +43,7 @@ public class JkMaterialDataController extends BaseController {
     /**
      * 查询物料数据列表
      */
-    @SaCheckPermission("system:material:list")
+//    @SaCheckPermission("system:material:list")
     @GetMapping("/list")
     public TableDataInfo<JkMaterialDataVo> list(JkMaterialDataBo materialData, PageQuery pageQuery) {
         return materialDataService.selectPageMaterialDataList(materialData, pageQuery);
@@ -52,7 +52,7 @@ public class JkMaterialDataController extends BaseController {
     /**
      * 获取导入模板
      */
-    @SaCheckPermission("system:material:export")
+//    @SaCheckPermission("system:material:export")
     @PostMapping("/importTemplate")
     public void importTemplate(HttpServletResponse response) {
         ExcelUtil.exportExcel(new ArrayList<>(), "物料工价", JkMaterialDataImportVo.class, response);
@@ -62,7 +62,7 @@ public class JkMaterialDataController extends BaseController {
      *
      * @param file          导入文件
      */
-    @SaCheckPermission("system:material:export")
+//    @SaCheckPermission("system:material:export")
     @PostMapping(value = "/importData", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public R<Void> importData(@RequestPart("file") MultipartFile file ) throws Exception {
         List<JkMaterialDataImportVo> result = ExcelUtil.importExcel(file.getInputStream(), JkMaterialDataImportVo.class);
@@ -86,7 +86,7 @@ public class JkMaterialDataController extends BaseController {
      * 导出物料数据列表
      */
     @Log(title = "物料数据", businessType = BusinessType.EXPORT)
-    @SaCheckPermission("system:material:export")
+//    @SaCheckPermission("system:material:export")
     @PostMapping("/export")
     public void export(JkMaterialDataBo materialData, HttpServletResponse response) {
         List<JkMaterialDataVo> list = materialDataService.selectMaterialDataList(materialData);
@@ -98,7 +98,7 @@ public class JkMaterialDataController extends BaseController {
      *
      * @param materialCode 物料code
      */
-    @SaCheckPermission("system:material:query")
+//    @SaCheckPermission("system:material:query")
     @GetMapping(value = "/{materialCode}")
     public R<JkMaterialDataVo> getInfo(@PathVariable Long materialCode) {
         return R.ok(materialDataService.selectMaterialDataById(materialCode));
@@ -121,7 +121,7 @@ public class JkMaterialDataController extends BaseController {
     /**
      * 新增物料类型
      */
-    @SaCheckPermission("system:material:add")
+//    @SaCheckPermission("system:material:add")
     @Log(title = "物料数据", businessType = BusinessType.INSERT)
     @PostMapping
     public R<Void> add(@Validated @RequestBody JkMaterialDataBo material) {
@@ -135,7 +135,7 @@ public class JkMaterialDataController extends BaseController {
     /**
      * 修改保存物料类型
      */
-    @SaCheckPermission("system:material:edit")
+//    @SaCheckPermission("system:material:edit")
     @Log(title = "物料数据", businessType = BusinessType.UPDATE)
     @PutMapping
     public R<Void> edit(@Validated @RequestBody JkMaterialDataBo material) {
@@ -151,7 +151,7 @@ public class JkMaterialDataController extends BaseController {
      *
      * @param materialCodes 物料code串
      */
-    @SaCheckPermission("system:material:remove")
+//    @SaCheckPermission("system:material:remove")
     @Log(title = "物料类型", businessType = BusinessType.DELETE)
     @DeleteMapping("/{materialCodes}")
     public R<Void> remove(@PathVariable Long[] materialCodes) {

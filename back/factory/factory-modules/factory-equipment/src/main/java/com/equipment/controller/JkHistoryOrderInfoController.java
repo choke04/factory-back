@@ -41,7 +41,7 @@ public class JkHistoryOrderInfoController extends BaseController {
     /**
      * 查询订单历史记录列表
      */
-    @SaCheckPermission("system:historyOrderInfo:list")
+//    @SaCheckPermission("system:historyOrderInfo:list")
     @GetMapping("/list")
     public TableDataInfo<JkHistoryOrderInfoVo> list(JkHistoryOrderInfoBo bo, PageQuery pageQuery) {
         return jkHistoryOrderInfoService.queryPageList(bo, pageQuery);
@@ -50,7 +50,7 @@ public class JkHistoryOrderInfoController extends BaseController {
     /**
      * 查询当前登录用户的生产流程
      */
-    @SaCheckPermission("system:historyOrderInfo:myScheme")
+//    @SaCheckPermission("system:historyOrderInfo:myScheme")
     @GetMapping("/myScheme")
     public TableDataInfo<JkMyHistorySchemeInfoVo> queryMyScheme(JkHistoryOrderInfoBo bo, PageQuery pageQuery) {
         Long userId = LoginHelper.getUserId();
@@ -66,7 +66,7 @@ public class JkHistoryOrderInfoController extends BaseController {
     /**
      * 导出订单历史记录列表
      */
-    @SaCheckPermission("system:historyOrderInfo:export")
+//    @SaCheckPermission("system:historyOrderInfo:export")
     @Log(title = "订单历史记录", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(JkHistoryOrderInfoBo bo, HttpServletResponse response) {
@@ -79,7 +79,7 @@ public class JkHistoryOrderInfoController extends BaseController {
      *
      * @param historyId 主键
      */
-    @SaCheckPermission("system:historyOrderInfo:query")
+//    @SaCheckPermission("system:historyOrderInfo:query")
     @GetMapping("/{historyId}")
     public R<JkHistoryOrderInfoVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long historyId) {
@@ -89,7 +89,7 @@ public class JkHistoryOrderInfoController extends BaseController {
     /**
      * 新增订单历史记录
      */
-    @SaCheckPermission("system:historyOrderInfo:add")
+//    @SaCheckPermission("system:historyOrderInfo:add")
     @Log(title = "订单历史记录", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -100,7 +100,7 @@ public class JkHistoryOrderInfoController extends BaseController {
     /**
      * 修改订单历史记录
      */
-    @SaCheckPermission("system:historyOrderInfo:edit")
+//    @SaCheckPermission("system:historyOrderInfo:edit")
     @Log(title = "订单历史记录", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -113,7 +113,7 @@ public class JkHistoryOrderInfoController extends BaseController {
      *
      * @param historyIds 主键串
      */
-    @SaCheckPermission("system:historyOrderInfo:remove")
+//    @SaCheckPermission("system:historyOrderInfo:remove")
     @Log(title = "订单历史记录", businessType = BusinessType.DELETE)
     @DeleteMapping("/{historyIds}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

@@ -39,7 +39,7 @@ public class JkWarehouseController extends BaseController {
     /**
      * 查询材料仓库列表
      */
-    @SaCheckPermission("system:warehouse:list")
+//    @SaCheckPermission("system:warehouse:list")
     @GetMapping("/list")
     public TableDataInfo<JkWarehouseVo> list(JkWarehouseBo bo, PageQuery pageQuery) {
         return jkWarehouseService.queryPageList(bo, pageQuery);
@@ -48,7 +48,7 @@ public class JkWarehouseController extends BaseController {
     /**
      * 导出材料仓库列表
      */
-    @SaCheckPermission("system:warehouse:export")
+//    @SaCheckPermission("system:warehouse:export")
     @Log(title = "材料仓库", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(JkWarehouseBo bo, HttpServletResponse response) {
@@ -61,7 +61,7 @@ public class JkWarehouseController extends BaseController {
      *
      * @param materialId 主键
      */
-    @SaCheckPermission("system:warehouse:query")
+//    @SaCheckPermission("system:warehouse:query")
     @GetMapping("/{materialId}")
     public R<JkWarehouseVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long materialId) {
@@ -71,7 +71,7 @@ public class JkWarehouseController extends BaseController {
     /**
      * 新增材料仓库
      */
-    @SaCheckPermission("system:warehouse:add")
+//    @SaCheckPermission("system:warehouse:add")
     @Log(title = "材料仓库", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -82,7 +82,7 @@ public class JkWarehouseController extends BaseController {
     /**
      * 修改材料仓库
      */
-    @SaCheckPermission("system:warehouse:edit")
+//    @SaCheckPermission("system:warehouse:edit")
     @Log(title = "材料仓库", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -95,7 +95,7 @@ public class JkWarehouseController extends BaseController {
      *
      * @param materialIds 主键串
      */
-    @SaCheckPermission("system:warehouse:remove")
+//    @SaCheckPermission("system:warehouse:remove")
     @Log(title = "材料仓库", businessType = BusinessType.DELETE)
     @DeleteMapping("/{materialIds}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

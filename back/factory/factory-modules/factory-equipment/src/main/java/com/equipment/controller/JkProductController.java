@@ -39,7 +39,7 @@ public class JkProductController extends BaseController {
     /**
      * 查询产品标识列表
      */
-    @SaCheckPermission("system:product:list")
+//    @SaCheckPermission("system:product:list")
     @GetMapping("/list")
     public TableDataInfo<JkProductVo> list(JkProductBo bo, PageQuery pageQuery) {
         return jkProductService.queryPageList(bo, pageQuery);
@@ -48,7 +48,7 @@ public class JkProductController extends BaseController {
     /**
      * 导出产品标识列表
      */
-    @SaCheckPermission("system:product:export")
+//    @SaCheckPermission("system:product:export")
     @Log(title = "产品标识", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(JkProductBo bo, HttpServletResponse response) {
@@ -61,7 +61,7 @@ public class JkProductController extends BaseController {
      *
      * @param productId 主键
      */
-    @SaCheckPermission("system:product:query")
+//    @SaCheckPermission("system:product:query")
     @GetMapping("/{productId}")
     public R<JkProductVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long productId) {
@@ -71,7 +71,7 @@ public class JkProductController extends BaseController {
     /**
      * 新增产品标识
      */
-    @SaCheckPermission("system:product:add")
+//    @SaCheckPermission("system:product:add")
     @Log(title = "产品标识", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -82,7 +82,7 @@ public class JkProductController extends BaseController {
     /**
      * 修改产品标识
      */
-    @SaCheckPermission("system:product:edit")
+//    @SaCheckPermission("system:product:edit")
     @Log(title = "产品标识", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -95,7 +95,7 @@ public class JkProductController extends BaseController {
      *
      * @param productIds 主键串
      */
-    @SaCheckPermission("system:product:remove")
+//    @SaCheckPermission("system:product:remove")
     @Log(title = "产品标识", businessType = BusinessType.DELETE)
     @DeleteMapping("/{productIds}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")
