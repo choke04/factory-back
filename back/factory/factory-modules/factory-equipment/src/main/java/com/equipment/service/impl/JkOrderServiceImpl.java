@@ -119,6 +119,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
         //是否排序
         if(orderAsc){
 //            lqw.orderByAsc(JkOrder::getOrderId);
+            lqw.orderByDesc(JkOrder::getReviewStatus);
             lqw.orderByAsc(JkOrder::getOrderStatus);
             lqw.orderByDesc(JkOrder::getDeliveryTime);
             lqw.orderByDesc(JkOrder::getFlagTime);

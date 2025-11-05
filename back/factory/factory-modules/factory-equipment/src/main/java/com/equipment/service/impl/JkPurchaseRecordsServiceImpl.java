@@ -84,6 +84,7 @@ public class JkPurchaseRecordsServiceImpl implements IJkPurchaseRecordsService {
         lqw.orderByDesc(JkPurchaseRecords::getCreateTime);
         lqw.orderByAsc(JkPurchaseRecords::getUpdateTime);
         lqw.eq(StringUtils.isNotBlank(bo.getContractNumber()), JkPurchaseRecords::getContractNumber, bo.getContractNumber());
+        lqw.eq(StringUtils.isNotBlank(bo.getEncode()), JkPurchaseRecords::getEncode, bo.getEncode());
         lqw.eq(StringUtils.isNotBlank(bo.getFlag()), JkPurchaseRecords::getFlag, bo.getFlag());
         lqw.like(StringUtils.isNotBlank(bo.getProductName()), JkPurchaseRecords::getProductName, bo.getProductName());
         lqw.like(StringUtils.isNotBlank(bo.getCompanyName()), JkPurchaseRecords::getCompanyName, bo.getCompanyName());
