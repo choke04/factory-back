@@ -106,7 +106,7 @@ public class JkOrderController extends BaseController {
                 bo.setOrderType(1L);
             }
             bo.setRemark(vo.getRemark());
-            bo.setOrderStatus(1L);
+            bo.setOrderStatus(null);
             bo.setContractAmount(vo.getContractAmount());
             bo.setDeliveryTime(vo.getDeliveryTime());
             bo.setEncode(vo.getEncode());

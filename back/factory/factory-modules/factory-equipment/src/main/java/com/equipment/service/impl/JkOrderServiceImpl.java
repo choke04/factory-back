@@ -148,6 +148,10 @@ public class JkOrderServiceImpl implements IJkOrderService {
 
         if(params.get("flag") != null ){
             switch (params.get("flag").toString()) {
+                //查询未审核/审核不通过的订单
+                case "0":
+                    lqw.apply(" (order_status is null or order_status='9')");
+                    break;
                 //查询发货数量小于订单数量的订单
                 case "1":
                     lqw.apply(" quantity > shipments_number and order_status in ('5','7','8','11') ");
@@ -157,7 +161,18 @@ public class JkOrderServiceImpl implements IJkOrderService {
                     lqw.apply(" quantity > pay_number and order_status in ('7','8','11')" );
                     break;
                 case "3":
-                    lqw.apply(" order_status in ('2','3','10','12')");
+                    lqw.apply(" order_status in ('2','10','12')");
+                    break;
+                //查询待审核的订单
+                case "4":
+                    lqw.apply(" order_status='1'");
+                    break;
+                //查询待发起采购的订单
+                case "5":
+                    lqw.apply(" order_status='3'");
+                    break;
+                case "6":
+                    lqw.apply(" order_status in ('13','14','4')");
                     break;
             }
         }
