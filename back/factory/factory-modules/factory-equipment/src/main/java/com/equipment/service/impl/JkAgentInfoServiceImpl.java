@@ -38,7 +38,6 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * 生产审核数据Service业务层处理
@@ -189,12 +188,12 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
                     /*
                     判断是否属于检验环节
                      */
-                    if (jkHistoryOrderInfoVo.getSchemeName().matches("检验")) {
+                    /*if (jkHistoryOrderInfoVo.getSchemeName().matches("检验")) {
                         if (jkOrderVo != null) {
                             jkOrderBo.setFinishedProductFile(bo.getPdfOssId().toString());
                             jkOrderBo.setFinishedProductUrl(ossService.getById(bo.getPdfOssId()).getUrl());
                         }
-                    }
+                    }*/
                     //根据jkAgentInfo中的historySchemeId查询当前流程是否属于打包流程
                     //判断是否为最后一流程即打包审核是则还需执行入库操作
                     if (jkHistoryOrderInfoVo.getSchemeName().matches("打包")) {
