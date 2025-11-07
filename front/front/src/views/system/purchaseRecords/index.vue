@@ -66,7 +66,7 @@
           </template>
         </el-table-column>
         <el-table-column label="合同编号" align="center" prop="contractNumber" />
-        <el-table-column label="物料号" align="center" prop="encode" />
+        <el-table-column label="物料号" align="center" prop="encode"  width="110"/>
         <el-table-column label="商品名称" align="center" prop="productName" />
         <el-table-column label="采购公司" align="center" prop="companyName" />
         <el-table-column label="数量" align="center" prop="quantity" />

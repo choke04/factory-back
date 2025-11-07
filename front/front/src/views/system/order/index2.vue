@@ -110,7 +110,7 @@
         </el-table-column>
         <el-table-column label="合同编号" align="center" prop="contractNumber" />
         <el-table-column label="行号" align="center" prop="line" />
-        <el-table-column label="物料号" align="center" prop="encode" />
+        <el-table-column label="物料号" align="center" prop="encode"  width="110"/>
         <el-table-column label="商品名称" align="center" prop="productName" />
         <el-table-column label="数量" align="center" prop="quantity" />
         <el-table-column label="单价" align="center" prop="contractAmount" width="100" />
@@ -121,7 +121,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="材质" align="center" prop="rawMaterials" width="140" />
+        <el-table-column label="材质" align="center" prop="rawMaterials" width="140" show-overflow-tooltip/>
         <el-table-column label="原料合格证" align="center" prop="rawMaterialsUrl" width="100">
           <template #default="scope">
             <fileUpload2 v-model="scope.row.rawMaterialsFile" />

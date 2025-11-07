@@ -77,7 +77,6 @@
       <span><a href="http://beian.miit.gov.cn/" target="_blank">苏ICP备2023025556号-1&nbsp;&nbsp;&nbsp;&nbsp;</a></span>
       <span><img src="/batb.png" width="15"/><a href="https://beian.mps.gov.cn/#/query/webSearch?code=32131102000925" rel="noreferrer" target="_blank">&nbsp;&nbsp;苏公网安备32131102000925号</a></span>
     </div>
-<!--    <img v-else src="/logo2.png" alt="Default Thumbnail" class="thumbnail" />-->
   </div>
 </template>
 

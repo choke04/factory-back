@@ -24,7 +24,7 @@
             <span>{{ parseTime(scope.row.deliveryTime, '{y}-{m}-{d}') }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="材质" align="center" prop="rawMaterials"/>
+        <el-table-column label="材质" align="center" prop="rawMaterials" width="140" show-overflow-tooltip/>
         <el-table-column label="附件" align="center" prop="attachmentUrl" width="100">
           <template #default="scope">
             <image-preview :src="scope.row.attachmentUrl" :width="50" :height="50"/>

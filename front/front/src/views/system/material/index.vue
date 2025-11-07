@@ -54,7 +54,7 @@
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column v-if="false" label="物料编号" align="center" prop="materialId" />
         <el-table-column label="物料名称" align="center" prop="materialName" :show-overflow-tooltip="true" />
-        <el-table-column label="物料号" align="center" :show-overflow-tooltip="true">
+        <el-table-column label="物料号" align="center"  width="110" :show-overflow-tooltip="true">
           <template #default="scope">
             <router-link :to="'/system/material-data/index/' + scope.row.materialId" class="link-type">
               <span>{{ scope.row.materialType }}</span>

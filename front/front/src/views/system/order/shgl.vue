@@ -38,11 +38,6 @@
                 :default-time="[new Date(2000, 1, 1, 0, 0, 0), new Date(2000, 1, 1, 23, 59, 59)]"
               />
             </el-form-item>
-            <el-form-item label="订单状态" prop="orderStatus">
-              <el-select v-model="queryParams.orderStatus" placeholder="请选择订单状态" clearable>
-                <el-option v-for="dict in order_status" :key="dict.value" :label="dict.label" :value="dict.value"/>
-              </el-select>
-            </el-form-item>
             <el-form-item label="订单类型" prop="orderType">
               <el-select v-model="queryParams.orderType" placeholder="请选择订单类型" clearable>
                 <el-option v-for="dict in order_type" :key="dict.value" :label="dict.label" :value="dict.value"/>
@@ -73,8 +68,7 @@
                 header-row-class-name="sticky-header"
                 :max-height="tableMaxHeight"
                 style="overflow: auto;">
-        <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="操作" align="center" width="180">
+        <el-table-column label="操作" align="center" width="50">
           <template #default="scope">
 
             <el-tooltip content="审核" placement="top">
@@ -168,7 +162,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="材质" align="center" prop="rawMaterials" width="140">
+        <el-table-column label="材质" align="center" prop="rawMaterials" width="140" show-overflow-tooltip>
         <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
               {{ (scope.row.rawMaterials) }}
@@ -759,10 +753,10 @@ const shouldShowButton2 = (row?: OrderVO) => {
 
   // 仅当订单状态为 "待审核"
   return (
-    (row.orderStatus === 1 || row.orderStatus === 9) &&
-    reviewerId.includes(userIdStr) &&
+    ((row.orderStatus === 1 || row.orderStatus === 9)  ||
     (row.reviewStatus === '待审核' || row.reviewStatus.includes('不通过')) &&
-    !['审核通过'].includes(row.reviewStatus)
+    !['审核通过'].includes(row.reviewStatus) )
+    && reviewerId.includes(userIdStr)
   );
 };
 

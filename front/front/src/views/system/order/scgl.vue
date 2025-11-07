@@ -73,8 +73,8 @@
                 header-row-class-name="sticky-header"
                 :max-height="tableMaxHeight"
                 style="overflow: auto;">
-        <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="操作" align="center" width="180">
+<!--        <el-table-column type="selection" width="55" align="center" />-->
+        <el-table-column label="操作" align="center" width="50">
           <template #default="scope">
             <el-tooltip content="生产详情" placement="top">
               <el-button link v-if="shouldShowButton4(scope.row)" type="primary" icon="View" @click="handleView(scope.row)"
@@ -166,7 +166,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="材质" align="center" prop="rawMaterials" width="140">
+        <el-table-column label="材质" align="center" prop="rawMaterials" width="140" show-overflow-tooltip>
         <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
               {{ (scope.row.rawMaterials) }}

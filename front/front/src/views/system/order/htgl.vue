@@ -206,7 +206,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="材质" align="center" prop="rawMaterials" width="140">
+        <el-table-column label="材质" align="center" prop="rawMaterials" width="140" show-overflow-tooltip>
         <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
               {{ (scope.row.rawMaterials) }}
