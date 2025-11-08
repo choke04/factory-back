@@ -197,29 +197,32 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
                     //根据jkAgentInfo中的historySchemeId查询当前流程是否属于打包流程
                     //判断是否为最后一流程即打包审核是则还需执行入库操作
                     if (jkHistoryOrderInfoVo.getSchemeName().matches("打包")) {
+                        //打包后修改状态为待检验
+                        jkOrderBo.setOrderStatus(15L);
                         //当前为打包操作且审核通过则查询订单信息
-                        if (jkOrderVo != null) {
-                            //执行入库操作 先查询是否已有库存信息
-                            JkProductWarehouse jkProductWarehouse = jkProductWarehouseMapper.selectOne(new LambdaQueryWrapper<JkProductWarehouse>()
-                                .eq(JkProductWarehouse::getOrderId, jkHistoryOrderInfoVo.getOrderId()));
-                            if (jkProductWarehouse == null) {
-                                //无库存则新增库存
-                                jkProductWarehouse = new JkProductWarehouse();
-                                jkProductWarehouse.setOrderId(jkHistoryOrderInfoVo.getOrderId());
-                                jkProductWarehouse.setInventoryQuantity(Long.valueOf(bo.getApplicantNum()));
-                                jkProductWarehouse.setContractNumber(jkOrderVo.getContractNumber());
-                                jkProductWarehouse.setProductName(jkOrderVo.getProductName());
-                                jkProductWarehouseMapper.insert(jkProductWarehouse);
-                            } else {
-                                BigDecimal inventoryQuantity = new BigDecimal(jkProductWarehouse.getInventoryQuantity()).add(new BigDecimal(bo.getApplicantNum()));
-                                //有库存则修改库存数量
-                                jkProductWarehouseMapper.update(new LambdaUpdateWrapper<JkProductWarehouse>()
-                                    .eq(JkProductWarehouse::getOrderId, jkHistoryOrderInfoVo.getOrderId())
-                                    .set(JkProductWarehouse::getInventoryQuantity, inventoryQuantity));
-                            }
-                            //修改订单状态为已入库
-                            jkOrderBo.setOrderStatus(5L);
-                        }
+                        //以下代码放到检验合格证上传之后，执行入库
+//                        if (jkOrderVo != null) {
+//                            //执行入库操作 先查询是否已有库存信息
+//                            JkProductWarehouse jkProductWarehouse = jkProductWarehouseMapper.selectOne(new LambdaQueryWrapper<JkProductWarehouse>()
+//                                .eq(JkProductWarehouse::getOrderId, jkHistoryOrderInfoVo.getOrderId()));
+//                            if (jkProductWarehouse == null) {
+//                                //无库存则新增库存
+//                                jkProductWarehouse = new JkProductWarehouse();
+//                                jkProductWarehouse.setOrderId(jkHistoryOrderInfoVo.getOrderId());
+//                                jkProductWarehouse.setInventoryQuantity(Long.valueOf(bo.getApplicantNum()));
+//                                jkProductWarehouse.setContractNumber(jkOrderVo.getContractNumber());
+//                                jkProductWarehouse.setProductName(jkOrderVo.getProductName());
+//                                jkProductWarehouseMapper.insert(jkProductWarehouse);
+//                            } else {
+//                                BigDecimal inventoryQuantity = new BigDecimal(jkProductWarehouse.getInventoryQuantity()).add(new BigDecimal(bo.getApplicantNum()));
+//                                //有库存则修改库存数量
+//                                jkProductWarehouseMapper.update(new LambdaUpdateWrapper<JkProductWarehouse>()
+//                                    .eq(JkProductWarehouse::getOrderId, jkHistoryOrderInfoVo.getOrderId())
+//                                    .set(JkProductWarehouse::getInventoryQuantity, inventoryQuantity));
+//                            }
+//                            //修改订单状态为已入库
+//                            jkOrderBo.setOrderStatus(5L);
+//                        }
                     }
                     //更新案件状态
                     jkOrderService.updateByBo(jkOrderBo);
