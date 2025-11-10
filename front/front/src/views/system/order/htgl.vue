@@ -1036,22 +1036,10 @@ const userId = ref(userStore.userId);
 // 判断是否显示按钮的逻辑
 const shouldShowButton = (row?: OrderVO) => {
   // 仅当订单状态为 "待审核"或以拒绝
-  return row.orderStatus === 1||row.orderStatus === 9;
+  return row.orderStatus === 1||row.orderStatus === 9||row.orderStatus === undefined||row.orderStatus ===0||row.orderStatus ===null;
 };
 const shouldShowButton2 = (row?: OrderVO) => {
-  if (!row) return false;
-
-  // 确保 reviewerId 和 userId 都是字符串
-  const reviewerId = row.reviewerId.toString();
-  const userIdStr = userId.value.toString();
-
-  // 仅当订单状态为 "待审核"
-  return (
-    (row.orderStatus === 1 || row.orderStatus === 9) &&
-    reviewerId.includes(userIdStr) &&
-    (row.reviewStatus === '待审核' || row.reviewStatus.includes('不通过')) &&
-    !['审核通过'].includes(row.reviewStatus)
-  );
+  return row.orderStatus === undefined||row.orderStatus ===0||row.orderStatus ===null;
 };
 const shouldShowButton3 = (row?: OrderVO) => {
   // 仅当订单，未加急过

@@ -608,7 +608,31 @@ const getDeliveryTimeColor = (row?: OrderVO)=> {
   }
   return ''; // 默认没有额外样式
 }
+// 定义加急选项列表
+const options2 = [
+  {value: '加急', label: '加急'},
+  {value: '非常加急', label: '非常加急'},
+];
 
+/** 提交按钮 */
+const submitForm2 = () => {
+  orderFormRef.value?.validate(async (valid: boolean) => {
+    if (valid) {
+      buttonLoading.value = true;
+      await updateOrder(form.value).finally(() => buttonLoading.value = false);
+      proxy?.$modal.msgSuccess("操作成功");
+      dialog3.visible = false;
+      await getList();
+    }
+    getList();
+  });
+  getList();
+}
+/** 取消按钮 */
+const cancel = () => {
+  reset();
+  dialog3.visible = false;
+}
 </script>
 <style scoped>
 .red {
