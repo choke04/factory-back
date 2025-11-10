@@ -80,7 +80,7 @@
                 link
                 v-if="shouldShowButton(scope.row)"
                 type="primary"
-                icon="Plus"
+                icon="Edit"
                 @click="handleAudit(scope.row, '成品检验')"
                 v-hasPermi="['system:order:fqcg']"
               ></el-button>
@@ -171,8 +171,8 @@
             <el-option v-for="dict in productList" :key="dict.productId" :label="dict.productName" :value="dict.productId"></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="订单状态" prop="reviewStatus">
-          <el-select v-model="form.reviewStatus" placeholder="请选择订单状态">
+        <el-form-item label="订单状态" prop="orderStatus">
+          <el-select v-model="form.orderStatus" placeholder="请选择订单状态">
             <el-option v-for="item in filteredReviewStatusOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -455,45 +455,35 @@ const userSelectCallBack1 = (data: UserVO[]) => {
   }
 };
 
-// 定义审核选项列表
-const options = [
-  { value: '采购材料', label: '采购材料' },
-  { value: '来料检验', label: '来料检验' },
-  { value: '生产', label: '生产' },
-  { value: '采购成品', label: '采购成品' }
-];
-
 // 定义不同生产线的订单状态选项
 const reviewStatusOptions = {
   typeA: [
-    { value: '采购材料', label: '采购材料' }
+    { value: '10', label: '检验通过' },
+    { value: '12', label: '检验不通过' }
   ],
-  typeB: [{ value: '采购成品', label: '采购成品' }],
+  typeB: [
+    { value: '5', label: '检验通过' },
+    { value: '16', label: '检验不通过' }
+  ],
   typeC: [
-    { value: '检验通过', label: '检验通过' },
-    { value: '检验不通过', label: '检验不通过' }
-  ],
-  typeD: [{ value: '开始生产', label: '开始生产' }]
+    { value: '5', label: '检验通过' },
+    { value: '19', label: '检验不通过' }
+  ]
 };
 // 动态过滤订单状态选项
 const filteredReviewStatusOptions = computed(() => {
-  if (form.value.orderType === 1) {
-    //审核通过
-    if (form.value.orderStatus === 2) {
-      return reviewStatusOptions.typeA;
-    }
-    if (form.value.orderStatus === 3) {
-      return reviewStatusOptions.typeC;
-    }
-    if (form.value.orderStatus === 10) {
-      return reviewStatusOptions.typeD;
-    }
+
+  //审核通过
+  if (form.value.orderStatus === 13) {
     return reviewStatusOptions.typeA;
-  } else if (form.value.orderType === 2) {
+  }
+  if (form.value.orderStatus === 14) {
     return reviewStatusOptions.typeB;
   }
-  // 默认返回全部
-  return options;
+  if (form.value.orderStatus === 15) {
+    return reviewStatusOptions.typeC;
+  }
+
 });
 
 // 判断是否显示按钮的逻辑
