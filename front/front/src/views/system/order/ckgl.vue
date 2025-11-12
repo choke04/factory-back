@@ -291,7 +291,6 @@ const getProductList = async () => {
 const getList = async () => {
   loading.value = true;
   queryParams.value.params['flag'] = '1';
-  // queryParams.value.orderStatus = 5;
   proxy?.addDateRange(queryParams.value, dateRangeDeliveryTime.value, 'DeliveryTime');
   const res = await listOrder(queryParams.value);
   orderList.value = res.rows;
@@ -368,14 +367,6 @@ const userSelectCallBack1 = (data: UserVO[]) => {
     queryParams.value.handlerId = data.map((item) => item.userId);
   }
 };
-
-// 定义审核选项列表
-const options = [
-  { value: '采购材料', label: '采购材料' },
-  { value: '来料检验', label: '来料检验' },
-  { value: '生产', label: '生产' },
-  { value: '采购成品', label: '采购成品' }
-];
 
 // 判断是否显示按钮的逻辑
 const shouldShowButton = (row?: OrderVO) => {

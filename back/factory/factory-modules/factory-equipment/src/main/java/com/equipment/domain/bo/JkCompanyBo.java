@@ -10,6 +10,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 /**
@@ -39,7 +40,7 @@ public class JkCompanyBo extends BaseEntity {
      * 单价
      */
     @NotNull(message = "单价不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long unitPrice;
+    private BigDecimal unitPrice;
 
     /**
      * 商品名称

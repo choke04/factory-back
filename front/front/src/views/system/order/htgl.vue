@@ -809,6 +809,7 @@ const handleAdd = () => {
   reset();
   dialog.visible = true;
   dialog.title = "添加订单";
+  getList();
 }
 
 /** 修改按钮操作 */
@@ -831,6 +832,7 @@ const handleUpdate = async (row?: OrderVO) => {
   Object.assign(form.value, res.data);
   dialog.visible = true;
   dialog.title = "修改订单";
+  await getList();
 }
 
 /** 提交审核按钮操作 */
@@ -852,6 +854,7 @@ const handleAudit2 = async (row?: OrderVO) => {
   Object.assign(form.value, res.data);
   dialog3.visible = true;
   dialog3.title = "订单加急";
+  await getList();
 }
 
 /**
@@ -1032,36 +1035,19 @@ const options2 = [
 ];
 
 const userStore = useUserStore();
-const userId = ref(userStore.userId);
 // 判断是否显示按钮的逻辑
 const shouldShowButton = (row?: OrderVO) => {
   // 仅当订单状态为 "待审核"或以拒绝
-  return row.orderStatus === 1||row.orderStatus === 9;
+  return row.orderStatus === 1||row.orderStatus === 9||row.orderStatus === undefined||row.orderStatus ===0||row.orderStatus ===null;
 };
 const shouldShowButton2 = (row?: OrderVO) => {
-  if (!row) return false;
-
-  // 确保 reviewerId 和 userId 都是字符串
-  const reviewerId = row.reviewerId.toString();
-  const userIdStr = userId.value.toString();
-
-  // 仅当订单状态为 "待审核"
-  return (
-    (row.orderStatus === 1 || row.orderStatus === 9) &&
-    reviewerId.includes(userIdStr) &&
-    (row.reviewStatus === '待审核' || row.reviewStatus.includes('不通过')) &&
-    !['审核通过'].includes(row.reviewStatus)
-  );
+  return row.orderStatus === undefined||row.orderStatus ===0||row.orderStatus ===null;
 };
 const shouldShowButton3 = (row?: OrderVO) => {
   // 仅当订单，未加急过
   return (row.flag === "" || row.flag === null || row.flagTime === "" || row.flagTime === null) && row.orderStatus !=11  && row.orderStatus !=8 && row.orderStatus != 7;
 };
 
-const shouldShowButton4 = (row?: OrderVO) => {
-  // 仅当订单状态为 "自制"
-  return row.orderType === 1;
-};
 
 import { globalHeaders } from '@/utils/request';
 import useUserStore from '@/store/modules/user';
@@ -1113,11 +1099,6 @@ const handleFileSuccess = (response: any, file: UploadFile) => {
   });
   getList();
 };
-
-setInterval(function(){
-  getList();
-  getProductList();
-}, 5000); // 每5秒刷新一次
 
 /** 提交上传文件 */
 function submitFileForm() {

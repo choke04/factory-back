@@ -402,9 +402,9 @@ const handleExport = () => {
   }, `导出开票单_${new Date().getTime()}.xlsx`)
 }
 
-setInterval(function(){
-  getList();
-  getProductList();
-}, 5000); // 每5秒刷新一次
+// setInterval(function(){
+//   getList();
+//   getProductList();
+// }, 5000); // 每5秒刷新一次
 
 </script>

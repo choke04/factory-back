@@ -621,6 +621,7 @@ const handleAudit = async (row?: OrderVO) => {
     dialog2.visible = true;
     dialog2.title = "审核订单";
   }
+  await getList();
 }
 
 
@@ -764,10 +765,6 @@ import useUserStore from '@/store/modules/user';
 import { listData } from '@/api/system/material/data';
 import { MaterialDataForm, MaterialDataQuery } from '@/api/system/material/data/types';
 
-setInterval(function(){
-  getList();
-  getProductList();
-}, 5000); // 每5秒刷新一次
 
 const getDeliveryTimeColor = (row?: OrderVO)=> {
   //如果订单没发货则显示

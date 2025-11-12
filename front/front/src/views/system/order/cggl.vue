@@ -65,6 +65,16 @@
                 v-hasPermi="['system:order:fqcg']"
               ></el-button>
             </el-tooltip>
+            <el-tooltip content="发起采购" placement="top">
+              <el-button
+                link
+                v-if="shouldShowButton2(scope.row)"
+                type="primary"
+                icon="Plus"
+                @click="handleAdd(scope.row)"
+                v-hasPermi="['system:order:fqcg']"
+              ></el-button>
+            </el-tooltip>
           </template>
         </el-table-column>
         <el-table-column label="合同编号" align="center" prop="contractNumber" />
@@ -142,6 +152,67 @@
         </div>
       </template>
     </el-dialog>
+
+
+
+    <el-dialog :title="dialog.title" v-model="dialog.visible" width="500px" append-to-body>
+      <el-form ref="orderFormRef" :model="form" :rules="rules" label-width="80px">
+        <el-form-item label="合同编号" prop="contractNumber">
+          <el-input v-model="form.contractNumber" placeholder="请输入合同编号" readonly />
+        </el-form-item>
+        <el-form-item label="商品名称" prop="productName">
+          <el-input v-model="form.productName" placeholder="请输入商品名称" readonly />
+        </el-form-item>
+        <el-form-item label="数量" prop="quantity">
+          <el-input v-model="form.quantity" placeholder="请输入数量" readonly />
+        </el-form-item>
+        <el-form-item label="材质" prop="rawMaterials">
+          <el-input v-model="form.rawMaterials" placeholder="请输入材质" readonly />
+        </el-form-item>
+        <el-form-item label="交货时间" prop="deliveryTime">
+          <el-date-picker
+            clearable
+            v-model="form.deliveryTime"
+            type="datetime"
+            value-format="YYYY-MM-DD HH:mm:ss"
+            placeholder="请选择交货时间"
+            readonly
+          >
+          </el-date-picker>
+        </el-form-item>
+        <el-form-item label="单价" prop="contractAmount">
+          <el-input v-model="form.contractAmount" placeholder="请输入单价" readonly />
+        </el-form-item>
+        <el-form-item label="订单类型" prop="orderType">
+          <el-select v-model="form.orderType" placeholder="请选择订单类型" disabled>
+            <el-option v-for="dict in order_type" :key="dict.value" :label="dict.label" :value="parseInt(dict.value)"></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="生产线" prop="productionType" v-if="form.orderType===1">
+          <el-select v-model="form.productionType" placeholder="请选择生产线" disabled>
+            <el-option v-for="dict in productList" :key="dict.productId" :label="dict.productName" :value="dict.productId"></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="订单状态" prop="orderStatus">
+          <el-select v-model="form.orderStatus" placeholder="请选择订单状态">
+            <el-option v-for="item in filteredReviewStatusOptions" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="备注" prop="remark">
+          <el-input v-model="form.remark" placeholder="请输入备注" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button :loading="buttonLoading" type="primary" @click="submitForm">确 定</el-button>
+          <el-button @click="cancel">取 消</el-button>
+        </div>
+      </template>
+    </el-dialog>
+
+
+
   </div>
 </template>
 
@@ -364,7 +435,12 @@ const userSelectCallBack1 = (data: UserVO[]) => {
 // 判断是否显示按钮的逻辑
 const shouldShowButton = (row?: OrderVO) => {
   // 示例：仅当订单状态为 "采购中"且是“外协订单” 时显示按钮
-  return row.orderStatus === 3 && row.orderType === 2;
+  return (row.orderStatus === 3||row.orderStatus === 2) && row.orderType === 2;
+};
+// 判断是否显示按钮的逻辑
+const shouldShowButton2 = (row?: OrderVO) => {
+  // 示例：仅当订单状态为 "采购中"且是“外协订单” 时显示按钮
+  return row.orderStatus === 3 && row.orderType === 1;
 };
 
 
@@ -397,6 +473,58 @@ const handleAdd = async (row?: OrderVO) => {
   }
 };
 
+const dialog = reactive<DialogOption>({
+  visible: false,
+  title: ''
+});
+
+/** 采购材料按钮操作 */
+const handleAudit2 = async (row?: OrderVO, orderStatus?: string) => {
+  reset();
+  const _orderId = row?.orderId || ids.value[0];
+  const res = await getOrder(_orderId);
+  res.data.reviewStatus = '';
+  if (orderStatus === '投入生产') {
+    res.data.orderStatus = 10;
+  }
+  Object.assign(form.value, res.data);
+  dialog.visible = true;
+  dialog.title = orderStatus;
+};
+
+// 定义不同生产线的订单状态选项
+const reviewStatusOptions = {
+  typeA: [
+    { value: '13', label: '采购材料' },
+    { value: '14', label: '采购成品' }
+  ]
+};
+// 动态过滤订单状态选项
+const filteredReviewStatusOptions = computed(() => {
+  return reviewStatusOptions.typeA;
+
+});
+/** 提交按钮 */
+const submitForm = () => {
+  orderFormRef.value?.validate(async (valid: boolean) => {
+    if (valid) {
+      buttonLoading.value = true;
+      if (!form.value.reviewStatus) {
+        form.value.reviewStatus = undefined;
+      }
+      await updateOrder(form.value).finally(() => (buttonLoading.value = false));
+      proxy?.$modal.msgSuccess('操作成功');
+      dialog.visible = false;
+      await getList();
+    }
+  });
+};
+/** 取消按钮 */
+const cancel = () => {
+  reset();
+  dialog.visible = false;
+};
+
 /** 提交按钮 */
 const submitForm2 = () => {
   purchaseRecordsFormRef.value?.validate(async (valid: boolean) => {
@@ -416,10 +544,6 @@ const cancel2 = () => {
   dialog2.visible = false;
 };
 
-setInterval(function () {
-  getList();
-  getProductList();
-}, 10000); // 每10秒刷新一次
 
 // 计算属性，用于计算开票金额
 const computedPrice = computed(() => {

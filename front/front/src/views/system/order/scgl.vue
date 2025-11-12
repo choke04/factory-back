@@ -80,6 +80,10 @@
               <el-button link v-if="shouldShowButton4(scope.row)" type="primary" icon="View" @click="handleView(scope.row)"
                          v-hasPermi="['system:historyOrderInfo:list']"></el-button>
             </el-tooltip>
+            <el-tooltip content="订单加急" placement="top">
+              <el-button link v-if="shouldShowButton3(scope.row)" type="primary" icon="Plus" @click="handleAudit2(scope.row)"
+                         v-hasPermi="['system:order:edit3']"></el-button>
+            </el-tooltip>
           </template>
         </el-table-column>
         <el-table-column label="序号" width="50" type="index" align="center" >
@@ -129,20 +133,20 @@
             </span>
           </template>
         </el-table-column>
-        <el-table-column label="单价" align="center" prop="contractAmount" width="100">
-          <template #default="scope">
-            <span :class="getDeliveryTimeColor(scope.row)">
-              {{ (scope.row.contractAmount) }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column label="总价" align="center" width="100">
-          <template #default="scope">
-            <span :class="getDeliveryTimeColor(scope.row)">
-              {{ (scope.row.contractAmount * scope.row.quantity).toFixed(2) }}
-            </span>
-          </template>
-        </el-table-column>
+<!--        <el-table-column label="单价" align="center" prop="contractAmount" width="100">-->
+<!--          <template #default="scope">-->
+<!--            <span :class="getDeliveryTimeColor(scope.row)">-->
+<!--              {{ (scope.row.contractAmount) }}-->
+<!--            </span>-->
+<!--          </template>-->
+<!--        </el-table-column>-->
+<!--        <el-table-column label="总价" align="center" width="100">-->
+<!--          <template #default="scope">-->
+<!--            <span :class="getDeliveryTimeColor(scope.row)">-->
+<!--              {{ (scope.row.contractAmount * scope.row.quantity).toFixed(2) }}-->
+<!--            </span>-->
+<!--          </template>-->
+<!--        </el-table-column>-->
         <el-table-column label="经办人" align="center" prop="handlerName">
         <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
@@ -254,34 +258,34 @@
             </span>
           </template>
         </el-table-column>
-        <el-table-column label="发货数量" align="center" prop="shipmentsNumber">
-          <template #default="scope">
-            <span :class="getDeliveryTimeColor(scope.row)">
-              {{ (scope.row.shipmentsNumber) }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column label="发货时间" align="center" prop="shipmentsTime" width="100">
-          <template #default="scope">
-            <span :class="getDeliveryTimeColor(scope.row)">
-              {{ parseTime(scope.row.shipmentsTime, '{y}-{m}-{d}') }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column label="开票数量" align="center" prop="payNumber">
-          <template #default="scope">
-            <span :class="getDeliveryTimeColor(scope.row)">
-              {{ (scope.row.payNumber) }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column label="开票金额" align="center" prop="payMoney">
-          <template #default="scope">
-            <span :class="getDeliveryTimeColor(scope.row)">
-              {{ (scope.row.payMoney) }}
-            </span>
-          </template>
-        </el-table-column>
+<!--        <el-table-column label="发货数量" align="center" prop="shipmentsNumber">-->
+<!--          <template #default="scope">-->
+<!--            <span :class="getDeliveryTimeColor(scope.row)">-->
+<!--              {{ (scope.row.shipmentsNumber) }}-->
+<!--            </span>-->
+<!--          </template>-->
+<!--        </el-table-column>-->
+<!--        <el-table-column label="发货时间" align="center" prop="shipmentsTime" width="100">-->
+<!--          <template #default="scope">-->
+<!--            <span :class="getDeliveryTimeColor(scope.row)">-->
+<!--              {{ parseTime(scope.row.shipmentsTime, '{y}-{m}-{d}') }}-->
+<!--            </span>-->
+<!--          </template>-->
+<!--        </el-table-column>-->
+<!--        <el-table-column label="开票数量" align="center" prop="payNumber">-->
+<!--          <template #default="scope">-->
+<!--            <span :class="getDeliveryTimeColor(scope.row)">-->
+<!--              {{ (scope.row.payNumber) }}-->
+<!--            </span>-->
+<!--          </template>-->
+<!--        </el-table-column>-->
+<!--        <el-table-column label="开票金额" align="center" prop="payMoney">-->
+<!--          <template #default="scope">-->
+<!--            <span :class="getDeliveryTimeColor(scope.row)">-->
+<!--              {{ (scope.row.payMoney) }}-->
+<!--            </span>-->
+<!--          </template>-->
+<!--        </el-table-column>-->
 
 
         <el-table-column label="原料合格证" align="center" prop="rawMaterialsUrl" width="100">
@@ -304,6 +308,38 @@
     <!-- 搜索经办人 -->
     <UserSelect ref="userSelectRef1" :multiple="true" :data="selectUserIds1"
                 @confirm-call-back="userSelectCallBack1"></UserSelect>
+
+    <!--加急订单-->
+    <el-dialog :title="dialog3.title" v-model="dialog3.visible" width="500px" append-to-body>
+      <el-form ref="orderFormRef" :model="form" :rules="rules" label-width="80px">
+        <el-form-item label="加急时间" prop="flagTime">
+          <el-date-picker clearable
+                          v-model="form.flagTime"
+                          type="datetime"
+                          value-format="YYYY-MM-DD HH:mm:ss"
+                          placeholder="请选择加急时间"
+          >
+          </el-date-picker>
+        </el-form-item>
+        <el-form-item label="加急状态" prop="flag">
+          <el-select v-model="form.flag" placeholder="请选择">
+            <el-option
+              v-for="item in options2"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button :loading="buttonLoading" type="primary" @click="submitForm2">确 定</el-button>
+          <el-button @click="cancel">取 消</el-button>
+        </div>
+      </template>
+    </el-dialog>
+
   </div>
 </template>
 
@@ -465,12 +501,28 @@ const getList = async () => {
 const reset = () => {
   form.value = {...initFormData};
   orderFormRef.value?.resetFields();
+  dialog3.visible = false;
 }
 
 /** 搜索按钮操作 */
 const handleQuery = () => {
   queryParams.value.pageNum = 1;
   getList();
+}
+const dialog3 = reactive<DialogOption>({
+  visible: false,
+  title: ''
+});
+
+/** 加急按钮操作 */
+const handleAudit2 = async (row?: OrderVO) => {
+  reset();
+  const _orderId = row?.orderId || ids.value[0]
+  const res = await getOrder(_orderId);
+  Object.assign(form.value, res.data);
+  dialog3.visible = true;
+  dialog3.title = "订单加急";
+  await getList();
 }
 
 /** 重置按钮操作 */
@@ -479,7 +531,9 @@ const resetQuery = () => {
   queryFormRef.value?.resetFields();
   userSelectCount1.value = 0;
   selectUserIds1.value = []
+  dialog3.visible = false;
   handleQuery();
+  getList();
 }
 
 /** 多选框选中数据 */
@@ -526,14 +580,10 @@ const shouldShowButton4 = (row?: OrderVO) => {
   // 仅当订单状态为 "自制"
   return row.orderType === 1;
 };
-
-import useUserStore from '@/store/modules/user';
-
-setInterval(function(){
-  getList();
-  getProductList();
-}, 60000); // 每60秒刷新一次
-
+const shouldShowButton3 = (row?: OrderVO) => {
+  // 仅当订单，未加急过
+  return (row.flag === "" || row.flag === null || row.flagTime === "" || row.flagTime === null) && row.orderStatus !=11  && row.orderStatus !=8 && row.orderStatus != 7;
+};
 
 const getDeliveryTimeColor = (row?: OrderVO)=> {
   //如果订单没发货则显示
@@ -553,7 +603,31 @@ const getDeliveryTimeColor = (row?: OrderVO)=> {
   }
   return ''; // 默认没有额外样式
 }
+// 定义加急选项列表
+const options2 = [
+  {value: '加急', label: '加急'},
+  {value: '非常加急', label: '非常加急'},
+];
 
+/** 提交按钮 */
+const submitForm2 = () => {
+  orderFormRef.value?.validate(async (valid: boolean) => {
+    if (valid) {
+      buttonLoading.value = true;
+      await updateOrder(form.value).finally(() => buttonLoading.value = false);
+      proxy?.$modal.msgSuccess("操作成功");
+      dialog3.visible = false;
+      await getList();
+    }
+    getList();
+  });
+  getList();
+}
+/** 取消按钮 */
+const cancel = () => {
+  reset();
+  dialog3.visible = false;
+}
 </script>
 <style scoped>
 .red {

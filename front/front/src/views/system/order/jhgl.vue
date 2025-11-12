@@ -171,8 +171,8 @@
             <el-option v-for="dict in productList" :key="dict.productId" :label="dict.productName" :value="dict.productId"></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="订单状态" prop="reviewStatus">
-          <el-select v-model="form.reviewStatus" placeholder="请选择订单状态">
+        <el-form-item label="订单状态" prop="orderStatus">
+          <el-select v-model="form.orderStatus" placeholder="请选择订单状态">
             <el-option v-for="item in filteredReviewStatusOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -444,9 +444,9 @@ const options = [
 // 定义不同生产线的订单状态选项
 const reviewStatusOptions = {
   typeA: [
-    { value: '采购材料', label: '采购材料' }
+    { value: '3', label: '采购材料' }
   ],
-  typeB: [{ value: '采购成品', label: '采购成品' }],
+  typeB: [{ value: '3', label: '采购成品' }],
   typeC: [
     { value: '检验通过', label: '检验通过' },
     { value: '检验不通过', label: '检验不通过' }
@@ -488,9 +488,5 @@ const shouldShowButton10 = (row?: OrderVO) => {
   return (row.orderStatus === 2 || row.orderStatus === 10) && row.orderType === 1;
 };
 
-setInterval(function () {
-  getList();
-  getProductList();
-}, 10000); // 每10秒刷新一次
 
 </script>

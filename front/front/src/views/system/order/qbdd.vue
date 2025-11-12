@@ -75,6 +75,9 @@
               导出
             </el-button>
           </el-col>
+          <el-col :span="1.5">
+            <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete()" v-hasPermi="['system:order:remove']">删除</el-button>
+          </el-col>
           <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
         </el-row>
       </template>
@@ -83,6 +86,7 @@
                 header-row-class-name="sticky-header"
                 :max-height="tableMaxHeight"
                 style="overflow: auto;">
+        <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="操作" align="center" width="50">
           <template #default="scope">
             <el-tooltip content="生产详情" placement="top">
@@ -1022,11 +1026,6 @@ const handleFileSuccess = (response: any, file: UploadFile) => {
   getList();
 };
 
-setInterval(function(){
-  getList();
-  getProductList();
-}, 5000); // 每5秒刷新一次
-
 /** 提交上传文件 */
 function submitFileForm() {
   uploadRef.value?.submit();
@@ -1048,6 +1047,16 @@ const getDeliveryTimeColor = (row?: OrderVO)=> {
     }
   }
   return ''; // 默认没有额外样式
+}
+
+/** 删除按钮操作 */
+const handleDelete = async (row?: OrderVO) => {
+  const _orderIds = row?.orderId || ids.value;
+  const _contractNumber = row?.contractNumber || ids.value;
+  await proxy?.$modal.confirm('是否确认删除-合同编号为"' + _contractNumber + '"的数据项？').finally(() => loading.value = false);
+  await delOrder(_orderIds);
+  proxy?.$modal.msgSuccess("删除成功");
+  await getList();
 }
 
 </script>

@@ -789,19 +789,7 @@ const getList = async () => {
   total.value = res.total;
   loading.value = false;
 
-  // 计算总页数
-  // const totalPages = Math.ceil(total.value / queryParams.value.pageSize);
-  // queryParams.value.pageNum = totalPages; // 设置为最后一页
 }
-
-// /** 查询俊凯-订单详细 */
-// const getOrderInfo = async (row: OrderVO) => {
-//   const res = await getOrder(row.orderId);
-//   Object.assign(form.value, res.data);
-//   dialog2.visible = true;
-//   dialog2.title = "订单详情";
-// }
-
 /** 取消按钮 */
 const cancel = () => {
   reset();
@@ -843,6 +831,7 @@ const handleAdd = () => {
   reset();
   dialog.visible = true;
   dialog.title = "添加订单";
+  getList();
 }
 
 /** 修改按钮操作 */
@@ -865,6 +854,7 @@ const handleUpdate = async (row?: OrderVO) => {
   Object.assign(form.value, res.data);
   dialog.visible = true;
   dialog.title = "修改订单";
+  await getList();
 }
 
 /** 审核按钮操作 */
@@ -880,6 +870,7 @@ const handleAudit = async (row?: OrderVO) => {
     dialog2.visible = true;
     dialog2.title = "审核订单";
   }
+  await getList();
 }
 
 /** 加急按钮操作 */
@@ -890,6 +881,7 @@ const handleAudit2 = async (row?: OrderVO) => {
   Object.assign(form.value, res.data);
   dialog3.visible = true;
   dialog3.title = "订单加急";
+  await getList();
 }
 
 /**
@@ -996,21 +988,6 @@ const submitForm2 = () => {
   getList();
 }
 
-
-// /** 提交按钮 */
-// const submitForm2 = () => {
-//   orderFormRef.value?.validate(async (valid: boolean) => {
-//     if (valid) {
-//       buttonLoading.value = true;
-//       form.value.orderStatus = 8;
-//       console.log(form.value);
-//       await updateOrder(form.value).finally(() => buttonLoading.value = false);
-//       proxy?.$modal.msgSuccess("操作成功");
-//       dialog.visible = false;
-//       await getList();
-//     }
-//   });
-// }
 
 /** 删除按钮操作 */
 const handleDelete = async (row?: OrderVO) => {
@@ -1155,6 +1132,7 @@ const importTemplate = () => {
 /**文件上传中处理 */
 const handleFileUploadProgress = () => {
   upload.isUploading = true;
+  getList();
 };
 /** 文件上传成功处理 */
 const handleFileSuccess = (response: any, file: UploadFile) => {
@@ -1167,14 +1145,10 @@ const handleFileSuccess = (response: any, file: UploadFile) => {
   getList();
 };
 
-setInterval(function(){
-  getList();
-  getProductList();
-}, 5000); // 每5秒刷新一次
-
 /** 提交上传文件 */
 function submitFileForm() {
   uploadRef.value?.submit();
+  getList();
 }
 const getDeliveryTimeColor = (row?: OrderVO)=> {
   //如果订单没发货则显示
