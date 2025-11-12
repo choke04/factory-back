@@ -327,6 +327,7 @@ const resetQuery = () => {
   queryFormRef.value?.resetFields();
   userSelectCount1.value = 0
   handleQuery();
+  getList();
 }
 
 /** 开票按钮操作 */
@@ -337,6 +338,7 @@ const handleAudit = async (row?: OrderVO) => {
   Object.assign(form.value, res.data);
   dialog.visible = true;
   dialog.title = "订单开票";
+  await getList();
 }
 
 const success = async (row?: OrderVO) => {
@@ -364,6 +366,7 @@ const submitForm = () => {
       await getList();
     }
   });
+  getList();
 }
 
 onMounted(() => {
@@ -412,9 +415,5 @@ const handleExport = () => {
   }, `导出开票单_${new Date().getTime()}.xlsx`)
 }
 
-setInterval(function(){
-  getList();
-  getProductList();
-}, 5000); // 每5秒刷新一次
 
 </script>

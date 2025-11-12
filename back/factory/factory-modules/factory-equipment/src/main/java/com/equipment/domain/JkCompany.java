@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
+import java.math.BigDecimal;
 import java.util.Date;
 
 /**
@@ -36,7 +37,7 @@ public class JkCompany extends BaseEntity {
     /**
      * 单价
      */
-    private Long unitPrice;
+    private BigDecimal unitPrice;
 
     /**
      * 商品名称

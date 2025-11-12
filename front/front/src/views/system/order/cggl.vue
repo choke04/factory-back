@@ -71,7 +71,7 @@
                 v-if="shouldShowButton2(scope.row)"
                 type="primary"
                 icon="Plus"
-                @click="handleAudit2(scope.row,'发起采购')"
+                @click="handleAdd(scope.row)"
                 v-hasPermi="['system:order:fqcg']"
               ></el-button>
             </el-tooltip>
@@ -435,7 +435,7 @@ const userSelectCallBack1 = (data: UserVO[]) => {
 // 判断是否显示按钮的逻辑
 const shouldShowButton = (row?: OrderVO) => {
   // 示例：仅当订单状态为 "采购中"且是“外协订单” 时显示按钮
-  return row.orderStatus === 3 && row.orderType === 2;
+  return (row.orderStatus === 3||row.orderStatus === 2) && row.orderType === 2;
 };
 // 判断是否显示按钮的逻辑
 const shouldShowButton2 = (row?: OrderVO) => {
@@ -495,7 +495,8 @@ const handleAudit2 = async (row?: OrderVO, orderStatus?: string) => {
 // 定义不同生产线的订单状态选项
 const reviewStatusOptions = {
   typeA: [
-    { value: '13', label: '采购材料' }
+    { value: '13', label: '采购材料' },
+    { value: '14', label: '采购成品' }
   ]
 };
 // 动态过滤订单状态选项
@@ -543,10 +544,6 @@ const cancel2 = () => {
   dialog2.visible = false;
 };
 
-setInterval(function () {
-  getList();
-  getProductList();
-}, 10000); // 每10秒刷新一次
 
 // 计算属性，用于计算开票金额
 const computedPrice = computed(() => {

@@ -473,6 +473,7 @@ const handleAudit = async (row?: OrderVO, orderStatus?: string) => {
   Object.assign(form.value, res.data);
   dialog.visible = true;
   dialog.title = orderStatus;
+  await getList();
 };
 
 /** 提交按钮 */
@@ -489,6 +490,7 @@ const submitForm = () => {
       await getList();
     }
   });
+  getList();
 };
 
 /** 提交按钮 */
@@ -503,6 +505,7 @@ const submitForm3 = async (reviewStatus: string) => {
       await getList();
     }
   });
+  await getList();
 };
 
 onMounted(() => {
@@ -592,7 +595,6 @@ const shouldShowButton10 = (row?: OrderVO) => {
 const handleAdd = async (row?: OrderVO) => {
   reset();
   //根据物料号查询公司相关信息
-
   queryParams3.value.encode = row?.encode;
   const res2 = await listCompany(queryParams3.value);
   if (res2.total === 0) {
@@ -615,6 +617,7 @@ const handleAdd = async (row?: OrderVO) => {
       dialog2.title = '添加采购记录';
     }
   }
+  await getList();
 };
 
 /** 提交按钮 */
@@ -629,17 +632,13 @@ const submitForm2 = () => {
       await getList();
     }
   });
+  getList();
 };
 /** 取消按钮 */
 const cancel2 = () => {
   reset();
   dialog2.visible = false;
 };
-
-setInterval(function () {
-  getList();
-  getProductList();
-}, 10000); // 每10秒刷新一次
 
 // 计算属性，用于计算开票金额
 const computedPrice = computed(() => {

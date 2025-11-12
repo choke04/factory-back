@@ -1026,11 +1026,6 @@ const handleFileSuccess = (response: any, file: UploadFile) => {
   getList();
 };
 
-setInterval(function(){
-  getList();
-  getProductList();
-}, 5000); // 每5秒刷新一次
-
 /** 提交上传文件 */
 function submitFileForm() {
   uploadRef.value?.submit();

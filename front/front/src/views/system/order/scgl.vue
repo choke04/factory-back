@@ -522,6 +522,7 @@ const handleAudit2 = async (row?: OrderVO) => {
   Object.assign(form.value, res.data);
   dialog3.visible = true;
   dialog3.title = "订单加急";
+  await getList();
 }
 
 /** 重置按钮操作 */
@@ -532,6 +533,7 @@ const resetQuery = () => {
   selectUserIds1.value = []
   dialog3.visible = false;
   handleQuery();
+  getList();
 }
 
 /** 多选框选中数据 */
@@ -582,13 +584,6 @@ const shouldShowButton3 = (row?: OrderVO) => {
   // 仅当订单，未加急过
   return (row.flag === "" || row.flag === null || row.flagTime === "" || row.flagTime === null) && row.orderStatus !=11  && row.orderStatus !=8 && row.orderStatus != 7;
 };
-import useUserStore from '@/store/modules/user';
-
-setInterval(function(){
-  getList();
-  getProductList();
-}, 60000); // 每60秒刷新一次
-
 
 const getDeliveryTimeColor = (row?: OrderVO)=> {
   //如果订单没发货则显示

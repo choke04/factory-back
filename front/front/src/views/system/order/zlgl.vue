@@ -367,17 +367,8 @@ const getList = async () => {
   queryParams.value.params['flag'] = '6';
   proxy?.addDateRange(queryParams.value, dateRangeDeliveryTime.value, 'DeliveryTime');
   const res = await listOrder(queryParams.value);
-  //循环校验.可优化
-  for (let n = 0; n < res.total; n++) {
-    queryParams2.value.encode = res.rows[n].encode;
-    queryParams2.value.orderId = res.rows[n].orderId;
-    queryParams2.value.contractNumber = res.rows[n].contractNumber;
-    queryParams2.value.productName = res.rows[n].productName;
-    const res2 = await listPurchaseRecords(queryParams2.value);
-    if (res2.total === 0) {
-      orderList.value.push(res.rows[n]);
-    }
-  }
+  orderList.value = res.rows;
+  total.value = res.total;
   loading.value = false;
 };
 
@@ -406,6 +397,7 @@ const resetQuery = () => {
   queryFormRef.value?.resetFields();
   userSelectCount1.value = 0;
   handleQuery();
+  getList();
 };
 
 /** 审核按钮操作 */
@@ -417,6 +409,7 @@ const handleAudit = async (row?: OrderVO, orderStatus?: string) => {
   Object.assign(form.value, res.data);
   dialog.visible = true;
   dialog.title = orderStatus;
+  await getList();
 };
 
 /** 提交按钮 */
@@ -500,10 +493,5 @@ const shouldShowButton3 = (row?: OrderVO) => {
   return row.orderStatus === 13 && row.orderType === 1;
 };
 
-
-setInterval(function () {
-  getList();
-  getProductList();
-}, 60000); // 每60秒刷新一次
 
 </script>
