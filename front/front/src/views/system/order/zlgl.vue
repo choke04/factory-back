@@ -406,6 +406,9 @@ const handleAudit = async (row?: OrderVO, orderStatus?: string) => {
   const _orderId = row?.orderId || ids.value[0];
   const res = await getOrder(_orderId);
   res.data.reviewStatus = '';
+  if(orderStatus == '成品检验'){
+    res.data.reviewStatus = '生产检验';
+  }
   Object.assign(form.value, res.data);
   dialog.visible = true;
   dialog.title = orderStatus;
@@ -455,11 +458,11 @@ const reviewStatusOptions = {
     { value: '12', label: '检验不通过' }
   ],
   typeB: [
-    { value: '5', label: '检验通过' },
+    { value: '17', label: '检验通过' },
     { value: '16', label: '检验不通过' }
   ],
   typeC: [
-    { value: '5', label: '检验通过' },
+    { value: '18', label: '检验通过' },
     { value: '19', label: '检验不通过' }
   ]
 };
@@ -481,8 +484,8 @@ const filteredReviewStatusOptions = computed(() => {
 
 // 判断是否显示按钮的逻辑
 const shouldShowButton = (row?: OrderVO) => {
-  // 示例：仅当订单状态为 "生产中"且是“自制” 时显示按钮
-  return row.orderStatus === 4 && row.orderType === 1;
+  // 示例：仅当订单状态为 "生产待检验"且是“自制” 时显示按钮
+  return row.orderStatus === 15 && row.orderType === 1;
 };
 const shouldShowButton1 = (row?: OrderVO) => {
   // 示例：仅当订单状态为 "采购中"且是“外协订单” 时显示按钮

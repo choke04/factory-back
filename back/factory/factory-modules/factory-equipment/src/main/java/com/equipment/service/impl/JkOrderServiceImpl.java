@@ -1,5 +1,6 @@
 package com.equipment.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.equipment.common.core.domain.R;
 import com.equipment.common.core.service.OssService;
 import com.equipment.common.core.utils.MapstructUtils;
@@ -13,12 +14,14 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.equipment.common.satoken.utils.LoginHelper;
 import com.equipment.config.Params;
 import com.equipment.domain.JkHistoryOrderInfo;
+import com.equipment.domain.JkProductWarehouse;
 import com.equipment.domain.bo.JkHistoryOrderInfoBo;
 import com.equipment.domain.bo.JkProductSchemeBo;
 import com.equipment.domain.bo.JkProductWarehouseBo;
 import com.equipment.domain.vo.JkHistoryOrderInfoVo;
 import com.equipment.domain.vo.JkProductSchemeVo;
 import com.equipment.domain.vo.JkProductWarehouseVo;
+import com.equipment.mapper.JkProductWarehouseMapper;
 import com.equipment.service.IJkHistoryOrderInfoService;
 import com.equipment.service.IJkProductSchemeService;
 import com.equipment.system.service.ISysUserService;
@@ -31,6 +34,7 @@ import com.equipment.mapper.JkOrderMapper;
 import com.equipment.service.IJkOrderService;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.*;
 
 /**
@@ -49,9 +53,10 @@ public class JkOrderServiceImpl implements IJkOrderService {
     private final ISysUserService userService;
     private final IJkHistoryOrderInfoService jkHistoryOrderInfoService;
     private final JkProductWarehouseServiceImpl jkProductWarehouseService;
+    private final JkProductWarehouseMapper jkProductWarehouseMapper;
 
     // 声明并初始化字段
-    private List<String> status = new ArrayList<>(List.of("订单总量","待审核", "审核通过","审核不通过","采购中","来料检验中","生产中","已入库","已发货","已开票","已结款"));
+    private List<String> status = new ArrayList<>(List.of("订单总量", "待审核", "审核通过", "审核不通过", "采购中", "来料检验中", "生产中", "已入库", "已发货", "已开票", "已结款"));
 
     /**
      * 查询俊凯-订单
@@ -60,7 +65,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
      * @return 俊凯-订单
      */
     @Override
-    public JkOrderVo queryById(Long orderId){
+    public JkOrderVo queryById(Long orderId) {
         return baseMapper.selectVoById(orderId);
     }
 
@@ -73,7 +78,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
      */
     @Override
     public TableDataInfo<JkOrderVo> queryPageList(JkOrderBo bo, PageQuery pageQuery) {
-        LambdaQueryWrapper<JkOrder> lqw = buildQueryWrapper(bo,true);
+        LambdaQueryWrapper<JkOrder> lqw = buildQueryWrapper(bo, true);
         Page<JkOrderVo> result = baseMapper.selectVoWithProductPage(pageQuery.build(), lqw);
         return TableDataInfo.build(result);
     }
@@ -81,22 +86,22 @@ public class JkOrderServiceImpl implements IJkOrderService {
     @Override
     public List<Map> queryPageList2(JkOrderBo bo) {
         long[] all = {0};
-        LambdaQueryWrapper<JkOrder> lqw = buildQueryWrapper(bo,false);
+        LambdaQueryWrapper<JkOrder> lqw = buildQueryWrapper(bo, false);
         List<Map> result = baseMapper.selectChartList(lqw);
         List<Map> res = new ArrayList<>();
         status.forEach(s -> {
             Map map = new HashMap();
-            map.put("key",s);
-            result.parallelStream().forEach(r->{
-                if(s.equals(r.get("key"))){
-                    map.put("value",r.get("value"));
-                    all[0] += (Long)r.get("value");
+            map.put("key", s);
+            result.parallelStream().forEach(r -> {
+                if (s.equals(r.get("key"))) {
+                    map.put("value", r.get("value"));
+                    all[0] += (Long) r.get("value");
                 }
             });
             res.add(map);
         });
         Map all2 = res.get(0);
-        all2.put("value",all[0]);
+        all2.put("value", all[0]);
         res.set(0, all2);
         return res;
     }
@@ -109,15 +114,15 @@ public class JkOrderServiceImpl implements IJkOrderService {
      */
     @Override
     public List<JkOrderVo> queryList(JkOrderBo bo) {
-        LambdaQueryWrapper<JkOrder> lqw = buildQueryWrapper(bo,true);
+        LambdaQueryWrapper<JkOrder> lqw = buildQueryWrapper(bo, true);
         return baseMapper.selectVoList(lqw);
     }
 
-    private LambdaQueryWrapper<JkOrder> buildQueryWrapper(JkOrderBo bo,boolean orderAsc) {
+    private LambdaQueryWrapper<JkOrder> buildQueryWrapper(JkOrderBo bo, boolean orderAsc) {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<JkOrder> lqw = Wrappers.lambdaQuery();
         //是否排序
-        if(orderAsc){
+        if (orderAsc) {
 //            lqw.orderByAsc(JkOrder::getOrderId);
             lqw.orderByDesc(JkOrder::getReviewStatus);
             lqw.orderByAsc(JkOrder::getOrderStatus);
@@ -129,24 +134,24 @@ public class JkOrderServiceImpl implements IJkOrderService {
         lqw.like(StringUtils.isNotBlank(bo.getEncode()), JkOrder::getEncode, bo.getEncode());
         lqw.like(StringUtils.isNotBlank(bo.getRawMaterials()), JkOrder::getRawMaterials, bo.getRawMaterials());
         lqw.eq(bo.getQuantity() != null, JkOrder::getQuantity, bo.getQuantity());
-        if(bo.getHandlerId() != null){
+        if (bo.getHandlerId() != null) {
             String[] handlerIds = bo.getHandlerId().split(",");
-            String sql ="";
-            for (int i=0;i<handlerIds.length;i++){
-                if(i==0){
-                    sql="handler_id like '%"+handlerIds[i]+"%' ";
+            String sql = "";
+            for (int i = 0; i < handlerIds.length; i++) {
+                if (i == 0) {
+                    sql = "handler_id like '%" + handlerIds[i] + "%' ";
                 }
-                if(i>0){
-                    sql=sql+" or handler_id like '%"+handlerIds[i]+"%' ";
+                if (i > 0) {
+                    sql = sql + " or handler_id like '%" + handlerIds[i] + "%' ";
                 }
             }
-            lqw.apply("("+sql+")");
+            lqw.apply("(" + sql + ")");
         }
-        if(params.get("beginDeliveryTime") != null && params.get("endDeliveryTime") != null){
-            lqw.apply("( delivery_time BETWEEN CAST('"+params.get("beginDeliveryTime") +"'AS DATE) AND CAST('"+params.get("endDeliveryTime")+ "'AS DATE) )");
+        if (params.get("beginDeliveryTime") != null && params.get("endDeliveryTime") != null) {
+            lqw.apply("( delivery_time BETWEEN CAST('" + params.get("beginDeliveryTime") + "'AS DATE) AND CAST('" + params.get("endDeliveryTime") + "'AS DATE) )");
         }
 
-        if(params.get("flag") != null ){
+        if (params.get("flag") != null) {
             switch (params.get("flag").toString()) {
                 //查询未审核/审核不通过的订单
                 case "0":
@@ -158,7 +163,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
                     break;
                 //查询开票数量小于订单数量的订单
                 case "2":
-                    lqw.apply(" quantity > pay_number and order_status in ('7','8','11')" );
+                    lqw.apply(" quantity > pay_number and order_status in ('7','8','11')");
                     break;
                 case "3":
                     lqw.apply(" order_status in ('2','10','12')");
@@ -184,7 +189,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
         lqw.eq(bo.getProductionType() != null, JkOrder::getProductionType, bo.getProductionType());
         lqw.eq(bo.getProductionStatus() != null, JkOrder::getProductionStatus, bo.getProductionStatus());
         //不是系统管理员只能查看自己有关订单
-        if(!LoginHelper.isSuperAdmin()){
+        if (!LoginHelper.isSuperAdmin()) {
             lqw.like(StringUtils.isNotBlank(bo.getHandlerId()), JkOrder::getHandlerId, bo.getHandlerId());
             lqw.like(StringUtils.isNotBlank(bo.getReviewerId()), JkOrder::getReviewerId, bo.getReviewerId());
         }
@@ -205,7 +210,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
         if (flag) {
             bo.setOrderId(add.getOrderId());
             //新增成功自动注入当前订单所属产品的所有流程数据，存为订单历史
-            if (bo.getOrderType() == 1){
+            if (bo.getOrderType() == 1) {
                 insertHistoryOrder(add);
             }
 
@@ -225,8 +230,10 @@ public class JkOrderServiceImpl implements IJkOrderService {
         validEntityBeforeSave(update);
         return baseMapper.updateById(update) > 0;
     }
+
     /**
-     *订单发货
+     * 订单发货
+     *
      * @param bo
      * @return 是否修改成功
      */
@@ -236,34 +243,34 @@ public class JkOrderServiceImpl implements IJkOrderService {
         JkOrder update = MapstructUtils.convert(bo, JkOrder.class);
         Long shipmentsNumber = update.getShipmentsNumber();
         //查询已经发货的数量
-        JkOrderVo vo= baseMapper.selectVoById(update.getOrderId());
-        if(vo.getQuantity().compareTo(vo.getShipmentsNumber()+update.getShipmentsNumber())<0){
+        JkOrderVo vo = baseMapper.selectVoById(update.getOrderId());
+        if (vo.getQuantity().compareTo(vo.getShipmentsNumber() + update.getShipmentsNumber()) < 0) {
             return R.fail("发货失败~！发货数量超过订单数量，请核实！");
         }
         //核实仓库中是否存在相应数量的货
-        JkProductWarehouseBo jkProductWarehouseBo =new JkProductWarehouseBo();
+        JkProductWarehouseBo jkProductWarehouseBo = new JkProductWarehouseBo();
         jkProductWarehouseBo.setOrderId(bo.getOrderId());
         jkProductWarehouseBo.setContractNumber(bo.getContractNumber());
         List<JkProductWarehouseVo> jkProductWarehouseVoList = jkProductWarehouseService.queryList(jkProductWarehouseBo);
-        if(jkProductWarehouseVoList.size()==0||jkProductWarehouseVoList == null){
+        if (jkProductWarehouseVoList.size() == 0 || jkProductWarehouseVoList == null) {
             return R.fail("发货失败~！仓库无该产品，请核实！");
         }
         Long inventoryQuantity = 0L;
-        for (JkProductWarehouseVo jkProductWarehouseVo:jkProductWarehouseVoList){
-            inventoryQuantity = inventoryQuantity +jkProductWarehouseVo.getInventoryQuantity();
+        for (JkProductWarehouseVo jkProductWarehouseVo : jkProductWarehouseVoList) {
+            inventoryQuantity = inventoryQuantity + jkProductWarehouseVo.getInventoryQuantity();
         }
-        if(inventoryQuantity<update.getShipmentsNumber()){
+        if (inventoryQuantity < update.getShipmentsNumber()) {
             return R.fail("发货失败~！发货数量超过库存数量，请核实！");
         }
-        update.setShipmentsNumber(vo.getShipmentsNumber()+update.getShipmentsNumber());
-        if(baseMapper.updateById(update) > 0){
+        update.setShipmentsNumber(vo.getShipmentsNumber() + update.getShipmentsNumber());
+        if (baseMapper.updateById(update) > 0) {
             //扣除仓库的库存
-            for (JkProductWarehouseVo jkProductWarehouseVo:jkProductWarehouseVoList){
-                if(jkProductWarehouseVo.getInventoryQuantity().compareTo(shipmentsNumber)<0){
+            for (JkProductWarehouseVo jkProductWarehouseVo : jkProductWarehouseVoList) {
+                if (jkProductWarehouseVo.getInventoryQuantity().compareTo(shipmentsNumber) < 0) {
                     shipmentsNumber = shipmentsNumber - jkProductWarehouseVo.getInventoryQuantity();
                     jkProductWarehouseVo.setInventoryQuantity(0L);
-                }else {
-                    jkProductWarehouseVo.setInventoryQuantity(jkProductWarehouseVo.getInventoryQuantity()-shipmentsNumber);
+                } else {
+                    jkProductWarehouseVo.setInventoryQuantity(jkProductWarehouseVo.getInventoryQuantity() - shipmentsNumber);
                     shipmentsNumber = 0L;
                 }
                 jkProductWarehouseBo.setProductId(jkProductWarehouseVo.getProductId());
@@ -271,18 +278,19 @@ public class JkOrderServiceImpl implements IJkOrderService {
                 jkProductWarehouseBo.setProductName(jkProductWarehouseVo.getProductName());
                 jkProductWarehouseBo.setProductCode(jkProductWarehouseVo.getProductCode());
                 jkProductWarehouseService.updateByBo(jkProductWarehouseBo);
-                if(shipmentsNumber == 0L){
+                if (shipmentsNumber == 0L) {
                     break;
                 }
             }
             return R.ok();
-        }else {
+        } else {
             return R.fail();
         }
     }
 
     /**
-     *订单开票
+     * 订单开票
+     *
      * @param bo
      * @return 是否修改成功
      */
@@ -291,23 +299,23 @@ public class JkOrderServiceImpl implements IJkOrderService {
     public R updateByPay(JkOrderBo bo) {
         JkOrder update = MapstructUtils.convert(bo, JkOrder.class);
         //查询已经开票的数量
-        JkOrderVo vo= baseMapper.selectVoById(update.getOrderId());
-        if(vo.getQuantity().compareTo(vo.getPayNumber()+update.getPayNumber())<0){
+        JkOrderVo vo = baseMapper.selectVoById(update.getOrderId());
+        if (vo.getQuantity().compareTo(vo.getPayNumber() + update.getPayNumber()) < 0) {
             return R.fail("开票失败~！开票数量超过订单数量，请核实！");
         }
         //核实发货数量
-        if(vo.getShipmentsNumber().compareTo(vo.getPayNumber()+update.getPayNumber())<0){
+        if (vo.getShipmentsNumber().compareTo(vo.getPayNumber() + update.getPayNumber()) < 0) {
             return R.fail("开票失败~！开票数量超过发货数量，请核实！");
         }
-        if(vo.getPayNumber()!=0&&vo.getPayNumber()!=null){
-            update.setPayNumber(vo.getPayNumber()+update.getPayNumber());
+        if (vo.getPayNumber() != 0 && vo.getPayNumber() != null) {
+            update.setPayNumber(vo.getPayNumber() + update.getPayNumber());
         }
-        if(vo.getPayMoney()!=null){
+        if (vo.getPayMoney() != null) {
             update.setPayMoney(vo.getPayMoney().add(update.getPayMoney()));
         }
-        if(baseMapper.updateById(update) > 0){
+        if (baseMapper.updateById(update) > 0) {
             return R.ok();
-        }else {
+        } else {
             return R.fail();
         }
     }
@@ -315,7 +323,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
     /**
      * 保存前的数据校验
      */
-    private void validEntityBeforeSave(JkOrder entity){
+    private void validEntityBeforeSave(JkOrder entity) {
         //TODO 做一些数据校验,如唯一约束
         //根据附件ID设置附件地址
         if (StringUtils.isNotEmpty(entity.getAttachment())) {
@@ -334,7 +342,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
             entity.setReviewer(userService.appendUserName(entity.getReviewerId()));
         }
         //如果审核状态不为空
-        if(StringUtils.isNotEmpty(entity.getReviewStatus())){
+        if (StringUtils.isNotEmpty(entity.getReviewStatus())) {
             editReviewStatus(entity);
         }
     }
@@ -386,7 +394,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
                     jkHistoryOrderInfo.setSort(schemeVo.getSort());
                     if (count == 1) {
                         jkHistoryOrderInfo.setProductNum(bo.getQuantity());
-                    }else {
+                    } else {
                         jkHistoryOrderInfo.setProductNum(0L);
                     }
                     jkHistoryOrderInfoList.add(jkHistoryOrderInfo);
@@ -400,21 +408,22 @@ public class JkOrderServiceImpl implements IJkOrderService {
 
     /**
      * 根据传过来的ReviewStatus判断该走什么流程
-     * */
-    private void editReviewStatus(JkOrder entity){
+     *
+     */
+    private void editReviewStatus(JkOrder entity) {
         String nickname = LoginHelper.getLoginUser().getNickname();
-        switch (entity.getReviewStatus()){
+        switch (entity.getReviewStatus()) {
             case "待审核":
                 entity.setReviewStatus("待审核");
                 //订单默认未审核
                 entity.setOrderStatus(1L);
                 break;
             case "审核不通过":
-                entity.setReviewStatus("【"+nickname+"】审核不通过");
+                entity.setReviewStatus("【" + nickname + "】审核不通过");
                 entity.setOrderStatus(9L);
                 break;
             case "审核通过":
-                if(StringUtils.isEmpty(entity.getReviewerId())){
+                if (StringUtils.isEmpty(entity.getReviewerId())) {
                     entity.setReviewerId(LoginHelper.getLoginUser().getUserId().toString());
                     entity.setReviewer(userService.appendUserName(entity.getReviewerId()));
                 }
@@ -440,7 +449,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
                 entity.setOrderStatus(4L);
                 //编辑历史
                 Boolean b = editHistory(entity);
-                if(b){
+                if (b) {
                     //启用历史订单表中的流程
                     jkHistoryOrderInfoService.enableByOrderId(entity.getOrderId());
                 }
@@ -448,6 +457,36 @@ public class JkOrderServiceImpl implements IJkOrderService {
             case "采购成品":
                 entity.setReviewStatus("审核通过");
                 entity.setOrderStatus(3L);
+                break;
+            case "生产检验":
+                if (entity.getOrderStatus() == 18) {
+                    entity.setReviewStatus("审核通过");
+                    //审核通过则新增内存
+                    //执行入库操作 先查询是否已有库存信息
+                    JkProductWarehouse jkProductWarehouse = jkProductWarehouseMapper.selectOne(new LambdaQueryWrapper<JkProductWarehouse>()
+                        .eq(JkProductWarehouse::getOrderId, entity.getOrderId()));
+                    if (jkProductWarehouse == null) {
+                        //无库存则新增库存
+                        jkProductWarehouse = new JkProductWarehouse();
+                        jkProductWarehouse.setOrderId(entity.getOrderId());
+                        jkProductWarehouse.setInventoryQuantity(entity.getQuantity());
+                        jkProductWarehouse.setContractNumber(entity.getContractNumber());
+                        jkProductWarehouse.setProductName(entity.getProductName());
+                        jkProductWarehouseMapper.insert(jkProductWarehouse);
+                    } else {
+                        BigDecimal inventoryQuantity = new BigDecimal(jkProductWarehouse.getInventoryQuantity()).add(new BigDecimal(entity.getQuantity()));
+                        //有库存则修改库存数量
+                        jkProductWarehouseMapper.update(new LambdaUpdateWrapper<JkProductWarehouse>()
+                            .eq(JkProductWarehouse::getOrderId, entity.getOrderId())
+                            .set(JkProductWarehouse::getInventoryQuantity, inventoryQuantity));
+                    }
+                    //将订单状态更新为已入库
+                    entity.setOrderStatus(5L);
+                    entity.setProductionStatus("已入库");
+                } else if (entity.getOrderStatus() == 19) {
+                    entity.setReviewStatus("审核不通过");
+                    entity.setProductionStatus("成品检验未通过");
+                }
                 break;
         }
     }
@@ -461,7 +500,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
      */
     @Override
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
-        if(isValid){
+        if (isValid) {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteByIds(ids) > 0;
