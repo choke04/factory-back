@@ -98,7 +98,7 @@
 				</view>
 				<view class="upload-container">
 					<template v-if="mode==='view'||mode==='auditLook'">
-						<uni-forms-item label="审核凭证">
+						<uni-forms-item label="复核凭证">
 							<view v-if="auditOssList.length">
 								<view v-for="(file, index) in auditOssList" :key="index" class="image-box">
 									<image :src="file.url" class="preview-image" @click="previewImage(file.url)" />
@@ -109,15 +109,15 @@
 					</template>
 				</view>
 				<view class="section" v-if="mode==='auditLook'">
-					<view class="title">审批意见：</view>
-					<textarea v-model="this.application.auditReason" class="textarea" placeholder="请输入审批意见..." required
+					<view class="title">复核意见：</view>
+					<textarea v-model="this.application.auditReason" class="textarea" placeholder="请输入复核意见..." required
 						:disabled="mode==='auditLook'"></textarea>
 				</view>
 				<view v-if="mode==='auditLook'">
 					<jushi-signature base64 @change="signatureChange"
 						v-if="mode==='auditLook' && !signatureAuditStatus"></jushi-signature>
 					<view class="" style="margin-top: 20rpx;" v-if="signatureAuditStatus">
-						<text class="text">审批人签名</text>
+						<text class="text">复核人签名</text>
 						<view class="preview">
 							<image :src="this.application.auditSignature" mode="" style="width: 100%;" required></image>
 						</view>
@@ -127,7 +127,7 @@
 			<br />
 			<view class="button-container">
 				<button type="primary" v-if="mode==='approval'" @click="submit('submit')">提交</button>
-				<button type="primary" v-if="mode==='audit'" @click="approvalVerifyOpen()">审批</button>
+				<button type="primary" v-if="mode==='audit'" @click="approvalVerifyOpen()">复核</button>
 				<button type="default" @click="goBack()" style="float: right">返回</button>
 			</view>
 		</view>

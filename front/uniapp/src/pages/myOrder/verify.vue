@@ -1,7 +1,7 @@
 <template>
   <view class="container">
     <view class="upload-container">
-      <view class="title">审批凭证：</view>
+      <view class="title">复核凭证：</view>
       <view v-for="(file, index) in fileList" :key="index" class="image-box">
         <image name="auditOssId" :src="file.url" class="preview-image" @click="previewImage(file.url)" required/>
         <view class="delete-button" @click="removeImage(index)">
@@ -15,8 +15,8 @@
     </view>
 
     <view class="section">
-      <view class="title">审批意见：</view>
-      <textarea v-model="this.fromAudit.auditReason" class="textarea" placeholder="请输入审批意见..."
+      <view class="title">复核意见：</view>
+      <textarea v-model="this.fromAudit.auditReason" class="textarea" placeholder="请输入复核意见..."
                 required></textarea>
     </view>
 
@@ -37,10 +37,7 @@
     </view>
 
     <view class="footer">
-      <button @click="handleOpen()">提交审批</button>
-    </view>
-    <view class="footer2">
-      <button @click="handleBack()">驳回</button>
+      <button @click="handleOpen()">复核</button>
     </view>
   </view>
 </template>
@@ -86,13 +83,13 @@ export default {
         auditOssId: {
           rules: [{
             required: true,
-            errorMessage: '审批凭证不能为空',
+            errorMessage: '复核凭证不能为空',
           }]
         },
         auditReason: {
           rules: [{
             required: true,
-            errorMessage: '审批意见不能为空'
+            errorMessage: '复核意见不能为空'
           }]
         },
         auditSignature: {
@@ -268,7 +265,7 @@ export default {
       }
       if (!this.fromAudit.auditReason) {
         uni.showToast({
-          title: '请输入审批意见',
+          title: '请输入复核意见',
           icon: 'none',
         });
         return;
@@ -283,11 +280,11 @@ export default {
       this.fromAudit.auditStatus = 'verify';
       uni.showModal({
         title: '确认操作', // 对话框标题
-        content: '是否确认审批？', // 对话框内容
+        content: '是否确认复核？', // 对话框内容
         showCancel: true, // 是否显示取消按钮
         success: async (res) => {
           if (res.confirm) {
-            //执行审批操作
+            //执行复核操作
             // 准备提交的数据
             const submitData = {
               ...this.fromAudit,
@@ -312,7 +309,7 @@ export default {
       }
       if (!this.fromAudit.auditReason) {
         uni.showToast({
-          title: '请输入审批意见',
+          title: '请输入复核意见',
           icon: 'none',
         });
         return;
@@ -331,7 +328,7 @@ export default {
         showCancel: true, // 是否显示取消按钮
         success: async (res) => {
           if (res.confirm) {
-            //执行审批操作
+            //执行复核操作
             // 准备提交的数据
             const submitData = {
               ...this.fromAudit,

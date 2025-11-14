@@ -86,4 +86,8 @@ public class JkPurchaseRecordsBo extends BaseEntity {
      * */
     private String finishedProductUrl;
 
+    /**
+     * 订单状态
+     */
+    private Long orderStatus;
 }

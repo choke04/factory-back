@@ -46,8 +46,8 @@
     </transition>
 
     <el-card shadow="never">
-      <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange"
-        header-row-class-name="sticky-header" :max-height="tableMaxHeight" style="overflow: auto;">
+      <el-table v-loading="loading" :data="orderList" header-row-class-name="sticky-header" :max-height="tableMaxHeight"
+        style="overflow: auto;">
         <el-table-column label="操作" align="center" width="180">
           <template #default="scope">
             <el-tooltip content="采购材料" placement="top">
@@ -88,7 +88,7 @@
 
         <el-table-column label="审核人" align="center" prop="reviewer" />
         <el-table-column label="审核状态" align="center" prop="reviewStatus" />
-        <el-table-column label="订单状态" align="center" prop="orderStatus">
+        <el-table-column label="订单状态" align="center" prop="orderStatus" width="130">
           <template #default="scope">
             <dict-tag :options="order_status" :value="scope.row.orderStatus" />
           </template>
@@ -303,6 +303,7 @@
 
   const { queryParams, form, rules } = toRefs(data);
   const { queryParams2, form2, rules2 } = toRefs(data2);
+  const originalOrderStatus = ref<number | undefined>();
   /**
    * 获取所有产品列表
    */
@@ -318,17 +319,7 @@
     queryParams.value.params['flag'] = '3';
     proxy?.addDateRange(queryParams.value, dateRangeDeliveryTime.value, 'DeliveryTime');
     const res = await listOrder(queryParams.value);
-    //循环校验.可优化
-    for (let n = 0; n < res.total; n++) {
-      queryParams2.value.encode = res.rows[n].encode;
-      queryParams2.value.orderId = res.rows[n].orderId;
-      queryParams2.value.contractNumber = res.rows[n].contractNumber;
-      queryParams2.value.productName = res.rows[n].productName;
-      const res2 = await listPurchaseRecords(queryParams2.value);
-      if (res2.total === 0) {
-        orderList.value.push(res.rows[n]);
-      }
-    }
+    orderList.value = res.rows; // ✅ 正确赋值
     loading.value = false;
   };
 
@@ -364,13 +355,13 @@
     reset();
     const _orderId = row?.orderId || ids.value[0];
     const res = await getOrder(_orderId);
-
     if (orderStatus === '投入生产') {
       res.data.orderStatus = 10;
       res.data.reviewStatus = '开始生产';
     }
-
     Object.assign(form.value, res.data);
+    originalOrderStatus.value = res.data.orderStatus; // ✅ 单独存一份
+    form.value.orderStatus = undefined;               // ✅ 界面字段清空
     dialog.visible = true;
     dialog.title = orderStatus;
   };
@@ -380,12 +371,10 @@
     orderFormRef.value?.validate(async (valid : boolean) => {
       if (valid) {
         buttonLoading.value = true;
-        console.log(orderFormRef.value.reviewStatus + "33333333333333")
-        console.log(form.value + "33333333333333")
         if (!form.value.reviewStatus) {
           form.value.reviewStatus = undefined;
         }
-        if (form.value.orderStatus === '投入生产') {
+        if (originalOrderStatus.value === '投入生产') {
           form.value.orderStatus = 10;
         }
         await updateOrder(form.value).finally(() => (buttonLoading.value = false));
@@ -438,20 +427,29 @@
   };
   // 动态过滤订单状态选项
   const filteredReviewStatusOptions = computed(() => {
+    const s = originalOrderStatus.value;
     if (form.value.orderType === 1) {
-      //审核通过
-      if (form.value.orderStatus === 2) {
+      //自制
+      if (s === 2) {
+        //审核通过
         return reviewStatusOptions.typeA;
       }
-      if (form.value.orderStatus === 3) {
-        return reviewStatusOptions.typeC;
+      if (s === 3) {
+        //采购中
+        return reviewStatusOptions.typeA;
       }
-      if (form.value.orderStatus === 10) {
+      if (s === 10) {
+        //来料检验通过
         return reviewStatusOptions.typeD;
       }
+      //默认
       return reviewStatusOptions.typeA;
     } else if (form.value.orderType === 2) {
-      return reviewStatusOptions.typeB;
+      //外协
+      if (s === 2) {
+        //审核通过
+        return reviewStatusOptions.typeB;
+      }
     }
     // 默认返回全部
     return options;

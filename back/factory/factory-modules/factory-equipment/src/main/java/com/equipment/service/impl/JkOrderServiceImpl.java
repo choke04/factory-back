@@ -56,7 +56,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
     private final JkProductWarehouseMapper jkProductWarehouseMapper;
 
     // 声明并初始化字段
-    private List<String> status = new ArrayList<>(List.of("订单总量", "待审核", "审核通过", "审核不通过", "采购中", "来料检验中", "生产中", "已入库", "已发货", "已开票", "已结款"));
+    private List<String> status = new ArrayList<>(List.of("订单总量", "待审核", "审核通过", "审核不通过", "采购中", "来料待检验", "来料检验通过","采购检验通过","生产中", "已入库", "已发货", "已开票", "已结款"));
 
     /**
      * 查询俊凯-订单
@@ -263,6 +263,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
             return R.fail("发货失败~！发货数量超过库存数量，请核实！");
         }
         update.setShipmentsNumber(vo.getShipmentsNumber() + update.getShipmentsNumber());
+        update.setProductionStatus("已发货");
         if (baseMapper.updateById(update) > 0) {
             //扣除仓库的库存
             for (JkProductWarehouseVo jkProductWarehouseVo : jkProductWarehouseVoList) {
@@ -428,7 +429,6 @@ public class JkOrderServiceImpl implements IJkOrderService {
                     entity.setReviewer(userService.appendUserName(entity.getReviewerId()));
                 }
                 entity.setReviewStatus("审核通过");
-                entity.setReviewStatus("审核通过");
 //                entity.setOrderStatus(2L);
                 break;
             case "采购材料":
@@ -455,8 +455,34 @@ public class JkOrderServiceImpl implements IJkOrderService {
                 }
                 break;
             case "采购成品":
-                entity.setReviewStatus("审核通过");
-                entity.setOrderStatus(3L);
+                if (entity.getOrderStatus() == 17) {
+                    entity.setReviewStatus("审核通过");
+                    //审核通过则新增内存
+                    //执行入库操作 先查询是否已有库存信息
+                    JkProductWarehouse jkProductWarehouse = jkProductWarehouseMapper.selectOne(new LambdaQueryWrapper<JkProductWarehouse>()
+                        .eq(JkProductWarehouse::getOrderId, entity.getOrderId()));
+                    if (jkProductWarehouse == null) {
+                        //无库存则新增库存
+                        jkProductWarehouse = new JkProductWarehouse();
+                        jkProductWarehouse.setOrderId(entity.getOrderId());
+                        jkProductWarehouse.setInventoryQuantity(entity.getQuantity());
+                        jkProductWarehouse.setContractNumber(entity.getContractNumber());
+                        jkProductWarehouse.setProductName(entity.getProductName());
+                        jkProductWarehouseMapper.insert(jkProductWarehouse);
+                    } else {
+                        BigDecimal inventoryQuantity = new BigDecimal(jkProductWarehouse.getInventoryQuantity()).add(new BigDecimal(entity.getQuantity()));
+                        //有库存则修改库存数量
+                        jkProductWarehouseMapper.update(new LambdaUpdateWrapper<JkProductWarehouse>()
+                            .eq(JkProductWarehouse::getOrderId, entity.getOrderId())
+                            .set(JkProductWarehouse::getInventoryQuantity, inventoryQuantity));
+                    }
+                    //将订单状态更新为已入库
+                    entity.setOrderStatus(5L);
+                    entity.setProductionStatus("已入库");
+                } else if (entity.getOrderStatus() == 16) {
+                    entity.setReviewStatus("审核不通过");
+                    entity.setProductionStatus("成品检验未通过");
+                }
                 break;
             case "生产检验":
                 if (entity.getOrderStatus() == 18) {

@@ -74,7 +74,7 @@
                 :max-height="tableMaxHeight"
                 style="overflow: auto;">
 <!--        <el-table-column type="selection" width="55" align="center" />-->
-        <el-table-column label="操作" align="center" width="50">
+        <el-table-column label="操作" align="center" width="100">
           <template #default="scope">
             <el-tooltip content="生产详情" placement="top">
               <el-button link v-if="shouldShowButton4(scope.row)" type="primary" icon="View" @click="handleView(scope.row)"

@@ -10,12 +10,12 @@
                 <view class="left">
                   <view class="store" v-if="false">所属流程：{{ item?.historyId || '未知' }}</view>
                   <view class="store">所属流程：{{ item?.schemeName || '未知' }}</view>
-                  <view class="store">审核人：{{ item?.auditorName || '未知' }}</view>
+                  <view class="store">复核人：{{ item?.auditorName || '未知' }}</view>
                 </view>
               </view>
               <view class="item">
                 <view class="right" style="display: flex;">
-                  <view class="number">已审核{{ item?.applicantAllNum || '0' }}</view>
+                  <view class="number">已复核{{ item?.applicantAllNum || '0' }}</view>
                 </view>
               </view>
               <view class="bottom">
