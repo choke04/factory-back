@@ -70,10 +70,10 @@
               <el-button link v-if="shouldShowButton(scope.row)" type="primary" icon="Plus" @click="handleAudit(scope.row)"
                          v-hasPermi="['system:fp:kp']"></el-button>
             </el-tooltip>
-            <el-tooltip content="收款" placement="top">
+            <!-- <el-tooltip content="收款" placement="top">
               <el-button link v-if="shouldShowButton2(scope.row)" type="primary" icon="SuccessFilled" @click="success(scope.row)"
                          v-hasPermi="['system:fp:sk']"></el-button>
-            </el-tooltip>
+            </el-tooltip> -->
           </template>
         </el-table-column>
         <el-table-column label="合同编号" align="center" prop="contractNumber"/>

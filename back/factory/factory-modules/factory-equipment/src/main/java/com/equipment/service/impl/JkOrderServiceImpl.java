@@ -174,7 +174,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
                     break;
                 //查询待发起采购的订单
                 case "5":
-                    lqw.apply(" ( (order_status='2' and order_type='2') or order_status = '3' )");
+                    lqw.apply("order_status = '3'");
                     break;
                 case "6":
                     lqw.apply(" order_status in ('13','14','15','12','16','19')");

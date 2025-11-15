@@ -522,6 +522,12 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
     orderType: [
       {required: true, message: "订单类型不能为空", trigger: "blur"}
     ],
+    productionType: [
+      {required: true, message: "生产线不能为空", trigger: "blur"}
+    ],
+    reviewStatus: [
+      {required: true, message: "审核意见不能为空", trigger: "blur"}
+    ],
   }
 });
 
