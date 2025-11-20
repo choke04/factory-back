@@ -119,4 +119,18 @@ public class JkMyAgentInfoVo {
      * 删除标记
      */
     private String delFlag;
+
+    /**
+     * 申请人
+     */
+    private String applicantName;
+
+    /**
+     * 物料编码
+     */
+    private String encode;
+    /**
+     * 审核人
+     */
+    private String auditName;
 }

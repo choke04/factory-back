@@ -116,7 +116,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         contract_number,
         order_id,
         product_name,
-        application_name,
+        applicant_name,
         audit_name
         FROM
         (
@@ -145,7 +145,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         jo.contract_number,
         jo.order_id,
         jo.product_name,
-        su0.nick_name AS application_name,
+        su0.nick_name AS applicant_name,
         su1.nick_name AS audit_name
         FROM
         jk_agent_info jai

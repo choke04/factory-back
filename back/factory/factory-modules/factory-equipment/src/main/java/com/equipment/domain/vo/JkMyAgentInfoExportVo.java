@@ -26,14 +26,19 @@ public class JkMyAgentInfoExportVo {
     @ExcelProperty(value = "合同编号" , order = 1)
     private String contractNumber;
     /**
+     * 物料编码
+     */
+    @ExcelProperty(value = "物料编码",order = 2)
+    private String encode;
+    /**
      * 订单名称
      */
-    @ExcelProperty(value = "产品名称",order = 2)
+    @ExcelProperty(value = "产品名称",order = 3)
     private String productName;
     /**
      * 申请数量
      */
-    @ExcelProperty(value = "申请数量",order = 4)
+    @ExcelProperty(value = "申请数量",order = 5)
     private Integer applicantNum;
     /**
      * 审核原因
@@ -43,32 +48,32 @@ public class JkMyAgentInfoExportVo {
     /**
      *  流程状态
      */
-    @ExcelProperty(value = "流程状态",order = 8, converter = ExcelDictConvert.class)
+    @ExcelProperty(value = "流程状态",order = 9, converter = ExcelDictConvert.class)
     @ExcelDictFormat(dictType = "wf_business_status")
     private String flowStatus;
     /**
      * 申请时间
      */
-    @ExcelProperty(value = "申请时间",order = 7)
+    @ExcelProperty(value = "申请时间",order = 8)
     private Date applicantTime;
     /**
      * 任务名称
      */
-    @ExcelProperty(value = "当前流程",order = 3)
+    @ExcelProperty(value = "当前流程",order = 4)
     private String schemeName;
     /**
      * 申请人
      */
-    @ExcelProperty(value = "申请人",order = 6)
+    @ExcelProperty(value = "申请人",order = 7)
     private String applicantName;
     /**
      * 审核人
      */
-    @ExcelProperty(value = "复核人",order = 9)
+    @ExcelProperty(value = "复核人",order = 10)
     private String auditName;
     /**
      * 价格
      */
-    @ExcelProperty(value = "价格",order = 5)
+    @ExcelProperty(value = "价格",order = 6)
     private BigDecimal price;
 }
