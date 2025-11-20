@@ -42,8 +42,10 @@
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="申请id" align="center" prop="applicantId" v-if="false" />
         <el-table-column label="合同编号" align="center" prop="contractNumber" />
+        <el-table-column label="物料号" align="center" prop="encode" />
         <el-table-column label="产品名称" align="center" prop="productName" />
         <el-table-column label="当前流程" align="center" prop="schemeName" />
+        <el-table-column label="申请人" align="center" prop="applicantName" />
         <el-table-column label="申请数量" align="center" prop="applicantNum" />
         <el-table-column label="单价" align="center" prop="price" />
         <el-table-column label="申请凭证" align="center" prop="applicantOssUrl" width="100">
