@@ -81,8 +81,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                      jo.contract_number,
                      jo.order_id,
                      jo.product_name,
-                     su0.nick_name as application_name,
-                     su1.nick_name as audit_name
+                     su0.nick_name as audit_name,
+                     su1.nick_name as application_name
               FROM jk_agent_info jai
                        LEFT JOIN jk_history_order_info jh ON jh.history_id = jai.history_scheme_id
                        LEFT JOIN jk_order jo ON jh.order_id = jo.order_id
@@ -145,8 +145,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         jo.contract_number,
         jo.order_id,
         jo.product_name,
-        su0.nick_name AS applicant_name,
-        su1.nick_name AS audit_name
+        su0.nick_name AS audit_name,
+        su1.nick_name AS applicant_name
         FROM
         jk_agent_info jai
         LEFT JOIN jk_history_order_info jh ON jh.history_id = jai.history_scheme_id
