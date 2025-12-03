@@ -144,7 +144,9 @@ public class WxJobSchedule {
         //默认密码为username@2025
         sysUserBo.setPassword(BCrypt.hashpw(user.getUserId() + "@2025"));
         SysUserVo sysUserVo = sysUserService.selectByOpenUserid(userOpenId);
-        if (StringUtils.isNull(sysUserVo.getUserName())) {
+        if (sysUserVo == null) {
+            sysUserService.insertUserNoPermission(sysUserBo);
+        }else if (StringUtils.isNull(sysUserVo.getUserName())) {
             sysUserService.insertUserNoPermission(sysUserBo);
         } else {
             //根据用户信息查询角色信息

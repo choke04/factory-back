@@ -53,7 +53,7 @@ const props = defineProps({
     default: () => []
   },
   // 图片数量限制
-  limit: propTypes.number.def(5),
+  limit: propTypes.number.def(20),
   // 大小限制(MB)
   fileSize: propTypes.number.def(5),
   // 文件类型, 例如['png', 'jpg', 'jpeg']
