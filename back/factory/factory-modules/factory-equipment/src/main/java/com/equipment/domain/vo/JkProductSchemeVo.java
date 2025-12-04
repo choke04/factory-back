@@ -2,6 +2,8 @@ package com.equipment.domain.vo;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.equipment.common.translation.annotation.Translation;
+import com.equipment.common.translation.constant.TransConstant;
 import com.equipment.config.ArrayTypeHandler;
 import com.equipment.domain.JkProductScheme;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;

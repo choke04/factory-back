@@ -64,7 +64,8 @@ public class JkProductServiceImpl implements IJkProductService {
      */
     @Override
     public List<JkProductVo> queryList(JkProductBo bo) {
-        LambdaQueryWrapper<JkProduct> lqw = buildQueryWrapper(bo);
+        LambdaQueryWrapper<JkProduct> lqw = Wrappers.lambdaQuery();
+        lqw.eq(StringUtils.isNotBlank(bo.getProductName()), JkProduct::getProductName, bo.getProductName());
         return baseMapper.selectVoList(lqw);
     }
 

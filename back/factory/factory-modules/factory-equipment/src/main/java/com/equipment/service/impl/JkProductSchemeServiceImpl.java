@@ -43,7 +43,7 @@ public class JkProductSchemeServiceImpl implements IJkProductSchemeService {
      * @return 产品生产流程
      */
     @Override
-    public JkProductSchemeVo queryById(Long schemeId){
+    public JkProductSchemeVo queryById(Long schemeId) {
         JkProductSchemeVo jkProductSchemeVo = baseMapper.selectVoById(schemeId);
         jkProductSchemeVo.setProductName(jkProductService.queryById(jkProductSchemeVo.getProductId()).getProductName());
         return jkProductSchemeVo;
@@ -72,14 +72,14 @@ public class JkProductSchemeServiceImpl implements IJkProductSchemeService {
     @Override
     public List<JkProductSchemeVo> queryList(JkProductSchemeBo bo) {
         LambdaQueryWrapper<JkProductScheme> lqw = buildQueryWrapper(bo);
-        return baseMapper.selectVoList(lqw);
+        return baseMapper.selectVoWithProductList(lqw);
     }
 
     private LambdaQueryWrapper<JkProductScheme> buildQueryWrapper(JkProductSchemeBo bo) {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<JkProductScheme> lqw = Wrappers.lambdaQuery();
         lqw.like(StringUtils.isNotBlank(bo.getSchemeName()), JkProductScheme::getSchemeName, bo.getSchemeName());
-        lqw.eq(bo.getProductId() != null, JkProductScheme::getProductId, bo.getProductId());
+        lqw.eq(StringUtils.isNotNull(bo.getProductId()), JkProductScheme::getProductId, bo.getProductId());
         lqw.orderByAsc(JkProductScheme::getProductId);
         lqw.orderByAsc(JkProductScheme::getSort);
         return lqw;
@@ -118,7 +118,7 @@ public class JkProductSchemeServiceImpl implements IJkProductSchemeService {
     /**
      * 保存前的数据校验
      */
-    private void validEntityBeforeSave(JkProductScheme entity){
+    private void validEntityBeforeSave(JkProductScheme entity) {
 
     }
 
@@ -131,7 +131,7 @@ public class JkProductSchemeServiceImpl implements IJkProductSchemeService {
      */
     @Override
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
-        if(isValid){
+        if (isValid) {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteByIds(ids) > 0;

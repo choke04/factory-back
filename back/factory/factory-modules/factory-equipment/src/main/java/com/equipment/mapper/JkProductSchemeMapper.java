@@ -10,6 +10,8 @@ import com.equipment.domain.vo.JkProductSchemeVo;
 import com.equipment.common.mybatis.core.mapper.BaseMapperPlus;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+
 /**
  * 产品生产流程Mapper接口
  *
@@ -19,4 +21,5 @@ import org.apache.ibatis.annotations.Param;
 public interface JkProductSchemeMapper extends BaseMapperPlus<JkProductScheme, JkProductSchemeVo> {
 
     Page<JkProductSchemeVo> selectVoWithProductPage(@Param("page") Page<JkProductScheme> page, @Param(Constants.WRAPPER) Wrapper<JkProductScheme> queryWrapper);
+    List<JkProductSchemeVo> selectVoWithProductList(@Param(Constants.WRAPPER) Wrapper<JkProductScheme> queryWrapper);
 }

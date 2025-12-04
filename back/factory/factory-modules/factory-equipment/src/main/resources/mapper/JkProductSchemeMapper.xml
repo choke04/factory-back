@@ -41,4 +41,42 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                        jpc.default_applicant) A
             ${ew.customSqlSegment}
     </select>
+
+    <select id="selectVoWithProductList" resultType="com.equipment.domain.vo.JkProductSchemeVo">
+        SELECT scheme_id,
+        scheme_name,
+        sort,
+        create_time,
+        product_id,
+        product_name,
+        default_auditor,
+        default_auditor_name,
+        default_applicant_list,
+        default_applicant_name_list
+        FROM (SELECT jpc.scheme_id,
+        jpc.scheme_name,
+        jpc.sort,
+        jpc.create_time,
+        jpc.product_id,
+        jp.product_name,
+        jpc.default_auditor,
+        su.nick_name                   AS default_auditor_name,
+        jpc.default_applicant AS default_applicant_list,
+        string_agg(su0.nick_name, '，') AS default_applicant_name_list
+        FROM jk_product_scheme jpc
+        LEFT JOIN jk_product jp ON jp.product_id = jpc.product_id
+        LEFT JOIN sys_user su ON su.user_id = jpc.default_auditor
+        LEFT JOIN sys_user su0 ON su0.user_id = ANY (jpc.default_applicant :: BIGINT [])
+        where jpc.del_flag = '0'
+        GROUP BY jpc.scheme_id,
+        jpc.scheme_name,
+        jpc.sort,
+        jpc.create_time,
+        jpc.product_id,
+        jp.product_name,
+        jpc.default_auditor,
+        su.nick_name,
+        jpc.default_applicant) A
+        ${ew.customSqlSegment}
+    </select>
 </mapper>

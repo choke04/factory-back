@@ -90,6 +90,8 @@ public class WxJobSchedule {
                 if (!sysDeptVo.getDeptName().equals(department.getName())) {
                     sysDeptBo.setDeptId(sysDeptVo.getDeptId());
                     flag = sysDeptService.updateDept(sysDeptBo) > 0;
+                } else {
+                    sysDeptBo.setDeptId(sysDeptVo.getDeptId());
                 }
             }
             /*
@@ -128,10 +130,10 @@ public class WxJobSchedule {
         if (Arrays.stream(userDetail.getIs_leader_in_dept()).toList().get(0).equals("1")) {
             if (isHighestDept) {
                 //最高部门领导，设为系统管理员
-                sysUserBo.setRoleIds(new Long[]{1926647971825917953L,4L});
+                sysUserBo.setRoleIds(new Long[]{1926647971825917953L, 4L});
             } else {
                 //非最高部门领导，设为部门管理员
-                sysUserBo.setRoleIds(new Long[]{3L,4L});
+                sysUserBo.setRoleIds(new Long[]{3L, 4L});
             }
         } else {
             //普通员工
@@ -146,22 +148,9 @@ public class WxJobSchedule {
         SysUserVo sysUserVo = sysUserService.selectByOpenUserid(userOpenId);
         if (sysUserVo == null) {
             sysUserService.insertUserNoPermission(sysUserBo);
-        }else if (StringUtils.isNull(sysUserVo.getUserName())) {
-            sysUserService.insertUserNoPermission(sysUserBo);
         } else {
-            //根据用户信息查询角色信息
-            List<Long> roleIds = sysRoleService.selectRoleListByUserId(sysUserVo.getUserId());
-            if (!sysUserVo.getUserName().equals(user.getUserId())||!roleIds.equals(Arrays.stream(sysUserBo.getRoleIds()).toList())) {
-                sysUserBo.setUserId(sysUserVo.getUserId());
-                boolean b = sysUserService.updateUserInfo(sysUserBo) > 0;
-                if (b) {
-                    // 新增用户岗位关联
-                    sysUserService.insertUserPost(sysUserBo, true);
-                    // 新增用户与角色管理
-                    sysUserService.insertUserRoleNoPermission(sysUserBo, true);
-                }
-
-            }
+            sysUserBo.setUserId(sysUserVo.getUserId());
+            boolean b = sysUserService.updateUserInfo(sysUserBo) > 0;
         }
     }
 }
