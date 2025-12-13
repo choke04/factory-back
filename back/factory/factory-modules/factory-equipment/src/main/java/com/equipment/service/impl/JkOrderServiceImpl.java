@@ -26,6 +26,7 @@ import com.equipment.service.IJkHistoryOrderInfoService;
 import com.equipment.service.IJkProductSchemeService;
 import com.equipment.system.service.ISysUserService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import com.equipment.domain.bo.JkOrderBo;
 import com.equipment.domain.vo.JkOrderVo;
@@ -45,6 +46,7 @@ import java.util.*;
  */
 @RequiredArgsConstructor
 @Service
+@Slf4j
 public class JkOrderServiceImpl implements IJkOrderService {
 
     private final JkOrderMapper baseMapper;
@@ -391,8 +393,13 @@ public class JkOrderServiceImpl implements IJkOrderService {
                     jkHistoryOrderInfo.setSchemeId(schemeVo.getSchemeId());
                     jkHistoryOrderInfo.setSchemeName(schemeVo.getSchemeName());
                     jkHistoryOrderInfo.setSchemeAuditor(schemeVo.getDefaultAuditor());
-                    if (schemeVo.getDefaultApplicant() != null && schemeVo.getDefaultApplicant().length > 0) {
-                        jkHistoryOrderInfo.setSchemeApplicant(schemeVo.getDefaultApplicant());
+                    if (schemeVo.getDefaultApplicantList() != null) {
+                        String[] parts = schemeVo.getDefaultApplicantList().replaceAll("[{}]", "").split(",");
+                        Long[] nums = new Long[parts.length];
+                        for (int i = 0; i < parts.length; i++) {
+                            nums[i] = Long.parseLong(parts[i].trim());
+                        }
+                        jkHistoryOrderInfo.setSchemeApplicant(nums);
                     }
                     jkHistoryOrderInfo.setSort(schemeVo.getSort());
                     if (count == 1) {
