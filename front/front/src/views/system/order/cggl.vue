@@ -358,6 +358,7 @@
     const res = await listOrder(queryParams.value);
     orderList.value = res.rows; // ✅ 正确赋值
     loading.value = false;
+    total.value = res.total;
   };
 
   /** 表单重置 */

@@ -124,10 +124,12 @@ public class JkOrderServiceImpl implements IJkOrderService {
         //是否排序
         if (orderAsc) {
 //            lqw.orderByAsc(JkOrder::getOrderId);
-            lqw.orderByDesc(JkOrder::getReviewStatus);
-            lqw.orderByAsc(JkOrder::getOrderStatus);
-            lqw.orderByDesc(JkOrder::getDeliveryTime);
-            lqw.orderByDesc(JkOrder::getFlagTime);
+            lqw.orderByDesc(JkOrder::getContractNumber);
+            lqw.orderByAsc(JkOrder::getLine);
+//            lqw.orderByDesc(JkOrder::getReviewStatus);
+//            lqw.orderByAsc(JkOrder::getOrderStatus);
+//            lqw.orderByDesc(JkOrder::getDeliveryTime);
+//            lqw.orderByDesc(JkOrder::getFlagTime);
         }
         lqw.like(StringUtils.isNotBlank(bo.getContractNumber()), JkOrder::getContractNumber, bo.getContractNumber());
         lqw.like(StringUtils.isNotBlank(bo.getProductName()), JkOrder::getProductName, bo.getProductName());
