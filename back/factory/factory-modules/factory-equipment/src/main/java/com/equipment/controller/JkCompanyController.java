@@ -9,8 +9,8 @@ import com.equipment.domain.vo.JkOrderImportVo;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
-import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.springframework.http.MediaType;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
 import com.equipment.common.idempotent.annotation.RepeatSubmit;
@@ -78,6 +78,7 @@ public class JkCompanyController extends BaseController {
      */
 //    @SaCheckPermission("system:company:export2")
     @PostMapping(value = "/importData", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Transactional(rollbackFor = Exception.class)
     public R<Void> importData(@RequestPart("file") MultipartFile file ) throws Exception {
         List<JkCompanyVo> result = ExcelUtil.importExcel(file.getInputStream(), JkCompanyVo.class);
         int count = 0;

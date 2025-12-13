@@ -394,11 +394,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
                     jkHistoryOrderInfo.setSchemeName(schemeVo.getSchemeName());
                     jkHistoryOrderInfo.setSchemeAuditor(schemeVo.getDefaultAuditor());
                     if (schemeVo.getDefaultApplicantList() != null) {
-                        String[] parts = schemeVo.getDefaultApplicantList().replaceAll("[{}]", "").split(",");
-                        Long[] nums = new Long[parts.length];
-                        for (int i = 0; i < parts.length; i++) {
-                            nums[i] = Long.parseLong(parts[i].trim());
-                        }
+                        Long[] nums = StringUtils.parseLongArray(schemeVo.getDefaultApplicantList());
                         jkHistoryOrderInfo.setSchemeApplicant(nums);
                     }
                     jkHistoryOrderInfo.setSort(schemeVo.getSort());

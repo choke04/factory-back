@@ -358,4 +358,34 @@ public class StringUtils extends org.apache.commons.lang3.StringUtils {
         return false;
     }
 
+    /** 安全解析 {v1,v2,...} 或 {"v1","v2",...} 为 Long[] */
+    public static Long[] parseLongArray(String raw) {
+        if (raw == null || raw.isEmpty()) {
+            throw new IllegalArgumentException("空串");
+        }
+        // 1. 去首尾空白
+        raw = raw.trim();
+        // 2. 去首尾花括号
+        if (raw.startsWith("{") && raw.endsWith("}")) {
+            raw = raw.substring(1, raw.length() - 1);
+        }
+        // 3. 按逗号切分
+        String[] parts = raw.split(",");
+        List<Long> list = new ArrayList<>();
+        for (String part : parts) {
+            // 4. 每层元素去空白、去首尾引号
+            part = part.trim();
+            if (part.isEmpty()) continue;          // 跳过连续逗号产生的空串
+            if (part.length() >= 2 && part.charAt(0) == '"' && part.charAt(part.length() - 1) == '"') {
+                part = part.substring(1, part.length() - 1);
+            }
+            part = part.trim();
+            try {
+                list.add(Long.parseLong(part));    // 5. 解析为 long
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("数值超出 long 范围：" + part);
+            }
+        }
+        return list.toArray(new Long[0]);
+    }
 }
