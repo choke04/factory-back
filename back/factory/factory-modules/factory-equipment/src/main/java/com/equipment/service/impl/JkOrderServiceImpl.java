@@ -178,10 +178,11 @@ public class JkOrderServiceImpl implements IJkOrderService {
                     break;
                 //查询待发起采购的订单
                 case "5":
-                    lqw.apply("order_status = '3'");
+                    lqw.apply("order_status in ('3','12','16')");
                     break;
+                    //质量管理待检验或者检验数量小于订单数量
                 case "6":
-                    lqw.apply(" order_status in ('13','14','15','12','16','19')");
+                    lqw.apply(" (order_status in ('13','14','15','19')or (quantity > check_number and check_number>0))");
                     break;
             }
         }

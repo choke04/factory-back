@@ -241,4 +241,11 @@ public class JkOrderVo implements Serializable {
     @ExcelProperty(value = "成品附件")
     private String finishedProductUrl;
 
+
+    /**
+     * 检验数量
+     * */
+    @ExcelProperty(value = "检验数量")
+    private Long checkNumber;
+
 }
