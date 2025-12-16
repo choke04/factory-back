@@ -64,7 +64,8 @@
         <el-table-column label="行号" align="center" prop="line" />
         <el-table-column label="物料号" align="center" prop="encode" width="110" />
         <el-table-column label="商品名称" align="center" prop="productName" />
-        <el-table-column label="数量" align="center" prop="quantity" />
+        <el-table-column label="订单数量" align="center" prop="quantity" />
+        <el-table-column label="检验合格数量" align="center" prop="checkNumber" width="110"/>
         <el-table-column label="单价" align="center" prop="contractAmount" width="100" />
         <el-table-column label="经办人" align="center" prop="handlerName" />
         <el-table-column label="交货时间" align="center" prop="deliveryTime" width="100">
@@ -405,12 +406,14 @@
   // 判断是否显示按钮的逻辑
   const shouldShowButton = (row ?: OrderVO) => {
     // 示例：仅当订单状态为 "采购中"且是“外协订单” 时显示按钮
-    return (row.orderStatus === 3 || row.orderStatus === 2) && row.orderType === 2;
+    // return (row.orderStatus === 3 || row.orderStatus === 2) && row.orderType === 2;
+    return row.orderType === 2;
   };
   // 判断是否显示按钮的逻辑
   const shouldShowButton2 = (row ?: OrderVO) => {
     // 示例：仅当订单状态为 "采购中"且是“自制订单” 时显示按钮
-    return row.orderStatus === 3 && row.orderType === 1;
+    // return row.orderStatus === 3 && row.orderType === 1;
+    return row.orderType === 1;
   };
 
 
@@ -433,14 +436,14 @@
       queryParams2.value.contractNumber = row?.contractNumber;
       queryParams2.value.productName = row?.productName;
       queryParams2.value.orderStatus = orderStatus;
-      const res = await listPurchaseRecords(queryParams2.value);
-      if (res.total > 0) {
-        proxy?.$modal.msgError('已经存在采购订单，请核实！');
-        dialog2.visible = false;
-      } else {
+      // const res = await listPurchaseRecords(queryParams2.value);
+      // if (res.total > 0) {
+      //   proxy?.$modal.msgError('已经存在采购订单，请核实！');
+      //   dialog2.visible = false;
+      // } else {
         dialog2.visible = true;
         dialog2.title = '添加采购记录';
-      }
+      // }
     }
   };
 
