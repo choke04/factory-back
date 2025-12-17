@@ -12,9 +12,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectVoWithProductPage" resultType="com.equipment.domain.vo.JkOrderVo">
         SELECT *
-        FROM (SELECT jo.*, jp.product_name AS production_type_name
+        FROM (SELECT jo.*, jp.product_name AS production_type_name,COALESCE ( jpw.inventory_quantity, 0 ) AS inventory_quantity
               FROM jk_order jo
-                       LEFT JOIN jk_product jp ON jp.product_id = jo.production_type) A
+                       LEFT JOIN jk_product jp ON jp.product_id = jo.production_type
+                       LEFT JOIN jk_product_warehouse jpw ON jpw.order_id = jo.order_id) A
             ${ew.customSqlSegment}
     </select>
 
