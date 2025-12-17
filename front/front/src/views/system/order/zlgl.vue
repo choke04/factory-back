@@ -68,7 +68,8 @@
         <el-table-column label="行号" align="center" prop="line" />
         <el-table-column label="物料号" align="center" prop="encode" width="110" />
         <el-table-column label="商品名称" align="center" prop="productName" />
-        <el-table-column label="数量" align="center" prop="quantity" />
+        <el-table-column label="订单数量" align="center" prop="quantity" />
+        <el-table-column label="检验合格数量" align="center" prop="checkNumber" width="110"/>
         <el-table-column label="单价" align="center" prop="contractAmount" width="100" />
         <el-table-column label="经办人" align="center" prop="handlerName" />
         <el-table-column label="交货时间" align="center" prop="deliveryTime" width="100">
@@ -119,8 +120,11 @@
         <el-form-item label="商品名称" prop="productName">
           <el-input v-model="form.productName" placeholder="请输入商品名称" readonly />
         </el-form-item>
-        <el-form-item label="数量" prop="quantity">
+        <el-form-item label="订单数量" prop="quantity">
           <el-input v-model="form.quantity" placeholder="请输入数量" readonly />
+        </el-form-item>
+        <el-form-item label="检验数量" prop="checkNumber">
+          <el-input v-model="form.checkNumber" placeholder="请输入数量" />
         </el-form-item>
         <el-form-item label="材质" prop="rawMaterials">
           <el-input v-model="form.rawMaterials" placeholder="请输入材质" readonly />
@@ -188,14 +192,12 @@
   import { ProductVO } from '@/api/system/product/types';
   import UserSelect from '@/components/UserSelect/index.vue';
   import { UserVO } from '@/api/system/user/types';
-  import { listPurchaseRecords, addPurchaseRecords } from '@/api/system/purchaseRecords';
   import { PurchaseRecordsQuery, PurchaseRecordsForm } from '@/api/system/purchaseRecords/types';
-  import { listCompany } from '@/api/system/company';
   import { CompanyForm, CompanyQuery } from '@/api/system/company/types';
   import fileUpload2 from '@/components/FileUpload/index2.vue';
   //设置表格的最大高度
   import { ref, onMounted } from 'vue';
-  const tableMaxHeight = ref('700px'); // 可以根据需要调整最大高度
+  const tableMaxHeight = ref('480px'); // 可以根据需要调整最大高度
 
   //经办人窗口
   const userSelectRef1 = ref<InstanceType<typeof UserSelect>>();

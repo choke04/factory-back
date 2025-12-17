@@ -3,6 +3,7 @@ package com.equipment.controller;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.equipment.common.core.utils.MapstructUtils;
 import com.equipment.common.core.utils.StringUtils;
 import com.equipment.common.excel.utils.ExcelUtil;
 import com.equipment.common.idempotent.annotation.RepeatSubmit;
@@ -10,6 +11,7 @@ import com.equipment.common.log.annotation.Log;
 import com.equipment.common.log.enums.BusinessType;
 import com.equipment.common.satoken.utils.LoginHelper;
 import com.equipment.common.web.core.BaseController;
+import com.equipment.domain.JkOrder;
 import com.equipment.domain.vo.JkOrderImportVo;
 import com.equipment.service.IJkOrderService;
 import com.equipment.system.service.ISysUserService;
@@ -93,10 +95,17 @@ public class JkOrderController extends BaseController {
     public R<Void> importData(@RequestPart("file") MultipartFile file ) throws Exception {
         List<JkOrderImportVo> result = ExcelUtil.importExcel(file.getInputStream(), JkOrderImportVo.class);
         int count = 0;
+        int count2 = 0;
         for (JkOrderImportVo vo : result) {
             JkOrderBo bo = new JkOrderBo();
             bo.setContractNumber(vo.getContractNumber());
             bo.setProductName(vo.getProductName());
+            bo.setEncode(vo.getEncode());
+            //根据合同号物料号商品名称做校验
+            List<JkOrderVo> jkOrderVos =jkOrderService.queryList(bo);
+            if (!jkOrderVos.isEmpty()&&jkOrderVos.size()>0){
+                bo= MapstructUtils.convert(jkOrderVos.get(0), JkOrderBo.class);
+            }
             if(vo.getOrderType()!=null) {
                 bo.setOrderType(vo.getOrderType());
             }else {
@@ -106,7 +115,6 @@ public class JkOrderController extends BaseController {
             bo.setOrderStatus(null);
             bo.setContractAmount(vo.getContractAmount());
             bo.setDeliveryTime(vo.getDeliveryTime());
-            bo.setEncode(vo.getEncode());
             bo.setRawMaterials(vo.getRawMaterials());
             bo.setWeight(vo.getWeight());
             bo.setQuantity(vo.getQuantity());
@@ -127,11 +135,15 @@ public class JkOrderController extends BaseController {
                 bo.setHandlerId(userService.appendUserId(bo.getHandlerName()));
                 bo.setReviewerId(userService.appendUserId(bo.getReviewer()));
             }
-            if(jkOrderService.insertByBo(bo)){
+            if(StringUtils.isNotEmpty(bo.getOrderId().toString())){
+                jkOrderService.updateByBo(bo);
+                count2++;
+            }else {
+                jkOrderService.insertByBo(bo);
                 count++;
             }
         }
-        return R.ok("成功导入【"+count+"】条订单！！");
+        return R.ok("成功导入【"+count+"】条订单！----更新【"+count2+"】条订单！！");
     }
 
     /**

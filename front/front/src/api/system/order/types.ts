@@ -157,6 +157,11 @@ export interface OrderVO {
    * */
   finishedProductUrl?:String;
 
+  /**
+   * 检验数量
+   * */
+  checkNumber?:number;
+
 }
 
 export interface OrderForm extends BaseEntity {
@@ -311,6 +316,11 @@ export interface OrderForm extends BaseEntity {
    * */
   finishedProductUrl?:String;
 
+  /**
+   * 检验数量
+   * */
+  checkNumber?:number;
+
 }
 
 export interface OrderQuery extends PageQuery {
@@ -449,6 +459,10 @@ export interface OrderQuery extends PageQuery {
    * 成品附件url
    * */
   finishedProductUrl?:String;
+  /**
+   * 检验数量
+   * */
+  checkNumber?:number;
 }
 
 

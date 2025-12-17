@@ -195,4 +195,9 @@ public class JkOrder extends BaseEntity {
      * */
     private String finishedProductUrl;
 
+    /**
+     * 检验数量
+     * */
+    private Long checkNumber;
+
 }

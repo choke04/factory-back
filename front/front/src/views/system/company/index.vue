@@ -56,7 +56,7 @@
         </el-row>
       </template>
 
-      <el-table v-loading="loading" :data="companyList" @selection-change="handleSelectionChange">
+      <el-table v-loading="loading" :data="companyList" :max-height="tableMaxHeight" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template #default="scope">
@@ -163,6 +163,9 @@ import { listCompany, getCompany, delCompany, addCompany, updateCompany } from '
 import { CompanyVO, CompanyQuery, CompanyForm } from '@/api/system/company/types';
 import { globalHeaders } from '@/utils/request';
 import fileUpload2 from '@/components/FileUpload/index2.vue';
+//设置表格的最大高度
+import { ref, onMounted } from 'vue';
+const tableMaxHeight = ref('480px'); // 可以根据需要调整最大高度
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 
