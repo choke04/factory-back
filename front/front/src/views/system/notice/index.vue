@@ -171,6 +171,7 @@ const { queryParams, form, rules } = toRefs(data);
 /** 查询公告列表 */
 const getList = async () => {
   loading.value = true;
+  noticeList.value = [];
   const res = await listNotice(queryParams.value);
   noticeList.value = res.rows;
   total.value = res.total;

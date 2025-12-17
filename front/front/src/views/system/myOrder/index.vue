@@ -75,7 +75,8 @@ const queryParams = ref<OrderQuery>({pageNum: 1, pageSize: 20, params: {}});
 /** 查询俊凯-订单列表 */
 const getList = async () => {
   loading.value = true;
-  queryParams.value.params = {};
+  orderList.value = [];
+    queryParams.value.params = {};
   const res = await myOrderList(queryParams.value);
   orderList.value = res.rows;
   total.value = res.total;

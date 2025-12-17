@@ -197,7 +197,7 @@
   import fileUpload2 from '@/components/FileUpload/index2.vue';
   //设置表格的最大高度
   import { ref, onMounted } from 'vue';
-  const tableMaxHeight = ref('700px'); // 可以根据需要调整最大高度
+  const tableMaxHeight = ref('480px'); // 可以根据需要调整最大高度
 
   //经办人窗口
   const userSelectRef1 = ref<InstanceType<typeof UserSelect>>();

@@ -575,7 +575,7 @@ import fileUpload2 from '@/components/FileUpload/index2.vue';
 
 //设置表格的最大高度
 import { ref, onMounted } from 'vue';
-const tableMaxHeight = ref('700px'); // 可以根据需要调整最大高度
+const tableMaxHeight = ref('480px'); // 可以根据需要调整最大高度
 
 
 const defineComponent2 = defineComponent({
@@ -749,13 +749,14 @@ const getProductList = async () => {
 /** 查询俊凯-订单列表 */
 const getList = async () => {
   loading.value = true;
+  orderList.value = []
   queryParams.value.params = {};
   proxy?.addDateRange(queryParams.value, dateRangeDeliveryTime.value, 'DeliveryTime');
   const res = await listOrder(queryParams.value);
   orderList.value = res.rows;
   total.value = res.total;
   loading.value = false;
-
+  console.log('当前页码:', queryParams.value.pageNum, '返回数据条数:', res.rows.length);
 }
 
 /** 取消按钮 */

@@ -210,6 +210,7 @@ const {queryParams, form, rules} = toRefs(data);
 /** 查询生产审核数据列表 */
 const getList = async () => {
   loading.value = true;
+  agentInfoList.value = [];
   const res = await listmyAuditInfo(queryParams.value);
   agentInfoList.value = res.rows;
   total.value = res.total;

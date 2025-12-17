@@ -154,6 +154,7 @@ const { queryParams, form, rules } = toRefs(data);
 /** 查询订单历史记录列表 */
 const getList = async () => {
   loading.value = true;
+  historyOrderInfoList.value = [];
   const res = await listHistoryOrderInfo(queryParams.value);
   historyOrderInfoList.value = res.rows;
   total.value = res.total;
