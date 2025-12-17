@@ -17,12 +17,20 @@
                 <text class="ml-2">{{ item.productName }}</text>
               </view>
               <view class="texts flex">
+                <text class="text-grey1">物料编码</text>
+                <text class="ml-2">{{ item.encode }}</text>
+              </view>
+              <view class="texts flex">
                 <text class="text-grey1">任务名称</text>
                 <text class="ml-2">{{ item.schemeName }}</text>
               </view>
               <view class="texts flex">
                 <text class="text-grey1">申请数量</text>
                 <text class="ml-2">{{ item.applicantNum }}</text>
+              </view>
+              <view class="texts flex">
+                <text class="text-grey1">发起时间</text>
+                <text class="ml-2">{{ item.createTime }}</text>
               </view>
               <view class="texts flex">
                 <text class="text-grey1">流程状态</text>
