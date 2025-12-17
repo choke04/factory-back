@@ -165,26 +165,29 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
         if (flag) {
             //设置申请人id
             bo.setApplicantId(add.getApplicantId());
-            //每次提交更改产品生产状态至最新
+            //每次提交更改产品生产状态至最新的下一个状态
             JkHistoryOrderInfoVo jkHistoryOrderInfoVo1 = jkHistoryOrderInfoService.queryOrderOne(add.getOrderId());
             if (StringUtils.isNotEmpty(jkHistoryOrderInfoVo1.getSchemeName())) {
                 JkOrderBo jkOrderBo = new JkOrderBo();
                 jkOrderBo.setLine(jkOrderVo.getLine());
                 jkOrderBo.setOrderId(add.getOrderId());
-                jkOrderBo.setProductionStatus(jkHistoryOrderInfoVo1.getSchemeName());
-                if (flag) {
-                    //审核通过后
-                    //根据jkAgentInfo中的historySchemeId更新当前流程num和下一流程num
-                    //查询当前流程
-                    JkHistoryOrderInfoVo jkHistoryOrderInfoVoCurrent = jkHistoryOrderInfoService.queryById(add.getHistorySchemeId());
-                    int endNum = jkHistoryOrderInfoVoCurrent.getProductNum().intValue() - add.getApplicantNum();
-                    jkHistoryOrderInfoService.updateNum(jkHistoryOrderInfoVoCurrent.getHistoryId(), endNum);
-                    //下一流程增加数据
-                    JkHistoryOrderInfoVo jkHistoryOrderInfoVoNext = jkHistoryOrderInfoService.queryNextHistory(jkHistoryOrderInfoVoCurrent.getOrderId(),jkHistoryOrderInfoVoCurrent.getHistoryId());
-                    if(jkHistoryOrderInfoVoNext != null) {
-                        int nextNum = jkHistoryOrderInfoVoNext.getProductNum().intValue() + add.getApplicantNum();
-                        jkHistoryOrderInfoService.updateNum(jkHistoryOrderInfoVoNext.getHistoryId(), nextNum);
-                    }
+
+                //审核通过后
+                //根据jkAgentInfo中的historySchemeId更新当前流程num和下一流程num
+                //查询当前流程
+                JkHistoryOrderInfoVo jkHistoryOrderInfoVoCurrent = jkHistoryOrderInfoService.queryById(add.getHistorySchemeId());
+                int endNum = jkHistoryOrderInfoVoCurrent.getProductNum().intValue() - add.getApplicantNum();
+                jkHistoryOrderInfoService.updateNum(jkHistoryOrderInfoVoCurrent.getHistoryId(), endNum);
+                //下一流程增加数据
+                JkHistoryOrderInfoVo jkHistoryOrderInfoVoNext = jkHistoryOrderInfoService.queryNextHistory(jkHistoryOrderInfoVoCurrent.getOrderId(),jkHistoryOrderInfoVoCurrent.getHistoryId());
+                if(jkHistoryOrderInfoVoNext != null) {
+                    int nextNum = jkHistoryOrderInfoVoNext.getProductNum().intValue() + add.getApplicantNum();
+                    jkHistoryOrderInfoService.updateNum(jkHistoryOrderInfoVoNext.getHistoryId(), nextNum);
+                    jkOrderBo.setProductionStatus(jkHistoryOrderInfoVoNext.getSchemeName());
+                }else {
+                    //不存在下一环节则展示生产完成
+                    jkOrderBo.setProductionStatus("生产完成");
+                }
                     /*
                     判断是否属于检验环节
                      */
@@ -194,13 +197,13 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
                             jkOrderBo.setFinishedProductUrl(ossService.getById(bo.getPdfOssId()).getUrl());
                         }
                     }*/
-                    //根据jkAgentInfo中的historySchemeId查询当前流程是否属于打包流程
-                    //判断是否为最后一流程即打包审核是则还需执行入库操作
-                    if (jkHistoryOrderInfoVo.getSchemeName().matches("打包")) {
-                        //打包后修改状态为待检验
-                        jkOrderBo.setOrderStatus(15L);
-                        //当前为打包操作且审核通过则查询订单信息
-                        //以下代码放到检验合格证上传之后，执行入库
+                //根据jkAgentInfo中的historySchemeId查询当前流程是否属于打包流程
+                //判断是否为最后一流程即打包审核是则还需执行入库操作
+                if (jkHistoryOrderInfoVo.getSchemeName().matches("打包")) {
+                    //打包后修改状态为待检验
+                    jkOrderBo.setOrderStatus(15L);
+                    //当前为打包操作且审核通过则查询订单信息
+                    //以下代码放到检验合格证上传之后，执行入库
 //                        if (jkOrderVo != null) {
 //                            //执行入库操作 先查询是否已有库存信息
 //                            JkProductWarehouse jkProductWarehouse = jkProductWarehouseMapper.selectOne(new LambdaQueryWrapper<JkProductWarehouse>()
@@ -223,10 +226,9 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
 //                            //修改订单状态为已入库
 //                            jkOrderBo.setOrderStatus(5L);
 //                        }
-                    }
-                    //更新案件状态
-                    jkOrderService.updateByBo(jkOrderBo);
                 }
+                //更新案件状态
+                jkOrderService.updateByBo(jkOrderBo);
 
                 /**
                  * 发送消息
