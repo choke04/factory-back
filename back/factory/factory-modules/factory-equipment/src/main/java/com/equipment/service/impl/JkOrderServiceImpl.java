@@ -58,7 +58,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
     private final JkProductWarehouseMapper jkProductWarehouseMapper;
 
     // 声明并初始化字段
-    private List<String> status = new ArrayList<>(List.of("订单总量", "待审核", "审核通过", "审核不通过", "采购中", "来料待检验", "来料检验通过","采购检验通过","生产中", "已入库", "已发货", "已开票", "已结款"));
+    private List<String> status = new ArrayList<>(List.of("订单总量", "待审核", "审核通过", "审核不通过", "采购中", "来料待检验", "来料检验通过", "采购检验通过", "生产中", "已入库", "已发货", "已开票", "已结款"));
 
     /**
      * 查询俊凯-订单
@@ -125,9 +125,15 @@ public class JkOrderServiceImpl implements IJkOrderService {
         LambdaQueryWrapper<JkOrder> lqw = Wrappers.lambdaQuery();
         //是否排序
         if (orderAsc) {
+            lqw.last("order by " +
+                "case flag " +
+                "  when '非常加急' then 1 " +
+                "  when '加急'     then 2 " +
+                "  else 3 " +
+                "end asc, " +
+                "contract_number desc, " +
+                "line asc");
 //            lqw.orderByAsc(JkOrder::getOrderId);
-            lqw.orderByDesc(JkOrder::getContractNumber);
-            lqw.orderByAsc(JkOrder::getLine);
 //            lqw.orderByDesc(JkOrder::getReviewStatus);
 //            lqw.orderByAsc(JkOrder::getOrderStatus);
 //            lqw.orderByDesc(JkOrder::getDeliveryTime);
@@ -180,7 +186,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
                 case "5":
                     lqw.apply("(order_status in ('3','12','16')or (quantity > check_number and check_number>0))");
                     break;
-                    //质量管理待检验或者检验数量小于订单数量
+                //质量管理待检验或者检验数量小于订单数量
                 case "6":
                     lqw.apply(" (order_status in ('13','14','15','19')or (quantity > check_number and check_number>0))");
                     break;
@@ -415,7 +421,6 @@ public class JkOrderServiceImpl implements IJkOrderService {
 
     /**
      * 根据传过来的ReviewStatus判断该走什么流程
-     *
      */
     private void editReviewStatus(JkOrder entity) {
         String nickname = LoginHelper.getLoginUser().getNickname();
@@ -471,12 +476,12 @@ public class JkOrderServiceImpl implements IJkOrderService {
                         //无库存则新增库存
                         jkProductWarehouse = new JkProductWarehouse();
                         jkProductWarehouse.setOrderId(entity.getOrderId());
-                        jkProductWarehouse.setInventoryQuantity(entity.getQuantity());
+                        jkProductWarehouse.setInventoryQuantity(entity.getCheckNumber());
                         jkProductWarehouse.setContractNumber(entity.getContractNumber());
                         jkProductWarehouse.setProductName(entity.getProductName());
                         jkProductWarehouseMapper.insert(jkProductWarehouse);
                     } else {
-                        BigDecimal inventoryQuantity = new BigDecimal(jkProductWarehouse.getInventoryQuantity()).add(new BigDecimal(entity.getQuantity()));
+                        BigDecimal inventoryQuantity = new BigDecimal(jkProductWarehouse.getInventoryQuantity()).add(new BigDecimal(entity.getCheckNumber()));
                         //有库存则修改库存数量
                         jkProductWarehouseMapper.update(new LambdaUpdateWrapper<JkProductWarehouse>()
                             .eq(JkProductWarehouse::getOrderId, entity.getOrderId())
@@ -501,12 +506,12 @@ public class JkOrderServiceImpl implements IJkOrderService {
                         //无库存则新增库存
                         jkProductWarehouse = new JkProductWarehouse();
                         jkProductWarehouse.setOrderId(entity.getOrderId());
-                        jkProductWarehouse.setInventoryQuantity(entity.getQuantity());
+                        jkProductWarehouse.setInventoryQuantity(entity.getCheckNumber());
                         jkProductWarehouse.setContractNumber(entity.getContractNumber());
                         jkProductWarehouse.setProductName(entity.getProductName());
                         jkProductWarehouseMapper.insert(jkProductWarehouse);
                     } else {
-                        BigDecimal inventoryQuantity = new BigDecimal(jkProductWarehouse.getInventoryQuantity()).add(new BigDecimal(entity.getQuantity()));
+                        BigDecimal inventoryQuantity = new BigDecimal(jkProductWarehouse.getInventoryQuantity()).add(new BigDecimal(entity.getCheckNumber()));
                         //有库存则修改库存数量
                         jkProductWarehouseMapper.update(new LambdaUpdateWrapper<JkProductWarehouse>()
                             .eq(JkProductWarehouse::getOrderId, entity.getOrderId())
