@@ -162,6 +162,16 @@ export interface OrderVO {
    * */
   checkNumber?:number;
 
+  /**
+   * 采购数量
+   * */
+  byNumber?:number;
+
+  /**
+   * 库存
+   * */
+  inventoryQuantity?:number;
+
 }
 
 export interface OrderForm extends BaseEntity {
@@ -321,6 +331,16 @@ export interface OrderForm extends BaseEntity {
    * */
   checkNumber?:number;
 
+  /**
+   * 采购数量
+   * */
+  byNumber?:number;
+
+  /**
+   * 库存
+   * */
+  inventoryQuantity?:number;
+
 }
 
 export interface OrderQuery extends PageQuery {
@@ -463,6 +483,16 @@ export interface OrderQuery extends PageQuery {
    * 检验数量
    * */
   checkNumber?:number;
+
+  /**
+   * 采购数量
+   * */
+  byNumber?:number;
+
+  /**
+   * 库存
+   * */
+  inventoryQuantity?:number;
 }
 
 

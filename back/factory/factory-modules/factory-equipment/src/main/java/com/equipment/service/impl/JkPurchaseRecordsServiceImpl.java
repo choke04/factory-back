@@ -119,6 +119,7 @@ public class JkPurchaseRecordsServiceImpl implements IJkPurchaseRecordsService {
         }
         //更新订单状态
         jkOrderBo.setOrderId(jkOrderVoList.get(0).getOrderId());
+        jkOrderBo.setByNumber(jkOrderVoList.get(0).getByNumber()+add.getQuantity());
         jkOrderBo.setOrderStatus(bo.getOrderStatus());
         jkOrderService.updateByBo(jkOrderBo);
         return R.ok();

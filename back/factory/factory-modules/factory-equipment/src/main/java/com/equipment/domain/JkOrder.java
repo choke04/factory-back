@@ -200,4 +200,9 @@ public class JkOrder extends BaseEntity {
      * */
     private Long checkNumber;
 
+    /**
+     * 采购数量
+     * */
+    private Long byNumber;
+
 }

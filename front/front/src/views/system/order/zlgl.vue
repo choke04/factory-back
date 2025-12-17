@@ -69,6 +69,7 @@
         <el-table-column label="物料号" align="center" prop="encode" width="110" />
         <el-table-column label="商品名称" align="center" prop="productName" />
         <el-table-column label="订单数量" align="center" prop="quantity" />
+        <el-table-column label="采购数量" align="center" prop="byNumber" />
         <el-table-column label="检验合格数量" align="center" prop="checkNumber" width="110"/>
         <el-table-column label="单价" align="center" prop="contractAmount" width="100" />
         <el-table-column label="经办人" align="center" prop="handlerName" />
@@ -122,6 +123,9 @@
         </el-form-item>
         <el-form-item label="订单数量" prop="quantity">
           <el-input v-model="form.quantity" placeholder="请输入数量" readonly />
+        </el-form-item>
+        <el-form-item label="采购数量" prop="checkNumber">
+          <el-input v-model="form.byNumber" placeholder="请输入数量" readonly/>
         </el-form-item>
         <el-form-item label="检验数量" prop="checkNumber">
           <el-input v-model="form.checkNumber" placeholder="请输入数量" />
@@ -466,14 +470,14 @@
   // 判断是否显示按钮的逻辑
   const shouldShowButton = (row ?: OrderVO) => {
     // 示例：仅当订单状态为 "生产待检验"且是“自制” 时显示按钮
-    return row.orderStatus === 15 && row.orderType === 1;
+    return (row.orderStatus === 15||row.byNumber>row.checkNumber) && row.orderType === 1;
   };
   const shouldShowButton1 = (row ?: OrderVO) => {
     // 示例：仅当订单状态为 "采购中"且是“外协订单” 时显示按钮
-    return row.orderStatus === 14 && row.orderType === 2;
+    return (row.orderStatus === 14||row.byNumber>row.checkNumber) && row.orderType === 2;
   };
   const shouldShowButton3 = (row ?: OrderVO) => {
     // 示例：仅当订单状态为 "采购中"时显示按钮
-    return row.orderStatus === 13 && row.orderType === 1;
+    return (row.orderStatus === 13||row.byNumber>row.checkNumber) && row.orderType === 1;
   };
 </script>

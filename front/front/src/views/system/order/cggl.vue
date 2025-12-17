@@ -65,6 +65,7 @@
         <el-table-column label="物料号" align="center" prop="encode" width="110" />
         <el-table-column label="商品名称" align="center" prop="productName" />
         <el-table-column label="订单数量" align="center" prop="quantity" />
+        <el-table-column label="采购数量" align="center" prop="byNumber" />
         <el-table-column label="检验合格数量" align="center" prop="checkNumber" width="110"/>
         <el-table-column label="单价" align="center" prop="contractAmount" width="100" />
         <el-table-column label="经办人" align="center" prop="handlerName" />
@@ -147,7 +148,7 @@
           <el-input v-model="form.productName" placeholder="请输入商品名称" readonly />
         </el-form-item>
         <el-form-item label="数量" prop="quantity">
-          <el-input v-model="form.quantity" placeholder="请输入数量" readonly />
+          <el-input v-model="form.quantity" placeholder="请输入数量"/>
         </el-form-item>
         <el-form-item label="材质" prop="rawMaterials">
           <el-input v-model="form.rawMaterials" placeholder="请输入材质" readonly />

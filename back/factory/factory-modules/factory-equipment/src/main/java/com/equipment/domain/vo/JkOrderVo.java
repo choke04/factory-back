@@ -253,4 +253,9 @@ public class JkOrderVo implements Serializable {
      */
     private Long inventoryQuantity;
 
+    /**
+     * 采购数量
+     * */
+    private Long byNumber;
+
 }

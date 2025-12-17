@@ -202,4 +202,9 @@ public class JkOrderBo extends BaseEntity {
      * 检验数量
      * */
     private Long checkNumber;
+
+    /**
+     * 采购数量
+     * */
+    private Long byNumber;
 }

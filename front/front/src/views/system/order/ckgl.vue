@@ -69,6 +69,7 @@
         <el-table-column label="物料号" align="center" prop="encode" width="110"/>
         <el-table-column label="商品名称" align="center" prop="productName" />
         <el-table-column label="数量" align="center" prop="quantity" />
+        <el-table-column label="库存数量" align="center" prop="inventoryQuantity" />
         <el-table-column label="单价" align="center" prop="contractAmount" width="100" type="number" />
         <el-table-column label="经办人" align="center" prop="handlerName" />
         <el-table-column label="交货时间" align="center" prop="deliveryTime" width="100">
@@ -128,6 +129,9 @@
         </el-form-item>
         <el-form-item label="数量" prop="quantity">
           <el-input v-model="form.quantity" placeholder="请输入数量" readonly />
+        </el-form-item>
+        <el-form-item label="库存数量" prop="inventoryQuantity">
+          <el-input v-model="form.inventoryQuantity" placeholder="请输入数量" readonly />
         </el-form-item>
         <el-form-item label="材质" prop="rawMaterials">
           <el-input v-model="form.rawMaterials" placeholder="..." readonly />
@@ -229,6 +233,7 @@ const initFormData: OrderForm = {
   contractNumber: undefined,
   productName: undefined,
   quantity: undefined,
+  inventoryQuantity: undefined,
   handlerId: undefined,
   remark: undefined,
   rawMaterials: undefined,
@@ -252,6 +257,7 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
     contractNumber: undefined,
     productName: undefined,
     quantity: undefined,
+    inventoryQuantity: undefined,
     handlerId: undefined,
     rawMaterials: undefined,
     contractAmount: undefined,
@@ -325,12 +331,13 @@ const resetQuery = () => {
   handleQuery();
 };
 
-/** 审核按钮操作 */
+/** 订单发货按钮操作 */
 const handleAudit = async (row?: OrderVO) => {
   reset();
   const _orderId = row?.orderId || ids.value[0];
   const res = await getOrder(_orderId);
   Object.assign(form.value, res.data);
+  form.value.shipmentsNumber=0;
   dialog.visible = true;
   dialog.title = '订单发货';
 };
@@ -372,7 +379,7 @@ const userSelectCallBack1 = (data: UserVO[]) => {
 // 判断是否显示按钮的逻辑
 const shouldShowButton = (row?: OrderVO) => {
   // 仅当订单状态为 "已入库"或者"已发货" 发货数量小于订单数量
-  return (row.orderStatus === 5 || row.orderStatus === 7 || row.orderStatus === 8 )&&row.shipmentsNumber<row.quantity;
+  return (row.orderStatus === 5 || row.orderStatus === 7 || row.orderStatus === 8 )&&row.shipmentsNumber<row.inventoryQuantity;
 };
 
 
