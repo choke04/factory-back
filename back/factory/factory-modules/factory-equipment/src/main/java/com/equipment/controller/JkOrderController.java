@@ -135,7 +135,7 @@ public class JkOrderController extends BaseController {
                 bo.setHandlerId(userService.appendUserId(bo.getHandlerName()));
                 bo.setReviewerId(userService.appendUserId(bo.getReviewer()));
             }
-            if(StringUtils.isNotEmpty(bo.getOrderId().toString())){
+            if(StringUtils.isNotNull(bo.getOrderId())){
                 jkOrderService.updateByBo(bo);
                 count2++;
             }else {

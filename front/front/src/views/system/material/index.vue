@@ -85,10 +85,10 @@
     <el-dialog v-model="dialog.visible" :title="dialog.title" width="500px" append-to-body>
       <el-form ref="materialFormRef" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="物料名称" prop="materialName">
-          <el-input v-model="form.materialName" placeholder="请输入物料名称" />
+          <el-input v-model.trim="form.materialName" placeholder="请输入物料名称" />
         </el-form-item>
         <el-form-item label="物料号" prop="materialType">
-          <el-input v-model="form.materialType" placeholder="请输入物料号" />
+          <el-input v-model.trim="form.materialType" placeholder="请输入物料号" />
         </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"></el-input>
