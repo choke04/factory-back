@@ -133,20 +133,7 @@
             </span>
           </template>
         </el-table-column>
-<!--        <el-table-column label="单价" align="center" prop="contractAmount" width="100">-->
-<!--          <template #default="scope">-->
-<!--            <span :class="getDeliveryTimeColor(scope.row)">-->
-<!--              {{ (scope.row.contractAmount) }}-->
-<!--            </span>-->
-<!--          </template>-->
-<!--        </el-table-column>-->
-<!--        <el-table-column label="总价" align="center" width="100">-->
-<!--          <template #default="scope">-->
-<!--            <span :class="getDeliveryTimeColor(scope.row)">-->
-<!--              {{ (scope.row.contractAmount * scope.row.quantity).toFixed(2) }}-->
-<!--            </span>-->
-<!--          </template>-->
-<!--        </el-table-column>-->
+
         <el-table-column label="经办人" align="center" prop="handlerName">
         <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
@@ -258,34 +245,7 @@
             </span>
           </template>
         </el-table-column>
-<!--        <el-table-column label="发货数量" align="center" prop="shipmentsNumber">-->
-<!--          <template #default="scope">-->
-<!--            <span :class="getDeliveryTimeColor(scope.row)">-->
-<!--              {{ (scope.row.shipmentsNumber) }}-->
-<!--            </span>-->
-<!--          </template>-->
-<!--        </el-table-column>-->
-<!--        <el-table-column label="发货时间" align="center" prop="shipmentsTime" width="100">-->
-<!--          <template #default="scope">-->
-<!--            <span :class="getDeliveryTimeColor(scope.row)">-->
-<!--              {{ parseTime(scope.row.shipmentsTime, '{y}-{m}-{d}') }}-->
-<!--            </span>-->
-<!--          </template>-->
-<!--        </el-table-column>-->
-<!--        <el-table-column label="开票数量" align="center" prop="payNumber">-->
-<!--          <template #default="scope">-->
-<!--            <span :class="getDeliveryTimeColor(scope.row)">-->
-<!--              {{ (scope.row.payNumber) }}-->
-<!--            </span>-->
-<!--          </template>-->
-<!--        </el-table-column>-->
-<!--        <el-table-column label="开票金额" align="center" prop="payMoney">-->
-<!--          <template #default="scope">-->
-<!--            <span :class="getDeliveryTimeColor(scope.row)">-->
-<!--              {{ (scope.row.payMoney) }}-->
-<!--            </span>-->
-<!--          </template>-->
-<!--        </el-table-column>-->
+
 
 
         <el-table-column label="原料合格证" align="center" prop="rawMaterialsUrl" width="100">
