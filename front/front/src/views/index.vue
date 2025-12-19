@@ -372,7 +372,7 @@ const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
 const dateRangeDeliveryTime = ref<[DateModelType, DateModelType]>(['', '']);
-
+let totalPages = 1;
 
 
 const initFormData: OrderForm = {
@@ -477,6 +477,7 @@ const getList = async () => {
   orderList.value = res.rows;
   total.value = res.total;
   loading.value = false;
+  totalPages = Math.ceil(total.value / queryParams.value.pageSize);
 }
 
 // 判断是否显示按钮的逻辑
@@ -492,7 +493,7 @@ const shouldShowButton3 = (row?: OrderVO) => {
 
 // 初始化查询参数中的页码和每页大小
 let currentPage = 1;
-const totalPages = Math.ceil(total.value / queryParams.value.pageSize);
+
 
 setInterval(function(){
   // 设置页码为下一页
