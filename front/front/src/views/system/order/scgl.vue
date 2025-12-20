@@ -69,6 +69,17 @@
 
     <el-card shadow="never">
 
+      <template #header>
+        <el-row :gutter="10" class="mb8">
+          <el-col :span="1.5">
+            <el-button type="warning" plain icon="Download" @click="handleExport" >
+              导出
+            </el-button>
+          </el-col>
+          <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
+        </el-row>
+      </template>
+
       <el-table v-loading="loading" :data="orderList" @selection-change="handleSelectionChange"
                 header-row-class-name="sticky-header"
                 :max-height="tableMaxHeight"
@@ -588,6 +599,15 @@ const submitForm2 = () => {
 const cancel = () => {
   reset();
   dialog3.visible = false;
+}
+
+/** 导出按钮操作 */
+const handleExport = () => {
+  queryParams.value.params['flag'] = '4';
+  proxy?.addDateRange(queryParams.value, dateRangeDeliveryTime.value, 'DeliveryTime');
+  proxy?.download('system/order/export', {
+    ...queryParams.value
+  }, `生产管理_${new Date().getTime()}.xlsx`)
 }
 </script>
 <style scoped>
