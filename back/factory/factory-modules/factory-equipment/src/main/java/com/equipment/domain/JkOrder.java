@@ -126,6 +126,10 @@ public class JkOrder extends BaseEntity {
      * 生产状态
      */
     private String productionStatus;
+    /**
+     * 生产状态历史ID
+     */
+    private Long productionStatusHistoryId;
 
     /**
      * 附件_url
@@ -199,6 +203,10 @@ public class JkOrder extends BaseEntity {
      * 检验数量
      * */
     private Long checkNumber;
+    /**
+     * 检验未通过数量
+     */
+    private Long checkNoNumber;
 
     /**
      * 采购数量

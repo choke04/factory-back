@@ -11,11 +11,29 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
 
     <select id="selectVoWithProductPage" resultType="com.equipment.domain.vo.JkOrderVo">
-        SELECT *
-        FROM (SELECT jo.*, jp.product_name AS production_type_name,COALESCE ( jpw.inventory_quantity, 0 ) AS inventory_quantity
-              FROM jk_order jo
-                       LEFT JOIN jk_product jp ON jp.product_id = jo.production_type
-                       LEFT JOIN jk_product_warehouse jpw ON jpw.order_id = jo.order_id) A
+        SELECT
+            *
+        FROM
+            (
+                SELECT
+                    jo.*,
+                    jp.product_name AS production_type_name,
+                    COALESCE (jpw.inventory_quantity, 0) AS inventory_quantity,
+                    jh.scheme_applicant AS scheme_applicant_list,
+                    string_agg (su0.nick_name, '，') AS applicant_name_list
+                FROM
+                    jk_order jo
+                        LEFT JOIN jk_product jp ON jp.product_id = jo.production_type
+                        LEFT JOIN jk_product_warehouse jpw ON jpw.order_id = jo.order_id
+                        LEFT JOIN jk_history_order_info jh ON jh.history_id = jo.production_status_history_id
+                        LEFT JOIN sys_user su0 ON su0.user_id = ANY (jh.scheme_applicant :: BIGINT [])
+                GROUP BY
+                    jo.order_id,
+                    jo.contract_number,
+                    jp.product_name,
+                    COALESCE (jpw.inventory_quantity, 0),
+                    jh.scheme_applicant
+            ) A
             ${ew.customSqlSegment}
     </select>
 

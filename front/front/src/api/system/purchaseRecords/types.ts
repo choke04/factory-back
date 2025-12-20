@@ -119,6 +119,9 @@ export interface PurchaseRecordsForm extends BaseEntity {
    * 成品附件url
    * */
   finishedProductUrl?:String;
+  byNumber?:number;
+  checkNumber?:number;
+
 
 }
 

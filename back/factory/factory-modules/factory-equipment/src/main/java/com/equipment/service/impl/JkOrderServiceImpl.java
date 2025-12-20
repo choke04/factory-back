@@ -24,6 +24,7 @@ import com.equipment.domain.vo.JkProductWarehouseVo;
 import com.equipment.mapper.JkProductWarehouseMapper;
 import com.equipment.service.IJkHistoryOrderInfoService;
 import com.equipment.service.IJkProductSchemeService;
+import com.equipment.system.service.ISysConfigService;
 import com.equipment.system.service.ISysUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -53,6 +54,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
     private final IJkProductSchemeService jkProductSchemeService;
     private final OssService ossService;
     private final ISysUserService userService;
+    private final ISysConfigService sysConfigService;
     private final IJkHistoryOrderInfoService jkHistoryOrderInfoService;
     private final JkProductWarehouseServiceImpl jkProductWarehouseService;
     private final JkProductWarehouseMapper jkProductWarehouseMapper;
@@ -68,7 +70,15 @@ public class JkOrderServiceImpl implements IJkOrderService {
      */
     @Override
     public JkOrderVo queryById(Long orderId) {
-        return baseMapper.selectVoById(orderId);
+        JkOrderVo jkOrderVo = baseMapper.selectVoById(orderId);
+        //查库存
+        JkProductWarehouseBo bo = new JkProductWarehouseBo();
+        bo.setOrderId(jkOrderVo.getOrderId());
+        List<JkProductWarehouseVo> warehouseVos = jkProductWarehouseService.queryList(bo);
+        if (warehouseVos != null && warehouseVos.size() == 1){
+            jkOrderVo.setInventoryQuantity(warehouseVos.get(0).getInventoryQuantity());
+        }
+        return jkOrderVo;
     }
 
     /**
@@ -423,6 +433,8 @@ public class JkOrderServiceImpl implements IJkOrderService {
      * 根据传过来的ReviewStatus判断该走什么流程
      */
     private void editReviewStatus(JkOrder entity) {
+        //查询当前订单信息
+        JkOrder jkOrder = baseMapper.selectOne(new LambdaQueryWrapper<JkOrder>().eq(JkOrder::getOrderId, entity.getOrderId()));
         String nickname = LoginHelper.getLoginUser().getNickname();
         switch (entity.getReviewStatus()) {
             case "待审核":
@@ -489,10 +501,13 @@ public class JkOrderServiceImpl implements IJkOrderService {
                     }
                     //将订单状态更新为已入库
                     entity.setOrderStatus(5L);
+                    entity.setCheckNumber(entity.getCheckNumber() + jkOrder.getCheckNumber());
                     entity.setProductionStatus("已入库");
                 } else if (entity.getOrderStatus() == 16) {
                     entity.setReviewStatus("审核不通过");
                     entity.setProductionStatus("成品检验未通过");
+                    //未通过记录未通过数量
+                    entity.setCheckNoNumber(entity.getCheckNumber() + jkOrder.getCheckNoNumber());
                 }
                 break;
             case "生产检验":
@@ -519,10 +534,30 @@ public class JkOrderServiceImpl implements IJkOrderService {
                     }
                     //将订单状态更新为已入库
                     entity.setOrderStatus(5L);
+                    entity.setCheckNumber(entity.getCheckNumber() + jkOrder.getCheckNumber());
                     entity.setProductionStatus("已入库");
                 } else if (entity.getOrderStatus() == 19) {
                     entity.setReviewStatus("审核不通过");
                     entity.setProductionStatus("成品检验未通过");
+                    //未通过记录未通过数量
+                    entity.setCheckNoNumber(entity.getCheckNumber() + jkOrder.getCheckNoNumber());
+                    //生产成品检验不通过应投入重新生产
+                    String jkOrderReProduceFlag = sysConfigService.selectConfigByKey("jk_order_re_produce_flag");
+                    if (jkOrderReProduceFlag.equals("1")) {
+                        //重新生产
+                        entity.setOrderStatus(4L);
+                        entity.setProductionStatus("重新生产");
+                        JkHistoryOrderInfoBo jkHistoryOrderInfoBo = new JkHistoryOrderInfoBo();
+                        jkHistoryOrderInfoBo.setOrderId(entity.getOrderId());
+                        List<JkHistoryOrderInfoVo> jkHistoryOrderInfoVos = jkHistoryOrderInfoService.queryList(jkHistoryOrderInfoBo);
+                        if (jkHistoryOrderInfoVos != null && !jkHistoryOrderInfoVos.isEmpty()){
+                            JkHistoryOrderInfoVo jkHistoryOrderInfoVo = jkHistoryOrderInfoVos.get(0);
+                            JkHistoryOrderInfoBo reProduceJkHistoryOrderInfoBo = new JkHistoryOrderInfoBo();
+                            reProduceJkHistoryOrderInfoBo.setHistoryId(jkHistoryOrderInfoVo.getHistoryId());
+                            reProduceJkHistoryOrderInfoBo.setProductNum(entity.getCheckNumber());
+                            jkHistoryOrderInfoService.updateByBo(reProduceJkHistoryOrderInfoBo);
+                        }
+                    }
                 }
                 break;
         }

@@ -391,7 +391,7 @@ const userSelectCallBack1 = (data: UserVO[]) => {
 // 判断是否显示按钮的逻辑
 const shouldShowButton = (row?: OrderVO) => {
   // 仅当订单状态为 "已入库"或者"已发货" 发货数量小于订单数量
-  return (row.orderStatus === 5 || row.orderStatus === 7 || row.orderStatus === 8 )&&row.shipmentsNumber<row.inventoryQuantity;
+  return (row.orderStatus === 5 || row.orderStatus === 7 || row.orderStatus === 8 ) && row.inventoryQuantity > 0;
 };
 
 

@@ -5,11 +5,14 @@ import java.util.Date;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.alibaba.excel.annotation.format.DateTimeFormat;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.equipment.common.excel.annotation.ExcelDictFormat;
 import com.equipment.common.excel.convert.ExcelDictConvert;
+import com.equipment.config.ArrayTypeHandler;
 import com.equipment.domain.JkOrder;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
+import org.apache.ibatis.type.JdbcType;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -177,6 +180,10 @@ public class JkOrderVo implements Serializable {
      * 生产状态
      */
     private String productionStatus;
+    /**
+     * 生产状态历史ID
+     */
+    private Long productionStatusHistoryId;
 
     /**
      * 附件_url
@@ -247,6 +254,10 @@ public class JkOrderVo implements Serializable {
      * */
     @ExcelProperty(value = "检验数量")
     private Long checkNumber;
+    /**
+     * 检验未通过数量
+     */
+    private Long checkNoNumber;
 
     /**
      * 库存
@@ -257,5 +268,9 @@ public class JkOrderVo implements Serializable {
      * 采购数量
      * */
     private Long byNumber;
+
+    private String schemeApplicantList;
+    private String applicantNameList;
+
 
 }

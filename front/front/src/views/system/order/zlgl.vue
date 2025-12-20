@@ -81,8 +81,9 @@
         <el-table-column label="物料号" align="center" prop="encode" width="110" />
         <el-table-column label="商品名称" align="center" prop="productName" />
         <el-table-column label="订单数量" align="center" prop="quantity" />
-        <el-table-column label="采购数量" align="center" prop="byNumber" />
+        <el-table-column label="采购/生产数量" align="center" prop="byNumber" width="110" />
         <el-table-column label="检验合格数量" align="center" prop="checkNumber" width="110"/>
+        <el-table-column label="不合格数量" align="center" prop="checkNoNumber" width="110"/>
         <el-table-column label="单价" align="center" prop="contractAmount" width="100" />
         <el-table-column label="经办人" align="center" prop="handlerName" />
         <el-table-column label="交货时间" align="center" prop="deliveryTime" width="100">
@@ -126,7 +127,7 @@
     </el-card>
 
     <el-dialog :title="dialog.title" v-model="dialog.visible" width="500px" append-to-body>
-      <el-form ref="orderFormRef" :model="form" :rules="rules" label-width="80px">
+      <el-form ref="orderFormRef" :model="form" :rules="rules" label-width="110px">
         <el-form-item label="合同编号" prop="contractNumber">
           <el-input v-model="form.contractNumber" placeholder="请输入合同编号" readonly />
         </el-form-item>
@@ -136,11 +137,11 @@
         <el-form-item label="订单数量" prop="quantity">
           <el-input v-model="form.quantity" placeholder="请输入数量" readonly />
         </el-form-item>
-        <el-form-item label="采购数量" prop="checkNumber">
-          <el-input v-model="form.byNumber" placeholder="请输入数量" readonly/>
+        <el-form-item label="采购/生产数量" prop="byNumber">
+          <el-input v-model.number="form.byNumber" placeholder="请输入数量" readonly/>
         </el-form-item>
         <el-form-item label="检验数量" prop="checkNumber">
-          <el-input v-model="form.checkNumber" placeholder="请输入数量" />
+          <el-input v-model.number="form.checkNumber" placeholder="请输入数量" />
         </el-form-item>
         <el-form-item label="材质" prop="rawMaterials">
           <el-input v-model="form.rawMaterials" placeholder="请输入材质" readonly />
@@ -290,7 +291,37 @@
         deliveryTime: undefined
       }
     },
-    rules: {}
+    rules: {
+      checkNumber: [
+        { required: true, message: '请输入检验数量', trigger: 'blur' },
+        {
+          validator: (rule, value, callback) => {
+            const val = Number(value ?? 0)
+            if (val === 0) callback(new Error('检验数量不能为 0'))
+            else callback()
+          },
+          trigger: ['blur', 'change']
+        },
+        {
+          validator: (rule, value, callback) => {
+            const max = Number(form.value.byNumber ?? 0)
+            const noCheck = Number(originalCheckNoNumber.value ?? 0)
+            const alreadyCheck = Number(originalCheckNumber.value ?? 0)
+            const quantity = Number(form.value.quantity ?? 0)
+            const orderType = Number(form.value.orderType ?? 0)
+            const val = Number(value ?? 0)
+            if (orderType === 1){
+              if (val + noCheck + alreadyCheck> max) callback(new Error('检验数量不能大于订单生产数量'))
+              else callback()
+            }else {
+              if (val + noCheck + alreadyCheck> max) callback(new Error('检验数量不能大于采购数量'))
+              else callback()
+            }
+          },
+          trigger: ['blur', 'change']
+        }
+      ]
+    }
   });
 
   const initFormData2 : PurchaseRecordsForm = {
@@ -393,6 +424,10 @@
     getList();
   };
   const originalOrderStatus = ref<number | undefined>();
+  const originalOrderType = ref<number | undefined>();
+  const originalByNumber = ref<number | undefined>();
+  const originalCheckNumber = ref<number | undefined>();
+  const originalCheckNoNumber = ref<number | undefined>();
   /** 审核按钮操作 */
   const handleAudit = async (row ?: OrderVO, orderStatus ?: string) => {
     reset();
@@ -406,7 +441,12 @@
     }
     Object.assign(form.value, res.data);
     originalOrderStatus.value = res.data.orderStatus; // ✅ 单独存一份
+    originalCheckNumber.value = res.data.checkNumber; // ✅ 单独存一份
+    originalCheckNoNumber.value = res.data.checkNoNumber; // ✅ 单独存一份
+    originalByNumber.value = res.data.byNumber; // ✅ 单独存一份
+    originalOrderType.value = res.data.orderType; // ✅ 单独存一份
     form.value.orderStatus = undefined;               // ✅ 界面字段清空
+    form.value.checkNumber = null;
     dialog.visible = true;
     dialog.title = orderStatus;
     await getList();
@@ -466,31 +506,37 @@
   // 动态过滤订单状态选项
   const filteredReviewStatusOptions = computed(() => {
     const s = originalOrderStatus.value;
-    //审核通过
-    if (s === 13) {
-      return reviewStatusOptions.typeA;
+    const type = originalOrderType.value;
+    const flag = originalByNumber.value > originalCheckNumber.value;
+    if (flag){
+      //只要采购数量大于检验数量就可以操作
+      //审核通过
+      if (s === 13 || s === 12 || s === 10) {
+        return reviewStatusOptions.typeA;
+      }
+      if (s === 14 || s === 16 || s === 17 || (type === 2 && s === 5)) {
+        return reviewStatusOptions.typeB;
+      }
+      if (s === 15 || s === 19 || s === 18 || (type === 1 && s === 5)) {
+        return reviewStatusOptions.typeC;
+      }
     }
-    if (s === 14) {
-      return reviewStatusOptions.typeB;
-    }
-    if (s === 15) {
-      return reviewStatusOptions.typeC;
-    }
+
 
   });
 
   // 判断是否显示按钮的逻辑
   const shouldShowButton = (row ?: OrderVO) => {
     // 示例：仅当订单状态为 "生产待检验"且是“自制” 时显示按钮
-    return (row.orderStatus === 15||row.byNumber>row.checkNumber) && row.orderType === 1;
+    return ((row.orderStatus === 15||row.byNumber>row.checkNumber) && row.orderType === 1) || row.orderStatus === 19;
   };
   const shouldShowButton1 = (row ?: OrderVO) => {
     // 示例：仅当订单状态为 "采购中"且是“外协订单” 时显示按钮
-    return (row.orderStatus === 14||row.byNumber>row.checkNumber) && row.orderType === 2;
+    return ((row.orderStatus === 14||row.byNumber>row.checkNumber) && row.orderType === 2)|| row.orderStatus === 16;
   };
   const shouldShowButton3 = (row ?: OrderVO) => {
     // 示例：仅当订单状态为 "采购中"时显示按钮
-    return (row.orderStatus === 13||row.byNumber>row.checkNumber) && row.orderType === 1;
+    return ((row.orderStatus === 13||row.byNumber>row.checkNumber) && row.orderType === 1)||row.orderStatus === 12;
   };
 
   /** 导出按钮操作 */

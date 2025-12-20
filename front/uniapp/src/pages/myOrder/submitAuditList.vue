@@ -38,7 +38,7 @@
               <view class="button-group">
                 <button type="primary" size="small" icon="Edit"
                         @click="submitAudit(item.historyId,item.schemeName,item.materialPrice,item.productNum)"
-                        class="button" v-if="item.applicantAllNum < item.quantity">
+                        class="button" v-if="item.productNum > 0">
                   申请
                 </button>
               </view>

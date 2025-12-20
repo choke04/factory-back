@@ -176,13 +176,13 @@
             </span>
           </template>
         </el-table-column>
-<!--        <el-table-column label="备注" align="center" prop="remark">-->
-<!--          <template #default="scope">-->
-<!--            <span :class="getDeliveryTimeColor(scope.row)">-->
-<!--              {{ scope.row.remark }}-->
-<!--            </span>-->
-<!--          </template>-->
-<!--        </el-table-column>-->
+        <el-table-column label="生产负责人" align="center" prop="remark">
+          <template #default="scope">
+            <span :class="getDeliveryTimeColor(scope.row)">
+              {{ scope.row.applicantNameList }}
+            </span>
+          </template>
+        </el-table-column>
 
         <el-table-column label="加急状态" align="center" prop="flag" width="100">
           <template #default="scope">

@@ -77,6 +77,7 @@ public class JkHistoryOrderInfoServiceImpl implements IJkHistoryOrderInfoService
     public List<JkHistoryOrderInfoVo> queryList(JkHistoryOrderInfoBo bo) {
         LambdaQueryWrapper<JkHistoryOrderInfo> lqw = buildQueryWrapper(bo);
         lqw.eq(JkHistoryOrderInfo::getDelFlag, "0");
+        lqw.orderByAsc(JkHistoryOrderInfo::getSort);
         return baseMapper.selectVoList(lqw);
     }
 

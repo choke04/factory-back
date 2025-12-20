@@ -165,7 +165,10 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
         if (flag) {
             //设置申请人id
             bo.setApplicantId(add.getApplicantId());
-            //每次提交更改产品生产状态至最新的下一个状态
+            /*
+            每次提交更改产品生产状态至最新的下一个状态
+             */
+            //查询当前订单流程最新一个流程的完成状态
             JkHistoryOrderInfoVo jkHistoryOrderInfoVo1 = jkHistoryOrderInfoService.queryOrderOne(add.getOrderId());
             if (StringUtils.isNotEmpty(jkHistoryOrderInfoVo1.getSchemeName())) {
                 JkOrderBo jkOrderBo = new JkOrderBo();
@@ -184,9 +187,10 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
                     int nextNum = jkHistoryOrderInfoVoNext.getProductNum().intValue() + add.getApplicantNum();
                     jkHistoryOrderInfoService.updateNum(jkHistoryOrderInfoVoNext.getHistoryId(), nextNum);
                     jkOrderBo.setProductionStatus(jkHistoryOrderInfoVoNext.getSchemeName());
+                    jkOrderBo.setProductionStatusHistoryId(jkHistoryOrderInfoVoNext.getHistoryId());
                 }else {
                     //不存在下一环节则展示生产完成
-                    jkOrderBo.setProductionStatus("生产完成");
+                    jkOrderBo.setProductionStatus("生产待检验");
                 }
                     /*
                     判断是否属于检验环节
@@ -202,30 +206,8 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
                 if (jkHistoryOrderInfoVo.getSchemeName().matches("打包")) {
                     //打包后修改状态为待检验
                     jkOrderBo.setOrderStatus(15L);
-                    //当前为打包操作且审核通过则查询订单信息
-                    //以下代码放到检验合格证上传之后，执行入库
-//                        if (jkOrderVo != null) {
-//                            //执行入库操作 先查询是否已有库存信息
-//                            JkProductWarehouse jkProductWarehouse = jkProductWarehouseMapper.selectOne(new LambdaQueryWrapper<JkProductWarehouse>()
-//                                .eq(JkProductWarehouse::getOrderId, jkHistoryOrderInfoVo.getOrderId()));
-//                            if (jkProductWarehouse == null) {
-//                                //无库存则新增库存
-//                                jkProductWarehouse = new JkProductWarehouse();
-//                                jkProductWarehouse.setOrderId(jkHistoryOrderInfoVo.getOrderId());
-//                                jkProductWarehouse.setInventoryQuantity(Long.valueOf(bo.getApplicantNum()));
-//                                jkProductWarehouse.setContractNumber(jkOrderVo.getContractNumber());
-//                                jkProductWarehouse.setProductName(jkOrderVo.getProductName());
-//                                jkProductWarehouseMapper.insert(jkProductWarehouse);
-//                            } else {
-//                                BigDecimal inventoryQuantity = new BigDecimal(jkProductWarehouse.getInventoryQuantity()).add(new BigDecimal(bo.getApplicantNum()));
-//                                //有库存则修改库存数量
-//                                jkProductWarehouseMapper.update(new LambdaUpdateWrapper<JkProductWarehouse>()
-//                                    .eq(JkProductWarehouse::getOrderId, jkHistoryOrderInfoVo.getOrderId())
-//                                    .set(JkProductWarehouse::getInventoryQuantity, inventoryQuantity));
-//                            }
-//                            //修改订单状态为已入库
-//                            jkOrderBo.setOrderStatus(5L);
-//                        }
+                    //设置生产待检验件数（同外协采购件数）
+                    jkOrderBo.setByNumber(Long.valueOf(add.getApplicantNum()) + jkOrderVo.getByNumber());
                 }
                 //更新案件状态
                 jkOrderService.updateByBo(jkOrderBo);

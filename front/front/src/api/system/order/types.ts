@@ -161,6 +161,7 @@ export interface OrderVO {
    * 检验数量
    * */
   checkNumber?:number;
+  checkNoNumber?:number;
 
   /**
    * 采购数量
@@ -171,6 +172,12 @@ export interface OrderVO {
    * 库存
    * */
   inventoryQuantity?:number;
+
+  /**
+   * 方案申请人
+   */
+  schemeApplicantList?:String;
+  applicantNameList?:String;
 
 }
 
@@ -330,6 +337,7 @@ export interface OrderForm extends BaseEntity {
    * 检验数量
    * */
   checkNumber?:number;
+  checkNoNumber?:number;
 
   /**
    * 采购数量
