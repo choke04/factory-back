@@ -39,31 +39,7 @@
         :max-height="tableMaxHeight"
         style="overflow: auto"
       >
-        <!--        <el-table-column type="selection" width="55" align="center" />-->
-<!--        <el-table-column label="操作" align="center" width="100">-->
-<!--          <template #default="scope">-->
-<!--            <el-tooltip content="生产详情" placement="top">-->
-<!--              <el-button-->
-<!--                link-->
-<!--                v-if="shouldShowButton4(scope.row)"-->
-<!--                type="primary"-->
-<!--                icon="View"-->
-<!--                @click="handleView(scope.row)"-->
-<!--                v-hasPermi="['system:historyOrderInfo:list']"-->
-<!--              ></el-button>-->
-<!--            </el-tooltip>-->
-<!--            <el-tooltip content="订单加急" placement="top">-->
-<!--              <el-button-->
-<!--                link-->
-<!--                v-if="shouldShowButton3(scope.row)"-->
-<!--                type="primary"-->
-<!--                icon="Plus"-->
-<!--                @click="handleAudit2(scope.row)"-->
-<!--                v-hasPermi="['system:order:edit3']"-->
-<!--              ></el-button>-->
-<!--            </el-tooltip>-->
-<!--          </template>-->
-<!--        </el-table-column>-->
+
         <el-table-column label="序号" width="50" type="index" align="center">
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">{{ (queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1 }}</span>
@@ -104,21 +80,21 @@
             </span>
           </template>
         </el-table-column>
-        <el-table-column label="重量" align="center" prop="weight" width="100">
-          <template #default="scope">
-            <span :class="getDeliveryTimeColor(scope.row)">
-              {{ scope.row.weight }}
-            </span>
-          </template>
-        </el-table-column>
+<!--        <el-table-column label="重量" align="center" prop="weight" width="100">-->
+<!--          <template #default="scope">-->
+<!--            <span :class="getDeliveryTimeColor(scope.row)">-->
+<!--              {{ scope.row.weight }}-->
+<!--            </span>-->
+<!--          </template>-->
+<!--        </el-table-column>-->
 
-        <el-table-column label="经办人" align="center" prop="handlerName">
-          <template #default="scope">
-            <span :class="getDeliveryTimeColor(scope.row)">
-              {{ scope.row.handlerName }}
-            </span>
-          </template>
-        </el-table-column>
+<!--        <el-table-column label="经办人" align="center" prop="handlerName">-->
+<!--          <template #default="scope">-->
+<!--            <span :class="getDeliveryTimeColor(scope.row)">-->
+<!--              {{ scope.row.handlerName }}-->
+<!--            </span>-->
+<!--          </template>-->
+<!--        </el-table-column>-->
         <el-table-column label="交货时间" align="center" prop="deliveryTime" width="100">
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
@@ -143,56 +119,56 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="图纸名称" align="center" prop="drawingName" width="140" show-overflow-tooltip>
-          <template #default="scope">
-            <span :class="getDeliveryTimeColor(scope.row)">
-              {{ scope.row.drawingName }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column label="图纸版本" align="center" prop="drawingVersion">
-          <template #default="scope">
-            <span :class="getDeliveryTimeColor(scope.row)">
-              {{ scope.row.drawingVersion }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column label="附件" align="center" prop="attachmentUrl" width="100">
-          <template #default="scope">
-            <fileUpload2 v-model="scope.row.attachment" />
-          </template>
-        </el-table-column>
-        <el-table-column label="审核人" align="center" prop="reviewer">
-          <template #default="scope">
-            <span :class="getDeliveryTimeColor(scope.row)">
-              {{ scope.row.reviewer }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column label="审核状态" align="center" prop="reviewStatus">
-          <template #default="scope">
-            <span :class="getDeliveryTimeColor(scope.row)">
-              {{ scope.row.reviewStatus }}
-            </span>
-          </template>
-        </el-table-column>
+<!--        <el-table-column label="图纸名称" align="center" prop="drawingName" width="140" show-overflow-tooltip>-->
+<!--          <template #default="scope">-->
+<!--            <span :class="getDeliveryTimeColor(scope.row)">-->
+<!--              {{ scope.row.drawingName }}-->
+<!--            </span>-->
+<!--          </template>-->
+<!--        </el-table-column>-->
+<!--        <el-table-column label="图纸版本" align="center" prop="drawingVersion">-->
+<!--          <template #default="scope">-->
+<!--            <span :class="getDeliveryTimeColor(scope.row)">-->
+<!--              {{ scope.row.drawingVersion }}-->
+<!--            </span>-->
+<!--          </template>-->
+<!--        </el-table-column>-->
+<!--        <el-table-column label="附件" align="center" prop="attachmentUrl" width="100">-->
+<!--          <template #default="scope">-->
+<!--            <fileUpload2 v-model="scope.row.attachment" />-->
+<!--          </template>-->
+<!--        </el-table-column>-->
+<!--        <el-table-column label="审核人" align="center" prop="reviewer">-->
+<!--          <template #default="scope">-->
+<!--            <span :class="getDeliveryTimeColor(scope.row)">-->
+<!--              {{ scope.row.reviewer }}-->
+<!--            </span>-->
+<!--          </template>-->
+<!--        </el-table-column>-->
+<!--        <el-table-column label="审核状态" align="center" prop="reviewStatus">-->
+<!--          <template #default="scope">-->
+<!--            <span :class="getDeliveryTimeColor(scope.row)">-->
+<!--              {{ scope.row.reviewStatus }}-->
+<!--            </span>-->
+<!--          </template>-->
+<!--        </el-table-column>-->
         <el-table-column label="订单状态" align="center" prop="orderStatus">
           <template #default="scope">
             <dict-tag :options="order_status" :value="scope.row.orderStatus" />
           </template>
         </el-table-column>
-        <el-table-column label="订单类型" align="center" prop="orderType">
-          <template #default="scope">
-            <dict-tag :options="order_type" :value="scope.row.orderType" />
-          </template>
-        </el-table-column>
-        <el-table-column label="生产线" align="center" prop="productionTypeName" width="130">
-          <template #default="scope">
-            <span :class="getDeliveryTimeColor(scope.row)">
-              {{ scope.row.productionTypeName }}
-            </span>
-          </template>
-        </el-table-column>
+<!--        <el-table-column label="订单类型" align="center" prop="orderType">-->
+<!--          <template #default="scope">-->
+<!--            <dict-tag :options="order_type" :value="scope.row.orderType" />-->
+<!--          </template>-->
+<!--        </el-table-column>-->
+<!--        <el-table-column label="生产线" align="center" prop="productionTypeName" width="130">-->
+<!--          <template #default="scope">-->
+<!--            <span :class="getDeliveryTimeColor(scope.row)">-->
+<!--              {{ scope.row.productionTypeName }}-->
+<!--            </span>-->
+<!--          </template>-->
+<!--        </el-table-column>-->
         <el-table-column label="生产状态" align="center" prop="productionStatus">
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
@@ -200,13 +176,13 @@
             </span>
           </template>
         </el-table-column>
-        <el-table-column label="备注" align="center" prop="remark">
-          <template #default="scope">
-            <span :class="getDeliveryTimeColor(scope.row)">
-              {{ scope.row.remark }}
-            </span>
-          </template>
-        </el-table-column>
+<!--        <el-table-column label="备注" align="center" prop="remark">-->
+<!--          <template #default="scope">-->
+<!--            <span :class="getDeliveryTimeColor(scope.row)">-->
+<!--              {{ scope.row.remark }}-->
+<!--            </span>-->
+<!--          </template>-->
+<!--        </el-table-column>-->
 
         <el-table-column label="加急状态" align="center" prop="flag" width="100">
           <template #default="scope">
@@ -224,16 +200,16 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="原料合格证" align="center" prop="rawMaterialsUrl" width="100">
-          <template #default="scope">
-            <fileUpload2 v-model="scope.row.rawMaterialsFile" />
-          </template>
-        </el-table-column>
-        <el-table-column label="产品合格证" align="center" prop="finishedProductUrl" width="100">
-          <template #default="scope">
-            <fileUpload2 v-model="scope.row.finishedProductFile" />
-          </template>
-        </el-table-column>
+<!--        <el-table-column label="原料合格证" align="center" prop="rawMaterialsUrl" width="100">-->
+<!--          <template #default="scope">-->
+<!--            <fileUpload2 v-model="scope.row.rawMaterialsFile" />-->
+<!--          </template>-->
+<!--        </el-table-column>-->
+<!--        <el-table-column label="产品合格证" align="center" prop="finishedProductUrl" width="100">-->
+<!--          <template #default="scope">-->
+<!--            <fileUpload2 v-model="scope.row.finishedProductFile" />-->
+<!--          </template>-->
+<!--        </el-table-column>-->
       </el-table>
 
       <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
