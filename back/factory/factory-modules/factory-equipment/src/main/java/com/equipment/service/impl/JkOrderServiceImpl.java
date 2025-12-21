@@ -474,7 +474,17 @@ public class JkOrderServiceImpl implements IJkOrderService {
                 Boolean b = editHistory(entity);
                 if (b) {
                     //启用历史订单表中的流程
-                    jkHistoryOrderInfoService.enableByOrderId(entity.getOrderId());
+                    Boolean b1 = jkHistoryOrderInfoService.enableByOrderId(entity.getOrderId());
+                    if (b1) {
+                        //开启第一流程
+                        JkHistoryOrderInfoBo jkHistoryOrderInfoBo = new JkHistoryOrderInfoBo();
+                        jkHistoryOrderInfoBo.setOrderId(entity.getOrderId());
+                        List<JkHistoryOrderInfoVo> jkHistoryOrderInfoVos = jkHistoryOrderInfoService.queryList(jkHistoryOrderInfoBo);
+                        if (jkHistoryOrderInfoVos != null && !jkHistoryOrderInfoVos.isEmpty()) {
+                            JkHistoryOrderInfoVo jkHistoryOrderInfoVo = jkHistoryOrderInfoVos.get(0);
+                            entity.setProductionStatusHistoryId(jkHistoryOrderInfoVo.getHistoryId());
+                        }
+                    }
                 }
                 break;
             case "采购成品":

@@ -338,7 +338,7 @@ onMounted(() => {
 import {listOrder, getOrder, delOrder, addOrder, updateOrder} from '@/api/system/order';
 //设置表格的最大高度
 import {onMounted } from 'vue';
-const tableMaxHeight = ref('700px'); // 可以根据需要调整最大高度
+const tableMaxHeight = ref('1400px'); // 可以根据需要调整最大高度
 
 
 const {proxy} = getCurrentInstance() as ComponentInternalInstance;
