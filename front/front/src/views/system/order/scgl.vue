@@ -603,7 +603,7 @@ const cancel = () => {
 
 /** 导出按钮操作 */
 const handleExport = () => {
-  queryParams.value.params['flag'] = '4';
+  queryParams.value.orderStatus='4';
   proxy?.addDateRange(queryParams.value, dateRangeDeliveryTime.value, 'DeliveryTime');
   proxy?.download('system/order/export', {
     ...queryParams.value
