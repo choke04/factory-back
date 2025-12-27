@@ -528,15 +528,15 @@
   // 判断是否显示按钮的逻辑
   const shouldShowButton = (row ?: OrderVO) => {
     // 示例：仅当订单状态为 "生产待检验"且是“自制” 时显示按钮
-    return ((row.orderStatus === 15||row.byNumber>row.checkNumber) && row.orderType === 1) || row.orderStatus === 19;
+    return (row.orderStatus === 15 || row.orderStatus === 19) && row.orderType === 1;
   };
   const shouldShowButton1 = (row ?: OrderVO) => {
     // 示例：仅当订单状态为 "采购中"且是“外协订单” 时显示按钮
-    return ((row.orderStatus === 14||row.byNumber>row.checkNumber) && row.orderType === 2)|| row.orderStatus === 16;
+    return (row.orderStatus === 14||row.byNumber>row.checkNumber || row.orderStatus === 16) && row.orderType === 2;
   };
   const shouldShowButton3 = (row ?: OrderVO) => {
     // 示例：仅当订单状态为 "采购中"时显示按钮
-    return ((row.orderStatus === 13||row.byNumber>row.checkNumber) && row.orderType === 1)||row.orderStatus === 12;
+    return (row.orderStatus === 13||row.byNumber>row.checkNumber ||row.orderStatus === 12 )&& row.orderType === 1;
   };
 
   /** 导出按钮操作 */
