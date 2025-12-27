@@ -536,7 +536,7 @@
   };
   const shouldShowButton3 = (row ?: OrderVO) => {
     // 示例：仅当订单状态为 "采购中"时显示按钮
-    return (row.orderStatus === 13||row.byNumber>row.checkNumber ||row.orderStatus === 12 )&& row.orderType === 1;
+    return (row.orderStatus === 13 || row.orderStatus === 12 )&& row.orderType === 1 ;
   };
 
   /** 导出按钮操作 */

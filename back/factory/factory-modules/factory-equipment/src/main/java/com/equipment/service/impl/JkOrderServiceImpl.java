@@ -482,6 +482,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
                         List<JkHistoryOrderInfoVo> jkHistoryOrderInfoVos = jkHistoryOrderInfoService.queryList(jkHistoryOrderInfoBo);
                         if (jkHistoryOrderInfoVos != null && !jkHistoryOrderInfoVos.isEmpty()) {
                             JkHistoryOrderInfoVo jkHistoryOrderInfoVo = jkHistoryOrderInfoVos.get(0);
+                            entity.setProductionStatus(jkHistoryOrderInfoVo.getSchemeName());
                             entity.setProductionStatusHistoryId(jkHistoryOrderInfoVo.getHistoryId());
                         }
                     }
