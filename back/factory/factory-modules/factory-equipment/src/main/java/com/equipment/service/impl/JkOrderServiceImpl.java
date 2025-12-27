@@ -179,7 +179,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
                     break;
                 //查询发货数量小于订单数量的订单
                 case "1":
-                    lqw.apply(" quantity > shipments_number and order_status in ('5','7','8','11','17','18') ");
+                    lqw.apply(" quantity > shipments_number and order_status in ('5','7','8','11') ");
                     break;
                 //查询开票数量小于订单数量的订单
                 case "2":
