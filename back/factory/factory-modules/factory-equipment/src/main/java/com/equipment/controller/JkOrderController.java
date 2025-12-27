@@ -71,7 +71,7 @@ public class JkOrderController extends BaseController {
     @Log(title = "俊凯-订单", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(JkOrderBo bo, HttpServletResponse response) {
-        List<JkOrderVo> list = jkOrderService.queryList(bo);
+        List<JkOrderVo> list = jkOrderService.queryPageList(bo,new PageQuery(99999,1)).getRows();
         ExcelUtil.exportExcel(list, "俊凯-订单", JkOrderVo.class, response);
     }
 
