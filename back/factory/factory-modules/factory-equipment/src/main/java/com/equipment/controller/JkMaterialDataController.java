@@ -139,9 +139,9 @@ public class JkMaterialDataController extends BaseController {
     @Log(title = "物料数据", businessType = BusinessType.UPDATE)
     @PutMapping
     public R<Void> edit(@Validated @RequestBody JkMaterialDataBo material) {
-        if (!materialDataService.checkMaterialDataUnique(material)) {
-            return R.fail("修改物料数据'" + material.getMaterialValue() + "'失败，物料键值已存在");
-        }
+//        if (!materialDataService.checkMaterialDataUnique(material)) {
+//            return R.fail("修改物料数据'" + material.getMaterialValue() + "'失败，物料键值已存在");
+//        }
         materialDataService.updateMaterialData(material);
         return R.ok();
     }
