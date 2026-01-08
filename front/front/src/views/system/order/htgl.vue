@@ -345,6 +345,9 @@
         <el-form-item label="合同编号" prop="contractNumber">
           <el-input v-model="form.contractNumber" placeholder="请输入合同编号"/>
         </el-form-item>
+        <el-form-item label="行号" prop="line">
+          <el-input v-model="form.line" placeholder="请输入行号" type="number" />
+        </el-form-item>
         <el-form-item label="商品名称" prop="productName">
           <el-input v-model="form.productName" placeholder="请输入商品名称"/>
         </el-form-item>
@@ -677,7 +680,8 @@ const initFormData: OrderForm = {
   productionStatus: undefined,
   attachmentUrl: undefined,
   drawingName: undefined,
-  drawingVersion: undefined
+  drawingVersion: undefined,
+  line:undefined
 }
 const data = reactive<PageData<OrderForm, OrderQuery>>({
   form: {...initFormData},
@@ -699,6 +703,7 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
     orderType: undefined,
     productionType: undefined,
     productionStatus: undefined,
+    line:undefined,
     params: {
       deliveryTime: undefined,
     }
@@ -718,6 +723,9 @@ const data = reactive<PageData<OrderForm, OrderQuery>>({
     ],
     orderType: [
       {required: true, message: "订单类型不能为空", trigger: "blur"}
+    ],
+    line: [
+      {required: true, message: "行号不能为空", trigger: "blur"}
     ],
   }
 });
