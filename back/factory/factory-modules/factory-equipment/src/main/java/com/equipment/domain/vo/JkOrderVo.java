@@ -5,14 +5,11 @@ import java.util.Date;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.alibaba.excel.annotation.format.DateTimeFormat;
-import com.baomidou.mybatisplus.annotation.TableField;
 import com.equipment.common.excel.annotation.ExcelDictFormat;
 import com.equipment.common.excel.convert.ExcelDictConvert;
-import com.equipment.config.ArrayTypeHandler;
 import com.equipment.domain.JkOrder;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
-import org.apache.ibatis.type.JdbcType;
 
 import java.io.Serial;
 import java.io.Serializable;

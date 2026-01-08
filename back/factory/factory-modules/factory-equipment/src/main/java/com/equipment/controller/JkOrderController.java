@@ -3,6 +3,7 @@ package com.equipment.controller;
 import java.util.ArrayList;
 import java.util.List;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.equipment.common.core.utils.MapstructUtils;
 import com.equipment.common.core.utils.StringUtils;
 import com.equipment.common.excel.utils.ExcelUtil;
@@ -103,8 +104,8 @@ public class JkOrderController extends BaseController {
             bo.setEncode(vo.getEncode());
             //根据合同号物料号商品名称做校验
             List<JkOrderVo> jkOrderVos =jkOrderService.queryList(bo);
-            if (!jkOrderVos.isEmpty()&&jkOrderVos.size()>0){
-                bo= MapstructUtils.convert(jkOrderVos.get(0), JkOrderBo.class);
+            if (!jkOrderVos.isEmpty()){
+                bo = BeanUtil.toBean(jkOrderVos.get(0), JkOrderBo.class);
             }
             if(vo.getOrderType()!=null) {
                 bo.setOrderType(vo.getOrderType());
