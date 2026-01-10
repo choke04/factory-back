@@ -39,6 +39,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.*;
 
+import static net.sf.jsqlparser.parser.feature.Feature.update;
+
 /**
  * 俊凯-订单Service业务层处理
  *
@@ -194,7 +196,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
                     break;
                 //查询待发起采购的订单
                 case "5":
-                    lqw.apply("(order_status in ('3','12','16','2','10','13','14','17') and (quantity > check_number ) )");
+                    lqw.apply("order_status in ('3','12','16','2','10','13','14','17') and quantity > check_number and check_by_num >0 ");
                     break;
                 //质量管理待检验或者检验数量小于订单数量
                 case "6":
@@ -513,12 +515,18 @@ public class JkOrderServiceImpl implements IJkOrderService {
                     //将订单状态更新为已入库
                     entity.setOrderStatus(5L);
                     entity.setCheckNumber(entity.getCheckNumber() + jkOrder.getCheckNumber());
+                    //更新可采购数量
+                    entity.setCheckByNum(jkOrder.getCheckByNum() - entity.getCheckByNum());
+
                     entity.setProductionStatus("已入库");
                 } else if (entity.getOrderStatus() == 16) {
                     entity.setReviewStatus("审核不通过");
                     entity.setProductionStatus("成品检验未通过");
                     //未通过记录未通过数量
                     entity.setCheckNoNumber(entity.getCheckNumber() + jkOrder.getCheckNoNumber());
+
+                    //更新可采购数量
+                    entity.setCheckByNum(jkOrder.getCheckByNum() + entity.getCheckByNum());
                 }
                 break;
             case "生产检验":
@@ -546,12 +554,16 @@ public class JkOrderServiceImpl implements IJkOrderService {
                     //将订单状态更新为已入库
                     entity.setOrderStatus(5L);
                     entity.setCheckNumber(entity.getCheckNumber() + jkOrder.getCheckNumber());
+                    //更新可采购数量
+                    entity.setCheckByNum(jkOrder.getCheckByNum() - entity.getCheckByNum());
                     entity.setProductionStatus("已入库");
                 } else if (entity.getOrderStatus() == 19) {
                     entity.setReviewStatus("审核不通过");
                     entity.setProductionStatus("成品检验未通过");
                     //未通过记录未通过数量
                     entity.setCheckNoNumber(entity.getCheckNumber() + jkOrder.getCheckNoNumber());
+                    //更新可采购数量
+                    entity.setCheckByNum(jkOrder.getCheckByNum() + entity.getCheckByNum());
                     //生产成品检验不通过应投入重新生产
                     String jkOrderReProduceFlag = sysConfigService.selectConfigByKey("jk_order_re_produce_flag");
                     if (jkOrderReProduceFlag.equals("1")) {

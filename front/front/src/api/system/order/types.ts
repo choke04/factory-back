@@ -167,6 +167,10 @@ export interface OrderVO {
    * 采购数量
    * */
   byNumber?:number;
+  /**
+   * 可采购数量
+   * */
+  checkByNum?:number;
 
   /**
    * 库存
@@ -343,6 +347,10 @@ export interface OrderForm extends BaseEntity {
    * 采购数量
    * */
   byNumber?:number;
+  /**
+   * 可采购数量
+   * */
+  checkByNum?:number;
 
   /**
    * 库存
@@ -496,6 +504,10 @@ export interface OrderQuery extends PageQuery {
    * 采购数量
    * */
   byNumber?:number;
+  /**
+   * 可采购数量
+   * */
+  checkByNum?:number;
 
   /**
    * 库存

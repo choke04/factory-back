@@ -130,6 +130,8 @@ public class JkOrderController extends BaseController {
                 bo.setReviewer(vo.getReviewer().replace("，",",").replace(" ",""));
             }
 
+            //默认设置可采购数量与订单数量一致
+            bo.setCheckByNum(vo.getQuantity());
             //根据用户名查询用户
             //根据name将Id拼接在一起
             if (StringUtils.isNotEmpty(bo.getHandlerName())) {

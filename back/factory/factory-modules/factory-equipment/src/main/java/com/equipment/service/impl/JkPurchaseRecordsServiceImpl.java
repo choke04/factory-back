@@ -1,5 +1,6 @@
 package com.equipment.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.equipment.common.core.domain.R;
 import com.equipment.common.core.service.OssService;
 import com.equipment.common.core.utils.MapstructUtils;
@@ -110,8 +111,8 @@ public class JkPurchaseRecordsServiceImpl implements IJkPurchaseRecordsService {
         if(jkOrderVoList.isEmpty()){
             return R.fail("采购失败~！未查询到相关订单数据，请核实【合同号、商品名称、物料号】是否一致！");
         }
-        if(jkOrderVoList.get(0).getQuantity()<add.getQuantity()){
-            return R.fail("采购失败~！采购数量超过订单数量，请核实！");
+        if(jkOrderVoList.get(0).getCheckByNum()<add.getQuantity()){
+            return R.fail("采购失败~！采购数量超过订单可采购数量，请核实！");
         }
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
@@ -120,6 +121,7 @@ public class JkPurchaseRecordsServiceImpl implements IJkPurchaseRecordsService {
         //更新订单状态
         jkOrderBo.setOrderId(jkOrderVoList.get(0).getOrderId());
         jkOrderBo.setByNumber(jkOrderVoList.get(0).getByNumber()+add.getQuantity());
+        jkOrderBo.setCheckByNum(jkOrderVoList.get(0).getCheckByNum()-add.getQuantity());
         jkOrderBo.setOrderStatus(bo.getOrderStatus());
         jkOrderService.updateByBo(jkOrderBo);
         return R.ok();
@@ -153,12 +155,14 @@ public class JkPurchaseRecordsServiceImpl implements IJkPurchaseRecordsService {
                     bo2.setInventoryQuantity(update.getQuantity());
                     if(jkProductWarehouseService.insertByBo(bo2)){
                         //库存增加成功，修改订单为已入库,并更新产品合格证
-                        JkOrderBo jkOrderBo = new JkOrderBo();
-                        jkOrderBo.setOrderId(update.getOrderId());
+                        JkOrderVo jkOrderBo = jkOrderService.queryById(update.getOrderId());
                         jkOrderBo.setOrderStatus(5L);
                         jkOrderBo.setFinishedProductFile(update.getFinishedProductFile());
                         jkOrderBo.setFinishedProductUrl(update.getFinishedProductUrl());
-                        return jkOrderService.updateByBo(jkOrderBo);
+                        //更新可采购数量，审核通过数量
+                        jkOrderBo.setCheckByNum(jkOrderBo.getCheckByNum()-update.getQuantity());
+                        jkOrderBo.setCheckNumber(jkOrderBo.getCheckNumber() + update.getQuantity());
+                        return jkOrderService.updateByBo(BeanUtil.toBean(jkOrderBo, JkOrderBo.class));
                     }
                 }
                 return false;

@@ -77,8 +77,9 @@
         <el-table-column label="物料号" align="center" prop="encode" width="110" />
         <el-table-column label="商品名称" align="center" prop="productName" />
         <el-table-column label="订单数量" align="center" prop="quantity" />
-        <el-table-column label="采购数量" align="center" prop="byNumber" />
-        <el-table-column label="检验合格数量" align="center" prop="checkNumber" width="110"/>
+        <el-table-column label="可采购数量" align="center" prop="checkByNum" width="100"/>
+        <el-table-column label="采购数量" align="center" prop="byNumber" width="100"/>
+        <el-table-column label="检验合格数量" align="center" prop="checkNumber" width="100"/>
         <el-table-column label="单价" align="center" prop="contractAmount" width="100" />
         <el-table-column label="经办人" align="center" prop="handlerName" />
         <el-table-column label="交货时间" align="center" prop="deliveryTime" width="100">

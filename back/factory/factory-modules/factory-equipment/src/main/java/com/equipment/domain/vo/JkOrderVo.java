@@ -270,5 +270,9 @@ public class JkOrderVo implements Serializable {
     private String schemeApplicantList;
     private String applicantNameList;
 
+    /**
+     * 可采购数量
+     * */
+    private Long checkByNum;
 
 }
