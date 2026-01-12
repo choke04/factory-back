@@ -434,9 +434,9 @@
     const _orderId = row?.orderId || ids.value[0];
     const res = await getOrder(_orderId);
     res.data.reviewStatus = '';
-    if (orderStatus == '成品检验') {
+    if (orderStatus === '成品检验') {
       res.data.reviewStatus = '生产检验';
-    } else if (orderStatus == '采购检验') {
+    } else if (orderStatus === '采购检验') {
       res.data.reviewStatus = '采购成品';
     }
     Object.assign(form.value, res.data);
