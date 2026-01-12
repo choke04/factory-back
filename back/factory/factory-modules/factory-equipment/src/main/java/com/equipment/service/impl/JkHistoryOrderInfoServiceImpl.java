@@ -236,4 +236,11 @@ public class JkHistoryOrderInfoServiceImpl implements IJkHistoryOrderInfoService
     public JkHistoryOrderInfoVo queryNextHistory(Long orderId, Long historyId) {
         return baseMapper.selectNextHistory(orderId, historyId);
     }
+
+    @Override
+    public boolean editNum(Long orderId, int i) {
+        return baseMapper.update(new LambdaUpdateWrapper<JkHistoryOrderInfo>()
+            .set(JkHistoryOrderInfo::getProductNum, i)
+            .eq(JkHistoryOrderInfo::getOrderId, orderId)) > 0;
+    }
 }

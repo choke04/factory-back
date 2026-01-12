@@ -3,6 +3,7 @@ package com.equipment.controller;
 import java.util.ArrayList;
 import java.util.List;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.hutool.core.bean.BeanUtil;
 import com.equipment.common.core.utils.MapstructUtils;
 import com.equipment.common.core.utils.StringUtils;
@@ -226,5 +227,25 @@ public class JkOrderController extends BaseController {
     public R<Void> remove(@NotEmpty(message = "主键不能为空")
                           @PathVariable Long[] orderIds) {
         return toAjax(jkOrderService.deleteWithValidByIds(List.of(orderIds), true));
+    }
+
+
+    /**
+     * 一键外协操作
+     *
+     * @param bo
+     */
+//    @SaCheckPermission("system:order:query")
+    @SaCheckPermission("system:order:outsourceOrder")
+    @GetMapping("outsourceOrder")
+    public R<JkOrderVo> outsourceOrder(@RequestBody JkOrderBo bo) {
+        if (bo.getOrderId() == null){
+            return R.fail("请选择订单！");
+        }
+
+        if (bo.getByNumber() == null || bo.getByNumber() <= 0){
+            return R.fail("请输入需外协数量！");
+        }
+        return R.ok(jkOrderService.outsourceOrder(bo));
     }
 }

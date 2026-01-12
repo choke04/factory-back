@@ -606,4 +606,35 @@ public class JkOrderServiceImpl implements IJkOrderService {
         Page<JkOrderVo> jkOrderVoPage = baseMapper.selectMyOrder(userId, pageQuery.build());
         return TableDataInfo.build(jkOrderVoPage);
     }
+
+    @Override
+    public JkOrderVo outsourceOrder(JkOrderBo bo) {
+        Long orderId = bo.getOrderId();
+        /**
+         * 1.先查详情
+         */
+        JkOrderVo jkOrderVo = baseMapper.selectVoById(orderId);
+
+        JkOrderBo jkOrderBo = new JkOrderBo();
+        /**
+         * 查询流程详情
+         */
+        JkHistoryOrderInfoBo jkHistoryOrderInfoBo = new JkHistoryOrderInfoBo();
+        jkHistoryOrderInfoBo.setOrderId(orderId);
+        List<JkHistoryOrderInfoVo> jkHistoryOrderInfoVoList = jkHistoryOrderInfoService.queryList(jkHistoryOrderInfoBo);
+
+        /**
+         * 外协第一步，停止所有生产（将流程中的订单需求数量全部置为0）
+         */
+        boolean b = jkHistoryOrderInfoService.editNum(orderId, 0);
+        if (b) {
+            /**
+             * 外协第二步，修改订单中的待检验数量，并更新状态为生产待检验
+             */
+
+            bo.setOrderStatus(15L);
+            bo.setProductionStatus("生产待检验");
+        }
+        return null;
+    }
 }

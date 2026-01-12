@@ -5,6 +5,7 @@ import com.equipment.common.mybatis.core.page.PageQuery;
 import com.equipment.common.mybatis.core.page.TableDataInfo;
 import com.equipment.domain.vo.JkOrderVo;
 import com.equipment.domain.bo.JkOrderBo;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.Collection;
 import java.util.List;
@@ -79,4 +80,6 @@ public interface IJkOrderService {
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
     TableDataInfo<JkOrderVo> queryMyOrder(Long userId, PageQuery pageQuery);
+
+    JkOrderVo outsourceOrder(JkOrderBo bo);
 }

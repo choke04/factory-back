@@ -102,9 +102,10 @@ export default {
   },
   // 下拉刷新
   onPullDownRefresh() {
-    this.current += 1
-    // 重新获取列表数据
-    this.getOrderList(this.current);
+    // 🔥 改动开始 —— 清空旧数据，从第 1 页重新开始
+    this.current = 1;
+    this.getOrderList(this.current, false);   // false = 不追加，直接替换
+    // 🔥 改动结束
   },
   // 触底懒加载
   onReachBottom() {
@@ -115,7 +116,9 @@ export default {
     this.loadMore = 'loading'; // 显示加载动画
     this.current++; // 页码加1
     setTimeout(() => {
-      this.getOrderList(this.current);
+      // 🔥 改动开始 —— 触底加载，追加新页
+      this.getOrderList(this.current, true);  // true = 追加模式
+      // 🔥 改动结束
     }, 1200);
   },
   methods: {
@@ -131,15 +134,21 @@ export default {
         );
     },
     // 页面数据
-    getOrderList(current) {
+    // 🔥 改动开始 —— 增加 append 参数，控制“追加”还是“覆盖”
+    getOrderList(current, append = true) {
+      // 🔥 改动结束
       this.loading = true;
       getMyOrderList(current).then(response => {
         // 检查响应状态码是否为200
         if (response.code === 200) {
           let resData = response.rows || [];
-          for (let i = 0; i < resData.length; i++) {
-            this.orderList = this.orderList.concat(resData[i]) // 将数据拼接在一起
+          // 🔥 改动开始 —— 根据 append 决定拼接 or 替换
+          if (append) {
+            this.orderList = this.orderList.concat(resData);
+          } else {
+            this.orderList = resData;          // 直接覆盖旧数据
           }
+          // 🔥 改动结束
           this.total = response.total; // 如果需要，也可以获取总记录数
           // console.log('订单列表已更新', this.orderList);
           if (this.orderList.length === response.total) { // 没有数据
@@ -161,8 +170,12 @@ export default {
         }
       }).catch(error => {
         console.error('请求订单列表时发生错误', error);
+      }).finally(() => {
+        // 🔥 改动开始 —— 停止下拉刷新动画
+        uni.stopPullDownRefresh();
+        this.loadStatus.splice(this.current, 1, "loadmore")
+        // 🔥 改动结束
       });
-      this.loadStatus.splice(this.current, 1, "loadmore")
     },
     submitAuditList(orderId, weight) {
       // console.log(orderId)

@@ -64,7 +64,16 @@ export const updateOrder = (data: OrderForm) => {
     data: data
   });
 };
-
+/**
+ * 外协订单
+ * @param data
+ */
+export const outsourceOrder = (orderId: string | number | Array<string | number>) => {
+  return request({
+    url: '/system/outsourceOrder'+orderId,
+    method: 'put',
+  });
+};
 /**
  * 订单发货
  * @param data
