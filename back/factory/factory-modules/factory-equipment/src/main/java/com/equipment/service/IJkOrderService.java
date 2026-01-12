@@ -81,5 +81,5 @@ public interface IJkOrderService {
 
     TableDataInfo<JkOrderVo> queryMyOrder(Long userId, PageQuery pageQuery);
 
-    JkOrderVo outsourceOrder(JkOrderBo bo);
+    boolean outsourceOrder(JkOrderBo bo);
 }

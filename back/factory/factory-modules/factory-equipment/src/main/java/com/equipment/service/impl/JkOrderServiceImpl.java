@@ -200,7 +200,11 @@ public class JkOrderServiceImpl implements IJkOrderService {
                     break;
                 //质量管理待检验或者检验数量小于订单数量
                 case "6":
-                    lqw.apply(" (order_status in ('12','13','14','15','16','17','19') and (quantity > check_number and by_number > 0) )");
+                    lqw.apply(" (order_status in ('5','12','13','14','15','16','17','18','19') and (quantity > check_number and by_number > 0) )");
+                    break;
+                //生产管理页面查询生产中，已入库，生产待检验订单
+                case "7":
+                    lqw.apply(" (order_status in ('5','4') and (quantity > check_number) )");
                     break;
             }
         }
@@ -562,6 +566,8 @@ public class JkOrderServiceImpl implements IJkOrderService {
                     entity.setProductionStatus("成品检验未通过");
                     //未通过记录未通过数量
                     entity.setCheckNoNumber(entity.getCheckNumber() + jkOrder.getCheckNoNumber());
+                    //默认除未通过的都已通过检验
+                    entity.setCheckNumber(jkOrder.getCheckNumber() + (entity.getByNumber() - entity.getCheckNoNumber()));
                     //更新可采购数量
                     entity.setCheckByNum(jkOrder.getCheckByNum() + entity.getCheckByNum());
                     //生产成品检验不通过应投入重新生产
@@ -608,25 +614,43 @@ public class JkOrderServiceImpl implements IJkOrderService {
     }
 
     @Override
-    public JkOrderVo outsourceOrder(JkOrderBo bo) {
+    @Transactional(rollbackFor = {RuntimeException.class, Exception.class})
+    public boolean outsourceOrder(JkOrderBo bo) {
         Long orderId = bo.getOrderId();
+        Long byNumber = bo.getByNumber();
         /**
          * 1.先查详情
          */
-        JkOrderVo jkOrderVo = baseMapper.selectVoById(orderId);
-
-        JkOrderBo jkOrderBo = new JkOrderBo();
+        JkOrderVo jkOrderVo = queryById(orderId);
         /**
          * 查询流程详情
          */
         JkHistoryOrderInfoBo jkHistoryOrderInfoBo = new JkHistoryOrderInfoBo();
         jkHistoryOrderInfoBo.setOrderId(orderId);
-        List<JkHistoryOrderInfoVo> jkHistoryOrderInfoVoList = jkHistoryOrderInfoService.queryList(jkHistoryOrderInfoBo);
+        List<JkHistoryOrderInfoVo> jkHistoryOrderInfoVos = jkHistoryOrderInfoService.queryList(jkHistoryOrderInfoBo);
 
         /**
-         * 外协第一步，停止所有生产（将流程中的订单需求数量全部置为0）
+         * 外协第一步，停止对应数量的生产（更改流程中的订单需求数量）
          */
-        boolean b = jkHistoryOrderInfoService.editNum(orderId, 0);
+        boolean b = false;
+        int i = byNumber.intValue();
+        for (JkHistoryOrderInfoVo jkHistoryOrderInfoVo : jkHistoryOrderInfoVos){
+            if (i > 0) {
+                if (jkHistoryOrderInfoVo.getProductNum() > 0) {
+                    JkHistoryOrderInfoBo historyOrderInfoBo = new JkHistoryOrderInfoBo();
+                    historyOrderInfoBo.setHistoryId(jkHistoryOrderInfoVo.getHistoryId());
+                    if (jkHistoryOrderInfoVo.getProductNum() >= i) {
+                        historyOrderInfoBo.setProductNum(jkHistoryOrderInfoVo.getProductNum() - i);
+                        i = 0;
+                    }else{
+                        historyOrderInfoBo.setProductNum(0L);
+                        i = i - jkHistoryOrderInfoVo.getProductNum().intValue();
+                    }
+                    b  = jkHistoryOrderInfoService.updateByBo(historyOrderInfoBo);
+                }
+            }
+
+        }
         if (b) {
             /**
              * 外协第二步，修改订单中的待检验数量，并更新状态为生产待检验
@@ -634,7 +658,10 @@ public class JkOrderServiceImpl implements IJkOrderService {
 
             bo.setOrderStatus(15L);
             bo.setProductionStatus("生产待检验");
+            bo.setByNumber(jkOrderVo.getByNumber() + byNumber);
+            JkOrder update = MapstructUtils.convert(bo, JkOrder.class);
+            b = baseMapper.updateById(update) > 0;
         }
-        return null;
+        return b;
     }
 }

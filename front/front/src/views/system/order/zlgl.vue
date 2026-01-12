@@ -140,7 +140,10 @@
         <el-form-item label="采购/生产数量" prop="byNumber">
           <el-input v-model.number="form.byNumber" placeholder="请输入数量" readonly/>
         </el-form-item>
-        <el-form-item label="检验数量" prop="checkNumber">
+        <el-form-item label="已通过检验数量" prop="alreadyCheckNumber">
+          <el-input v-model.number="form.alreadyCheckNumber" placeholder="请输入数量" readonly/>
+        </el-form-item>
+        <el-form-item label="本次检验数量" prop="checkNumber">
           <el-input v-model.number="form.checkNumber" placeholder="请输入数量" />
         </el-form-item>
         <el-form-item label="材质" prop="rawMaterials">
@@ -267,7 +270,8 @@
     rawMaterialsUrl: undefined,
     finishedProductFile: undefined,
     encode: undefined,
-    finishedProductUrl: undefined
+    finishedProductUrl: undefined,
+    alreadyCheckNumber: undefined
   };
   const data = reactive<PageData<OrderForm, OrderQuery>>({
     form: { ...initFormData },
@@ -311,7 +315,7 @@
             const orderType = Number(form.value.orderType ?? 0)
             const val = Number(value ?? 0)
             if (orderType === 1){
-              if (val + noCheck + alreadyCheck> max) callback(new Error('检验数量不能大于订单生产数量'))
+              if (val + noCheck + alreadyCheck> max) callback(new Error('检验数量不能大于生产数量'))
               else callback()
             }else {
               if (val + noCheck + alreadyCheck> max) callback(new Error('检验数量不能大于采购数量'))
@@ -445,6 +449,7 @@
     originalCheckNoNumber.value = res.data.checkNoNumber; // ✅ 单独存一份
     originalByNumber.value = res.data.byNumber; // ✅ 单独存一份
     originalOrderType.value = res.data.orderType; // ✅ 单独存一份
+    form.value.alreadyCheckNumber = originalCheckNumber.value;
     form.value.orderStatus = undefined;               // ✅ 界面字段清空
     form.value.checkNumber = null;
     dialog.visible = true;

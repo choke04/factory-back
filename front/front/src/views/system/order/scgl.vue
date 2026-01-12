@@ -148,6 +148,7 @@
             </span>
           </template>
         </el-table-column>
+        <el-table-column label="检验合格数量" align="center" prop="checkNumber" width="110"/>
         <el-table-column label="重量" align="center" prop="weight" width="100">
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
@@ -480,7 +481,7 @@ const getList = async () => {
   loading.value = true;
   orderList.value = []
   queryParams.value.params = {};
-  queryParams.value.orderStatus='4';
+  queryParams.value.params['flag'] = '7';
   proxy?.addDateRange(queryParams.value, dateRangeDeliveryTime.value, 'DeliveryTime');
   const res = await listOrder(queryParams.value);
   orderList.value = res.rows;
@@ -559,18 +560,31 @@ const handleOut = async (row?: OrderVO) => {
   if (!_contractNumber) return
 
   try {
-    await ElMessageBox.confirm(
-      `确认合同号“${_contractNumber}”，物料号“${_encode}”的订单需要外协吗？`,
+
+
+    const { value: byNumber } = await ElMessageBox.prompt(
+      `确认合同号“${_contractNumber}”，物料号“${_encode}”的订单需要外协吗？` +
+      '\n\n请输入外协数量：',
       '提示',
       {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
-        type: 'warning'
+        inputPattern: /^[1-9]\d*$/,      // 正整数校验
+        inputErrorMessage: '请输入大于 0 的整数',
+        inputPlaceholder: '请输入外协数量'
       }
     )
+
+    /* 2. 数量合法性校验 */
+    const qty = Number(byNumber)
+    if (qty > (row?.quantity ?? 0) - (row?.checkNumber ?? 0)) {
+      ElMessage.error('外协数量不能大于订单剩余应生产数量！')
+      return
+    }
     // 用户点了“确定”
-    await outsourceOrder(_orderId)
+    await outsourceOrder(_orderId, byNumber)
     ElMessage.success('外协成功')
+    await getList()   // ← 刷新列表
   } catch {
     // 用户点了“取消”，啥也不做
   }
