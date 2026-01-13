@@ -91,9 +91,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                   GROUP BY order_id) jh ON jh.order_id = jo.order_id
                        LEFT JOIN jk_product jp ON jp.product_id = jo.production_type
               WHERE jh.order_id IS NOT NULL
-                AND jo.order_status in (4, 5 , 15)) A
+                AND jo.order_status in (4, 5, 15)) A
         ORDER BY FLAG DESC NULLS LAST,
                  flag_time ASC,
-                 delivery_time ASC
+                 delivery_time ASC,
+                 order_id DESC
     </select>
 </mapper>
