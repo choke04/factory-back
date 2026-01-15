@@ -90,4 +90,6 @@ public interface IJkHistoryOrderInfoService {
     JkHistoryOrderInfoVo queryOrderOne(Long orderId);
 
     JkHistoryOrderInfoVo queryNextHistory(Long orderId,Long historyId);
+
+    boolean editNum(Long orderId, int i);
 }

@@ -85,12 +85,23 @@
                 :max-height="tableMaxHeight"
                 style="overflow: auto;">
 <!--        <el-table-column type="selection" width="55" align="center" />-->
-        <el-table-column label="操作" align="center" width="100">
+        <el-table-column label="操作" align="center" width="200">
           <template #default="scope">
-            <el-tooltip content="生产详情" placement="top">
-              <el-button link v-if="shouldShowButton4(scope.row)" type="primary" icon="View" @click="handleView(scope.row)"
+            <el-tooltip content="一键外协" placement="top">
+              <el-button link v-if="shouldShowButton6(scope.row)" type="primary" @click="handleOut(scope.row)"
+                         v-hasPermi="['system:historyOrderInfo:list']">外协</el-button>
+            </el-tooltip>
+
+            <el-tooltip content="生产管理" placement="top">
+              <el-button link v-if="shouldShowButton5(scope.row)" type="primary" icon="Edit" @click="handleView(scope.row)"
                          v-hasPermi="['system:historyOrderInfo:list']"></el-button>
             </el-tooltip>
+
+            <el-tooltip content="生产详情" placement="top">
+              <el-button link v-if="shouldShowButton4(scope.row)" type="primary" icon="View" @click="handleViewDetail(scope.row)"
+                         v-hasPermi="['system:historyOrderInfo:list']"></el-button>
+            </el-tooltip>
+
             <el-tooltip content="订单加急" placement="top">
               <el-button link v-if="shouldShowButton3(scope.row)" type="primary" icon="Plus" @click="handleAudit2(scope.row)"
                          v-hasPermi="['system:order:edit3']"></el-button>
@@ -137,6 +148,7 @@
             </span>
           </template>
         </el-table-column>
+        <el-table-column label="检验合格数量" align="center" prop="checkNumber" width="110"/>
         <el-table-column label="重量" align="center" prop="weight" width="100">
           <template #default="scope">
             <span :class="getDeliveryTimeColor(scope.row)">
@@ -322,7 +334,7 @@
 </template>
 
 <script setup name="Order" lang="ts">
-import {listOrder, getOrder, delOrder, addOrder, updateOrder} from '@/api/system/order';
+import {listOrder, getOrder, delOrder, addOrder, updateOrder,outsourceOrder} from '@/api/system/order';
 import {OrderVO, OrderQuery, OrderForm} from '@/api/system/order/types';
 import {listProduct} from '@/api/system/product';
 import {ProductVO} from '@/api/system/product/types';
@@ -378,6 +390,8 @@ const buttonLoading = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
 const ids = ref<Array<string | number>>([]);
+const contractNumbers = ref<Array<string | number>>([]);
+const encodes = ref<Array<string | number>>([]);
 const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
@@ -467,7 +481,7 @@ const getList = async () => {
   loading.value = true;
   orderList.value = []
   queryParams.value.params = {};
-  queryParams.value.orderStatus='4';
+  queryParams.value.params['flag'] = '7';
   proxy?.addDateRange(queryParams.value, dateRangeDeliveryTime.value, 'DeliveryTime');
   const res = await listOrder(queryParams.value);
   orderList.value = res.rows;
@@ -518,18 +532,72 @@ const resetQuery = () => {
 /** 多选框选中数据 */
 const handleSelectionChange = (selection: OrderVO[]) => {
   ids.value = selection.map(item => item.orderId);
+  contractNumbers.value = selection.map(item => item.contractNumber);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
 }
 
 /**
- * 查看详情按钮操作
+ * 管理按钮操作
  */
 const handleView = async (row?: HistoryOrderInfoVO) => {
   reset();
   const _orderId = row?.orderId || ids.value[0]
   await router.push({
     path: '/order/historyOrderInfo',
+    query: {orderId: _orderId}
+  });
+}
+
+/**
+ * 点击“外协”按钮：先弹框确认，确认后再跳转
+ */
+const handleOut = async (row?: OrderVO) => {
+  const _orderId = row?.orderId ?? ids.value[0]
+  const _contractNumber = row?.contractNumber ?? contractNumbers.value[0]
+  const _encode = row?.encode ?? encodes.value[0]
+  if (!_orderId) return
+  if (!_contractNumber) return
+
+  try {
+
+
+    const { value: byNumber } = await ElMessageBox.prompt(
+      `确认合同号“${_contractNumber}”，物料号“${_encode}”的订单需要外协吗？` +
+      '\n\n请输入外协数量：',
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        inputPattern: /^[1-9]\d*$/,      // 正整数校验
+        inputErrorMessage: '请输入大于 0 的整数',
+        inputPlaceholder: '请输入外协数量'
+      }
+    )
+
+    /* 2. 数量合法性校验 */
+    const qty = Number(byNumber)
+    if (qty > (row?.quantity ?? 0) - (row?.checkNumber ?? 0)) {
+      ElMessage.error('外协数量不能大于订单剩余应生产数量！')
+      return
+    }
+    // 用户点了“确定”
+    await outsourceOrder(_orderId, byNumber)
+    ElMessage.success('外协成功')
+    await getList()   // ← 刷新列表
+  } catch {
+    // 用户点了“取消”，啥也不做
+  }
+}
+
+/**
+ * 查看详情按钮操作
+ */
+const handleViewDetail = async (row?: HistoryOrderInfoVO) => {
+  reset();
+  const _orderId = row?.orderId || ids.value[0]
+  await router.push({
+    path: '/order/historyOrderInfoDetail',
     query: {orderId: _orderId}
   });
 }
@@ -553,6 +621,18 @@ const userSelectCallBack1 = (data: UserVO[]) => {
     selectUserIds1.value = data.map((item) => item.userId).join(',');
     queryParams.value.handlerId = selectUserIds1.value;
   }
+};
+
+// 判断是否显示按钮的逻辑
+const shouldShowButton6 = (row?: OrderVO) => {
+  // 仅当订单状态为 "自制"
+  return row.orderType === 1;
+};
+
+// 判断是否显示按钮的逻辑
+const shouldShowButton5 = (row?: OrderVO) => {
+  // 仅当订单状态为 "自制"
+  return row.orderType === 1;
 };
 // 判断是否显示按钮的逻辑
 const shouldShowButton4 = (row?: OrderVO) => {

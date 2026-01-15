@@ -11,6 +11,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                scheme_applicant,
                scheme_auditor,
                is_enable,
+               product_num,
                auditor_name,
                scheme_applicant_list,
                applicant_name_list
@@ -21,6 +22,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                      jh.scheme_applicant,
                      jh.scheme_applicant AS scheme_applicant_list,
                      jh.is_enable,
+                     jh.product_num,
                      jh.scheme_auditor,
                      su.nick_name                   AS auditor_name,
                      string_agg(su0.nick_name, '，') AS applicant_name_list

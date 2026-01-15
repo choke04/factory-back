@@ -58,6 +58,10 @@ export interface HistoryOrderInfoVO {
    * 流程状态
    */
   isEnable: string;
+  /**
+   * 需求数量
+   */
+  productNum: number;
 }
 
 export interface HistoryOrderInfoForm extends BaseEntity {

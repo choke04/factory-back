@@ -341,6 +341,7 @@ export interface OrderForm extends BaseEntity {
    * 检验数量
    * */
   checkNumber?:number;
+  alreadyCheckNumber?:number;
   checkNoNumber?:number;
 
   /**

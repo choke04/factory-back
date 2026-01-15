@@ -3,6 +3,7 @@ package com.equipment.controller;
 import java.util.ArrayList;
 import java.util.List;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.hutool.core.bean.BeanUtil;
 import com.equipment.common.core.utils.MapstructUtils;
 import com.equipment.common.core.utils.StringUtils;
@@ -72,7 +73,7 @@ public class JkOrderController extends BaseController {
     @Log(title = "俊凯-订单", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(JkOrderBo bo, HttpServletResponse response) {
-        List<JkOrderVo> list = jkOrderService.queryPageList(bo,new PageQuery(99999,1)).getRows();
+        List<JkOrderVo> list = jkOrderService.queryPageList(bo, new PageQuery(99999, 1)).getRows();
         ExcelUtil.exportExcel(list, "俊凯-订单", JkOrderVo.class, response);
     }
 
@@ -89,11 +90,11 @@ public class JkOrderController extends BaseController {
     /**
      * 导入数据
      *
-     * @param file          导入文件
+     * @param file 导入文件
      */
 //    @SaCheckPermission("system:order:export2")
     @PostMapping(value = "/importData", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public R<Void> importData(@RequestPart("file") MultipartFile file ) throws Exception {
+    public R<Void> importData(@RequestPart("file") MultipartFile file) throws Exception {
         List<JkOrderImportVo> result = ExcelUtil.importExcel(file.getInputStream(), JkOrderImportVo.class);
         int count = 0;
         int count2 = 0;
@@ -103,13 +104,13 @@ public class JkOrderController extends BaseController {
             bo.setProductName(vo.getProductName());
             bo.setEncode(vo.getEncode());
             //根据合同号物料号商品名称做校验
-            List<JkOrderVo> jkOrderVos =jkOrderService.queryList(bo);
-            if (!jkOrderVos.isEmpty()){
+            List<JkOrderVo> jkOrderVos = jkOrderService.queryList(bo);
+            if (!jkOrderVos.isEmpty()) {
                 bo = BeanUtil.toBean(jkOrderVos.get(0), JkOrderBo.class);
             }
-            if(vo.getOrderType()!=null) {
+            if (vo.getOrderType() != null) {
                 bo.setOrderType(vo.getOrderType());
-            }else {
+            } else {
                 bo.setOrderType(1L);
             }
             bo.setRemark(vo.getRemark());
@@ -123,11 +124,11 @@ public class JkOrderController extends BaseController {
             bo.setDrawingName(vo.getDrawingName());
             bo.setDrawingVersion(vo.getDrawingVersion());
             //处理经办人和审核人
-            if(StringUtils.isNotEmpty(vo.getHandlerName())){
-                bo.setHandlerName(vo.getHandlerName().replace("，",",").replace(" ",""));
+            if (StringUtils.isNotEmpty(vo.getHandlerName())) {
+                bo.setHandlerName(vo.getHandlerName().replace("，", ",").replace(" ", ""));
             }
-            if(StringUtils.isNotEmpty(vo.getReviewer())){
-                bo.setReviewer(vo.getReviewer().replace("，",",").replace(" ",""));
+            if (StringUtils.isNotEmpty(vo.getReviewer())) {
+                bo.setReviewer(vo.getReviewer().replace("，", ",").replace(" ", ""));
             }
 
             //默认设置可采购数量与订单数量一致
@@ -138,15 +139,15 @@ public class JkOrderController extends BaseController {
                 bo.setHandlerId(userService.appendUserId(bo.getHandlerName()));
                 bo.setReviewerId(userService.appendUserId(bo.getReviewer()));
             }
-            if(StringUtils.isNotNull(bo.getOrderId())){
+            if (StringUtils.isNotNull(bo.getOrderId())) {
                 jkOrderService.updateByBo(bo);
                 count2++;
-            }else {
+            } else {
                 jkOrderService.insertByBo(bo);
                 count++;
             }
         }
-        return R.ok("成功导入【"+count+"】条订单！----更新【"+count2+"】条订单！！");
+        return R.ok("成功导入【" + count + "】条订单！----更新【" + count2 + "】条订单！！");
     }
 
     /**
@@ -157,7 +158,7 @@ public class JkOrderController extends BaseController {
 //    @SaCheckPermission("system:order:query")
     @GetMapping("/{orderId}")
     public R<JkOrderVo> getInfo(@NotNull(message = "主键不能为空")
-                                     @PathVariable Long orderId) {
+                                @PathVariable Long orderId) {
         return R.ok(jkOrderService.queryById(orderId));
     }
 
@@ -171,7 +172,7 @@ public class JkOrderController extends BaseController {
         if (userId == null) {
             throw new RuntimeException("用户未登录");
         }
-        return jkOrderService.queryMyOrder(userId,pageQuery);
+        return jkOrderService.queryMyOrder(userId, pageQuery);
     }
 
     /**
@@ -226,5 +227,25 @@ public class JkOrderController extends BaseController {
     public R<Void> remove(@NotEmpty(message = "主键不能为空")
                           @PathVariable Long[] orderIds) {
         return toAjax(jkOrderService.deleteWithValidByIds(List.of(orderIds), true));
+    }
+
+
+    /**
+     * 一键外协操作
+     *
+     * @param bo
+     */
+//    @SaCheckPermission("system:order:query")
+    @SaCheckPermission("system:order:outsourceOrder")
+    @PutMapping("outsourceOrder")
+    public R<JkOrderVo> outsourceOrder(@RequestBody JkOrderBo bo) {
+        if (bo.getOrderId() == null) {
+            return R.fail("请选择订单！");
+        }
+
+        if (bo.getByNumber() == null || bo.getByNumber() <= 0) {
+            return R.fail("请输入需外协数量！");
+        }
+        return jkOrderService.outsourceOrder(bo) ? R.ok() : R.fail();
     }
 }
