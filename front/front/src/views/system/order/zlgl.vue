@@ -460,6 +460,7 @@
         if (!form.value.reviewStatus) {
           form.value.reviewStatus = undefined;
         }
+        form.value.checkByNum = 0;
         await updateOrder(form.value).finally(() => (buttonLoading.value = false));
         proxy?.$modal.msgSuccess('操作成功');
         dialog.visible = false;

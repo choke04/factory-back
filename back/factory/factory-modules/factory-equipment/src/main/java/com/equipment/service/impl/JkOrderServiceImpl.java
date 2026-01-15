@@ -229,6 +229,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
     public Boolean insertByBo(JkOrderBo bo) {
         JkOrder add = MapstructUtils.convert(bo, JkOrder.class);
         validEntityBeforeSave(add);
+        add.setCheckByNum(add.getQuantity());
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             bo.setOrderId(add.getOrderId());
