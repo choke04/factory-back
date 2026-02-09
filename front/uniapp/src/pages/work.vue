@@ -5,7 +5,7 @@
         <u-line color="#e5e5e5" style="padding: 10rpx;"></u-line>
         <view class="" v-if="listData && listData.length > 0">
           <view class="mt-3 list-item" v-for="(item, index) in listData" :key="index">
-            <view class="content-item" @click="handleOuterClick(item)">
+            <view class="content-item">
               <view class="texts flex">
                 <text class="text-grey1">合同编号</text>
                 <text class="ml-2">{{ item.contractNumber }}</text>

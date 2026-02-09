@@ -79,7 +79,7 @@ public interface IJkOrderService {
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
-    TableDataInfo<JkOrderVo> queryMyOrder(Long userId, PageQuery pageQuery);
+    TableDataInfo<JkOrderVo> queryMyOrder(JkOrderBo bo ,Long userId, PageQuery pageQuery);
 
     boolean outsourceOrder(JkOrderBo bo);
 }

@@ -68,7 +68,6 @@
 </template>
 
 <script>
-import {deleteByInstanceIds, cancelProcessApply} from "@/api/workflow/instance/index";
 import modal from "@/plugins/modal";
 import index from "vuex";
 import {getMyApplicantInfo, listMyAuditInfo} from "@/api/myApplicant/myApplicant";

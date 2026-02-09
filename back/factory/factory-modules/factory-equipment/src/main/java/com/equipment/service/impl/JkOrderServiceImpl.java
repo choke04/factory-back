@@ -609,8 +609,8 @@ public class JkOrderServiceImpl implements IJkOrderService {
     }
 
     @Override
-    public TableDataInfo<JkOrderVo> queryMyOrder(Long userId, PageQuery pageQuery) {
-        Page<JkOrderVo> jkOrderVoPage = baseMapper.selectMyOrder(userId, pageQuery.build());
+    public TableDataInfo<JkOrderVo> queryMyOrder(JkOrderBo bo ,Long userId, PageQuery pageQuery) {
+        Page<JkOrderVo> jkOrderVoPage = baseMapper.selectMyOrder(bo.getEncode(), userId, pageQuery.build());
         return TableDataInfo.build(jkOrderVoPage);
     }
 

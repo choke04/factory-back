@@ -1,6 +1,18 @@
 <template>
   <view class="container">
     <u-picker ref="uPicker" keyName="label"></u-picker>
+    <view class="search-box">
+      <u-search
+          placeholder="输入物料编码筛选"
+          v-model="encode"
+          @search="handleSearch"
+          @custom="handleSearch"
+          @clear="handleSearch"
+          :show-action="true"
+          actionText="搜索"
+          animation
+      ></u-search>
+    </view>
     <view class="px-1 list-card">
       <view class="list">
         <u-line color="#e5e5e5" style="padding: 10rpx;"></u-line>
@@ -72,7 +84,7 @@ import {getMyOrderList} from "@/api/myOrder/myOrder";
 import modal from "@/plugins/modal";
 import index from "vuex";
 import {parseTime} from "@/utils/ruoyi";
-import { Base64 } from 'js-base64';
+import {Base64} from 'js-base64';
 
 export default {
   computed: {
@@ -88,6 +100,8 @@ export default {
   },
   data() {
     return {
+      // 优化：将筛选参数统一管理
+      encode: '',
       orderList: [], // 用于存储订单列表
       loadStatus: ['loadmore'], // 用于存储加载状态
       current: 1, // 当前加载的页码
@@ -123,58 +137,62 @@ export default {
   },
   methods: {
     parseTime,
+
+
+// 🔍 点击搜索或清除时触发
+    handleSearch() {
+      this.current = 1; // 重置页码
+      this.orderList = []; // 清空旧数据
+      this.loadingType = 0; // 重置加载状态
+      this.getOrderList(this.current, false); // 发起新查询
+    },
+
     // 打开链接
     openLink(url) {
       if (!url) {
-          return;
-        }
-        window.open(
+        return;
+      }
+      window.open(
           "http://175.27.240.51:8012/onlinePreview?url=" +
-            encodeURIComponent(Base64.encode(url))
-        );
+          encodeURIComponent(Base64.encode(url))
+      );
     },
     // 页面数据
     // 🔥 改动开始 —— 增加 append 参数，控制“追加”还是“覆盖”
     getOrderList(current, append = true) {
       // 🔥 改动结束
+      if (this.loading) return;
       this.loading = true;
-      getMyOrderList(current).then(response => {
+      getMyOrderList(current,this.encode).then(response => {
         // 检查响应状态码是否为200
         if (response.code === 200) {
           let resData = response.rows || [];
-          // 🔥 改动开始 —— 根据 append 决定拼接 or 替换
+
+          // 处理附件列表逻辑
+          resData.forEach(item => {
+            if (item.attachmentUrl) {
+              item.attachmentUrlList = item.attachmentUrl.split(',');
+            }
+          });
+
           if (append) {
             this.orderList = this.orderList.concat(resData);
           } else {
-            this.orderList = resData;          // 直接覆盖旧数据
+            this.orderList = resData;
           }
-          // 🔥 改动结束
-          this.total = response.total; // 如果需要，也可以获取总记录数
-          // console.log('订单列表已更新', this.orderList);
-          if (this.orderList.length === response.total) { // 没有数据
-            this.loadingType = 2
-            this.loadMore = 'noMore'; // 关闭加载动画
+
+          // 判断是否加载完所有数据
+          if (this.orderList.length >= response.total) {
+            this.loadingType = 2;
+            this.loadMore = 'noMore';
           } else {
-            this.loadingType = 0 // 将loadingType归0重置
-            this.loadMore = 'more'; // 还有更多数据
+            this.loadingType = 0;
+            this.loadMore = 'more';
           }
-          this.loading = false;
-          //如果orderList中的attachmentUrl是逗号拼接的数据，将其转换为数组
-          this.orderList.forEach(item => {
-            if (item.attachmentUrl) {
-              item.attachmentUrlList = item.attachmentUrl.split(','); // 将attachmentUrl转换为数组
-            }
-          });
-        } else {
-          console.error('获取订单列表失败', response.msg);
         }
-      }).catch(error => {
-        console.error('请求订单列表时发生错误', error);
       }).finally(() => {
-        // 🔥 改动开始 —— 停止下拉刷新动画
+        this.loading = false;
         uni.stopPullDownRefresh();
-        this.loadStatus.splice(this.current, 1, "loadmore")
-        // 🔥 改动结束
       });
     },
     submitAuditList(orderId, weight) {
@@ -279,6 +297,7 @@ export default {
     display: flex;
     align-items: center;
     flex-direction: column;
+    padding-top: 10rpx;
 
     .list {
       width: 94%;
@@ -381,5 +400,14 @@ export default {
 
     }
   }
+}
+/* 搜索框吸顶样式 */
+.search-box {
+  background-color: #fff;
+  padding: 20rpx 30rpx;
+  position: sticky;
+  top: 0;
+  z-index: 99;
+  border-bottom: 1rpx solid #f5f5f5;
 }
 </style>

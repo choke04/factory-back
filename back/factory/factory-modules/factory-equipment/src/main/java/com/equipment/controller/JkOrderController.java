@@ -167,12 +167,12 @@ public class JkOrderController extends BaseController {
      */
 //    @SaCheckPermission("system:order:myOrder")
     @GetMapping("/myOrder")
-    public TableDataInfo<JkOrderVo> myOrder(PageQuery pageQuery) {
+    public TableDataInfo<JkOrderVo> myOrder(JkOrderBo bo,PageQuery pageQuery) {
         Long userId = LoginHelper.getUserId();
         if (userId == null) {
             throw new RuntimeException("用户未登录");
         }
-        return jkOrderService.queryMyOrder(userId, pageQuery);
+        return jkOrderService.queryMyOrder(bo,userId, pageQuery);
     }
 
     /**

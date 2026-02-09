@@ -24,5 +24,5 @@ public interface JkOrderMapper extends BaseMapperPlus<JkOrder, JkOrderVo> {
     Page<JkOrderVo> selectVoWithProductPage(@Param("page") Page<JkOrder> page, @Param(Constants.WRAPPER) Wrapper<JkOrder> queryWrapper);
     List<Map>  selectChartList(@Param(Constants.WRAPPER) Wrapper<JkOrder> queryWrapper);
 
-    Page<JkOrderVo> selectMyOrder(@Param("userId") Long userId, @Param("page") Page<JkOrder> page);
+    Page<JkOrderVo> selectMyOrder(@Param("encode") String encode, @Param("userId") Long userId, @Param("page") Page<JkOrder> page);
 }
