@@ -15,6 +15,10 @@
                 <el-button v-model="queryParams.handlerId" type="primary" @click="openUserSelect1">选择经办人 </el-button>
               </el-badge>
             </el-form-item>
+            <el-form-item label="物料号" prop="encode">
+              <el-input v-model="queryParams.encode" placeholder="请输入物料号" clearable
+                        @keyup.enter="handleQuery"/>
+            </el-form-item>
             <el-form-item label="交货时间" style="width: 308px">
               <el-date-picker
                 v-model="dateRangeDeliveryTime"

@@ -20,6 +20,10 @@
             <el-form-item label="材质" prop="rawMaterials">
               <el-input v-model="queryParams.rawMaterials" placeholder="请输入材质" clearable @keyup.enter="handleQuery" />
             </el-form-item>
+            <el-form-item label="物料号" prop="encode">
+              <el-input v-model="queryParams.encode" placeholder="请输入物料号" clearable
+                        @keyup.enter="handleQuery"/>
+            </el-form-item>
             <el-form-item label="交货时间" style="width: 308px">
               <el-date-picker v-model="dateRangeDeliveryTime" value-format="YYYY-MM-DD HH:mm:ss" type="daterange"
                 range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"

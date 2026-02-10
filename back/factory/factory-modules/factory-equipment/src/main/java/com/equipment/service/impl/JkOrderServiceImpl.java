@@ -204,7 +204,7 @@ public class JkOrderServiceImpl implements IJkOrderService {
                     break;
                 //生产管理页面查询生产中，已入库，生产待检验订单
                 case "7":
-                    lqw.apply(" (order_status in ('5','4') and (quantity > check_number) )");
+                    lqw.apply(" (order_status in ('5','4','7') and (quantity > check_number) )");
                     break;
             }
         }
