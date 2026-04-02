@@ -38,11 +38,11 @@
                 :default-time="[new Date(2000, 1, 1, 0, 0, 0), new Date(2000, 1, 1, 23, 59, 59)]"
               />
             </el-form-item>
-            <el-form-item label="订单状态" prop="orderStatus">
-              <el-select v-model="queryParams.orderStatus" placeholder="请选择订单状态" clearable>
-                <el-option v-for="dict in order_status" :key="dict.value" :label="dict.label" :value="dict.value"/>
-              </el-select>
-            </el-form-item>
+<!--            <el-form-item label="订单状态" prop="orderStatus">-->
+<!--              <el-select v-model="queryParams.orderStatus" placeholder="请选择订单状态" clearable>-->
+<!--                <el-option v-for="dict in order_status" :key="dict.value" :label="dict.label" :value="dict.value"/>-->
+<!--              </el-select>-->
+<!--            </el-form-item>-->
             <el-form-item label="订单类型" prop="orderType">
               <el-select v-model="queryParams.orderType" placeholder="请选择订单类型" clearable>
                 <el-option v-for="dict in order_type" :key="dict.value" :label="dict.label" :value="dict.value"/>
@@ -222,8 +222,8 @@
         </template>
         </el-table-column>
         <el-table-column label="订单状态" align="center" prop="orderStatus">
-          <template #default="scope">
-            <dict-tag :options="order_status" :value="scope.row.orderStatus"/>
+          <template #default>
+            <el-tag type="primary">生产中</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="订单类型" align="center" prop="orderType">

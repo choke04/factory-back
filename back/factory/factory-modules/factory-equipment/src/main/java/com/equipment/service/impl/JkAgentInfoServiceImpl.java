@@ -14,6 +14,7 @@ import com.equipment.common.satoken.utils.LoginHelper;
 import com.equipment.domain.JkAgentInfo;
 import com.equipment.domain.JkProductWarehouse;
 import com.equipment.domain.bo.JkAgentInfoBo;
+import com.equipment.domain.bo.JkHistoryOrderInfoBo;
 import com.equipment.domain.bo.JkMaterialDataBo;
 import com.equipment.domain.bo.JkOrderBo;
 import com.equipment.domain.vo.*;
@@ -38,6 +39,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 生产审核数据Service业务层处理
@@ -82,6 +84,7 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
         Page<JkAgentInfoVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
         return TableDataInfo.build(result);
     }
+
     /**
      * 分页查询生产审核数据列表
      *
@@ -181,14 +184,21 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
                 JkHistoryOrderInfoVo jkHistoryOrderInfoVoCurrent = jkHistoryOrderInfoService.queryById(add.getHistorySchemeId());
                 int endNum = jkHistoryOrderInfoVoCurrent.getProductNum().intValue() - add.getApplicantNum();
                 jkHistoryOrderInfoService.updateNum(jkHistoryOrderInfoVoCurrent.getHistoryId(), endNum);
+
+                //查询当前
+                final JkHistoryOrderInfoBo jkHistoryOrderInfoBo = new JkHistoryOrderInfoBo();
+                jkHistoryOrderInfoBo.setOrderId(jkHistoryOrderInfoVoCurrent.getOrderId());
+                final List<JkHistoryOrderInfoVo> jkHistoryOrderInfoVos = jkHistoryOrderInfoService.queryList(jkHistoryOrderInfoBo);
+                //取出jkHistoryOrderInfoVos中product_num不为零的 且只取第一条
+                JkHistoryOrderInfoVo jkHistoryOrderInfoVoSlow = jkHistoryOrderInfoVos.stream().filter(jkHistoryOrderInfoVoAll -> jkHistoryOrderInfoVoAll.getProductNum() != 0).findFirst().orElse(null);
                 //下一流程增加数据
-                JkHistoryOrderInfoVo jkHistoryOrderInfoVoNext = jkHistoryOrderInfoService.queryNextHistory(jkHistoryOrderInfoVoCurrent.getOrderId(),jkHistoryOrderInfoVoCurrent.getHistoryId());
-                if(jkHistoryOrderInfoVoNext != null) {
+                JkHistoryOrderInfoVo jkHistoryOrderInfoVoNext = jkHistoryOrderInfoService.queryNextHistory(jkHistoryOrderInfoVoCurrent.getOrderId(), jkHistoryOrderInfoVoSlow.getHistoryId());
+                if (jkHistoryOrderInfoVoNext != null) {
                     int nextNum = jkHistoryOrderInfoVoNext.getProductNum().intValue() + add.getApplicantNum();
                     jkHistoryOrderInfoService.updateNum(jkHistoryOrderInfoVoNext.getHistoryId(), nextNum);
                     jkOrderBo.setProductionStatus(jkHistoryOrderInfoVoNext.getSchemeName());
                     jkOrderBo.setProductionStatusHistoryId(jkHistoryOrderInfoVoNext.getHistoryId());
-                }else {
+                } else {
                     //不存在下一环节则展示生产完成
                     jkOrderBo.setProductionStatus("生产待检验");
                 }
@@ -287,6 +297,7 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
         Page<JkMyAgentInfoVo> jkMyAgentInfoVoPage = baseMapper.selectMyDocument(pageQuery.build(), queryWrapper);
         return TableDataInfo.build(jkMyAgentInfoVoPage);
     }
+
     @Override
     public TableDataInfo<JkMyAgentInfoVo> selectMyAudit(JkAgentInfoBo jkAgentInfoBo, PageQuery pageQuery) {
         LambdaQueryWrapper<JkAgentInfo> queryWrapper = buildQueryWrapper(jkAgentInfoBo);

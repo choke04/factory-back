@@ -153,7 +153,7 @@ export default {
         return;
       }
       window.open(
-          "http://175.27.240.51:8012/onlinePreview?url=" +
+          "http://admin.kj-hb.com:8012/onlinePreview?url=" +
           encodeURIComponent(Base64.encode(url))
       );
     },
