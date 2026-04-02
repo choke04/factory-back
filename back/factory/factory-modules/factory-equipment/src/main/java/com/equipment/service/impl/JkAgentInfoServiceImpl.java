@@ -191,13 +191,15 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
                 final List<JkHistoryOrderInfoVo> jkHistoryOrderInfoVos = jkHistoryOrderInfoService.queryList(jkHistoryOrderInfoBo);
                 //取出jkHistoryOrderInfoVos中product_num不为零的 且只取第一条
                 JkHistoryOrderInfoVo jkHistoryOrderInfoVoSlow = jkHistoryOrderInfoVos.stream().filter(jkHistoryOrderInfoVoAll -> jkHistoryOrderInfoVoAll.getProductNum() != 0).findFirst().orElse(null);
+                JkHistoryOrderInfoVo jkHistoryOrderInfoVoSlowNext = jkHistoryOrderInfoService.queryNextHistory(jkHistoryOrderInfoVoCurrent.getOrderId(), jkHistoryOrderInfoVoSlow.getHistoryId());
+
                 //下一流程增加数据
-                JkHistoryOrderInfoVo jkHistoryOrderInfoVoNext = jkHistoryOrderInfoService.queryNextHistory(jkHistoryOrderInfoVoCurrent.getOrderId(), jkHistoryOrderInfoVoSlow.getHistoryId());
+                JkHistoryOrderInfoVo jkHistoryOrderInfoVoNext = jkHistoryOrderInfoService.queryNextHistory(jkHistoryOrderInfoVoCurrent.getOrderId(), jkHistoryOrderInfoVoCurrent.getHistoryId());
                 if (jkHistoryOrderInfoVoNext != null) {
                     int nextNum = jkHistoryOrderInfoVoNext.getProductNum().intValue() + add.getApplicantNum();
                     jkHistoryOrderInfoService.updateNum(jkHistoryOrderInfoVoNext.getHistoryId(), nextNum);
-                    jkOrderBo.setProductionStatus(jkHistoryOrderInfoVoNext.getSchemeName());
-                    jkOrderBo.setProductionStatusHistoryId(jkHistoryOrderInfoVoNext.getHistoryId());
+                    jkOrderBo.setProductionStatus(jkHistoryOrderInfoVoSlowNext.getSchemeName());
+                    jkOrderBo.setProductionStatusHistoryId(jkHistoryOrderInfoVoSlowNext.getHistoryId());
                 } else {
                     //不存在下一环节则展示生产完成
                     jkOrderBo.setProductionStatus("生产待检验");
