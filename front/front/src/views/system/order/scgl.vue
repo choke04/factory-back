@@ -221,7 +221,7 @@
             </span>
         </template>
         </el-table-column>
-        <el-table-column label="订单状态" align="center" prop="orderStatus">
+        <el-table-column label="订单状态" align="center" prop="orderStatus" width="100">
           <template #default>
             <el-tag type="primary">生产中</el-tag>
           </template>
