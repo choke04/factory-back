@@ -189,12 +189,14 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
                 if (jkHistoryOrderInfoVoNext != null) {
                     int nextNum = jkHistoryOrderInfoVoNext.getProductNum().intValue() + add.getApplicantNum();
                     jkHistoryOrderInfoService.updateNum(jkHistoryOrderInfoVoNext.getHistoryId(), nextNum);
+
                     //查询当前
                     final JkHistoryOrderInfoBo jkHistoryOrderInfoBo = new JkHistoryOrderInfoBo();
                     jkHistoryOrderInfoBo.setOrderId(jkHistoryOrderInfoVoCurrent.getOrderId());
                     final List<JkHistoryOrderInfoVo> jkHistoryOrderInfoVos = jkHistoryOrderInfoService.queryList(jkHistoryOrderInfoBo);
                     //取出jkHistoryOrderInfoVos中product_num不为零的 且只取第一条
                     JkHistoryOrderInfoVo jkHistoryOrderInfoVoSlow = jkHistoryOrderInfoVos.stream().filter(jkHistoryOrderInfoVoAll -> jkHistoryOrderInfoVoAll.getProductNum() != 0).findFirst().orElse(null);
+
                     if (jkHistoryOrderInfoVoSlow != null) {
                         jkOrderBo.setProductionStatus(jkHistoryOrderInfoVoSlow.getSchemeName());
                         jkOrderBo.setProductionStatusHistoryId(jkHistoryOrderInfoVoSlow.getHistoryId());
