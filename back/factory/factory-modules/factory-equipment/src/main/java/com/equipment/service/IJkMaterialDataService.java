@@ -21,9 +21,10 @@ public interface IJkMaterialDataService {
      * 根据条件分页查询物料数据
      *
      * @param materialData 物料数据信息
+     * @param eq 是否精准查询
      * @return 物料数据集合信息
      */
-    List<JkMaterialDataVo> selectMaterialDataList(JkMaterialDataBo materialData);
+    List<JkMaterialDataVo> selectMaterialDataList(JkMaterialDataBo materialData,boolean eq);
 
     /**
      * 根据物料类型和物料键值查询物料数据信息

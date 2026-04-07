@@ -36,7 +36,7 @@ public class JkMaterialDataServiceImpl implements IJkMaterialDataService {
 
     @Override
     public TableDataInfo<JkMaterialDataVo> selectPageMaterialDataList(JkMaterialDataBo materialData, PageQuery pageQuery) {
-        LambdaQueryWrapper<JkMaterialData> lqw = buildQueryWrapper(materialData);
+        LambdaQueryWrapper<JkMaterialData> lqw = buildQueryWrapper(materialData,false);
         Page<JkMaterialDataVo> page = baseMapper.selectVoPage(pageQuery.build(), lqw);
         return TableDataInfo.build(page);
     }
@@ -48,15 +48,19 @@ public class JkMaterialDataServiceImpl implements IJkMaterialDataService {
      * @return 物料数据集合信息
      */
     @Override
-    public List<JkMaterialDataVo> selectMaterialDataList(JkMaterialDataBo materialData) {
-        LambdaQueryWrapper<JkMaterialData> lqw = buildQueryWrapper(materialData);
+    public List<JkMaterialDataVo> selectMaterialDataList(JkMaterialDataBo materialData,boolean eq) {
+        LambdaQueryWrapper<JkMaterialData> lqw = buildQueryWrapper(materialData,eq);
         return baseMapper.selectVoList(lqw);
     }
 
-    private LambdaQueryWrapper<JkMaterialData> buildQueryWrapper(JkMaterialDataBo bo) {
+    private LambdaQueryWrapper<JkMaterialData> buildQueryWrapper(JkMaterialDataBo bo,boolean eq) {
         LambdaQueryWrapper<JkMaterialData> lqw = Wrappers.lambdaQuery();
         lqw.eq(bo.getMaterialSort() != null, JkMaterialData::getMaterialSort, bo.getMaterialSort());
-        lqw.like(StringUtils.isNotBlank(bo.getMaterialLabel()), JkMaterialData::getMaterialLabel, bo.getMaterialLabel());
+        if(eq){
+            lqw.eq(StringUtils.isNotBlank(bo.getMaterialLabel()), JkMaterialData::getMaterialLabel, bo.getMaterialLabel());
+        }else {
+            lqw.like(StringUtils.isNotBlank(bo.getMaterialLabel()), JkMaterialData::getMaterialLabel, bo.getMaterialLabel());
+        }
         lqw.eq(StringUtils.isNotBlank(bo.getMaterialType()), JkMaterialData::getMaterialType, bo.getMaterialType());
         lqw.orderByAsc(JkMaterialData::getMaterialSort);
         return lqw;

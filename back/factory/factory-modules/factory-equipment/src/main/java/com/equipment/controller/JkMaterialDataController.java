@@ -89,7 +89,7 @@ public class JkMaterialDataController extends BaseController {
 //    @SaCheckPermission("system:material:export")
     @PostMapping("/export")
     public void export(JkMaterialDataBo materialData, HttpServletResponse response) {
-        List<JkMaterialDataVo> list = materialDataService.selectMaterialDataList(materialData);
+        List<JkMaterialDataVo> list = materialDataService.selectMaterialDataList(materialData,false);
         ExcelUtil.exportExcel(list, "物料数据", JkMaterialDataVo.class, response);
     }
 
