@@ -146,15 +146,15 @@ public class JkAgentInfoServiceImpl implements IJkAgentInfoService {
         //设置物料编码
         JkOrderVo jkOrderVo = jkOrderService.queryById(jkHistoryOrderInfoVo.getOrderId());
         bo.setEncode(jkOrderVo.getEncode());
-        //设置单价
-        JkMaterialDataBo jkMaterialDataBo = new JkMaterialDataBo();
-        jkMaterialDataBo.setMaterialType(jkOrderVo.getEncode());
-        jkMaterialDataBo.setMaterialLabel(jkHistoryOrderInfoVo.getSchemeName());
-        List<JkMaterialDataVo> jkMaterialDataVoList = materialDataService.selectMaterialDataList(jkMaterialDataBo);
-        if (!jkMaterialDataVoList.isEmpty()) {
-            bo.setPrice(jkMaterialDataVoList.get(0).getMaterialValue());
-            bo.setPrices(bo.getPrice().multiply(BigDecimal.valueOf(bo.getApplicantNum())).setScale(2, RoundingMode.HALF_UP));
-        }
+//        //设置单价
+//        JkMaterialDataBo jkMaterialDataBo = new JkMaterialDataBo();
+//        jkMaterialDataBo.setMaterialType(jkOrderVo.getEncode());
+//        jkMaterialDataBo.setMaterialLabel(jkHistoryOrderInfoVo.getSchemeName());
+//        List<JkMaterialDataVo> jkMaterialDataVoList = materialDataService.selectMaterialDataList(jkMaterialDataBo);
+//        if (!jkMaterialDataVoList.isEmpty()) {
+//            bo.setPrice(jkMaterialDataVoList.get(0).getMaterialValue());
+        bo.setPrices(bo.getPrice().multiply(BigDecimal.valueOf(bo.getApplicantNum())).setScale(2, RoundingMode.HALF_UP));
+//        }
 
         //默认审核状态为已完成
         bo.setAuditStatus("finish");
